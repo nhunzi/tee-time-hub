@@ -1,0 +1,122 @@
+// Weather from the National Weather Service (api.weather.gov): free, public domain, US only.
+// Two calls per location: /points gives the forecast URLs for that spot, then the forecast itself.
+// Responses are cached by Next.js: points for 30 days, forecasts for an hour.
+import { WINDOWS, type TimeWindow } from "./dates.ts";
+
+const UA = "TeeTimeHub (https://github.com/nhunzi/tee-time-hub)";
+
+export type Hour = {
+  date: string; // local YYYY-MM-DD
+  hour: number; // local 0-23
+  temp: number; // °F
+  wind: number; // mph, upper end of NWS range
+  gust: number | null;
+  rain: number; // % chance
+  sky: string; // NWS short forecast, e.g. "Mostly Sunny"
+};
+
+export type Day = { date: string; name: string; high: number | null; low: number | null; sky: string; rain: number };
+
+export type Forecast = { hours: Hour[]; days: Day[] };
+
+async function nws(url: string, revalidate: number) {
+  const res = await fetch(url, {
+    headers: { "User-Agent": UA, Accept: "application/geo+json" },
+    next: { revalidate },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`NWS ${res.status} ${url}`);
+  return res.json();
+}
+
+function mph(text: string | undefined): number {
+  const nums = (text ?? "").match(/\d+/g);
+  return nums ? Number(nums[nums.length - 1]) : 0;
+}
+
+type NwsPeriod = {
+  startTime: string;
+  name: string;
+  isDaytime: boolean;
+  temperature: number;
+  windSpeed: string;
+  windGust?: string | null;
+  shortForecast: string;
+  probabilityOfPrecipitation?: { value: number | null };
+};
+
+export async function getForecast(lat: number, lng: number): Promise<Forecast | null> {
+  try {
+    const point = await nws(`https://api.weather.gov/points/${lat.toFixed(3)},${lng.toFixed(3)}`, 60 * 60 * 24 * 30);
+    const [hourly, daily] = await Promise.all([
+      nws(point.properties.forecastHourly, 3600),
+      nws(point.properties.forecast, 3600).catch(() => null),
+    ]);
+    const hours: Hour[] = (hourly.properties.periods as NwsPeriod[]).map((p) => ({
+      date: p.startTime.slice(0, 10),
+      hour: Number(p.startTime.slice(11, 13)),
+      temp: p.temperature,
+      wind: mph(p.windSpeed),
+      gust: p.windGust ? mph(p.windGust) : null,
+      rain: p.probabilityOfPrecipitation?.value ?? 0,
+      sky: p.shortForecast,
+    }));
+    const days: Day[] = [];
+    for (const p of (daily?.properties.periods ?? []) as NwsPeriod[]) {
+      const date = p.startTime.slice(0, 10);
+      let d = days.find((x) => x.date === date);
+      if (!d) {
+        d = { date, name: p.name, high: null, low: null, sky: p.shortForecast, rain: 0 };
+        days.push(d);
+      }
+      if (p.isDaytime) {
+        d.high = p.temperature;
+        d.sky = p.shortForecast;
+        d.name = p.name;
+      } else d.low = p.temperature;
+      d.rain = Math.max(d.rain, p.probabilityOfPrecipitation?.value ?? 0);
+    }
+    return { hours, days };
+  } catch (e) {
+    console.error("weather:", (e as Error).message);
+    return null;
+  }
+}
+
+export type WindowWeather = { temp: number; wind: number; rain: number; sky: string };
+
+// Weather summary for a date and time window: average temperature, worst wind and rain chance.
+export function weatherFor(f: Forecast | null, date: string, window: TimeWindow): WindowWeather | null {
+  if (!f) return null;
+  const [from, to] = WINDOWS.find((w) => w.key === window)!.hours;
+  const hrs = f.hours.filter((h) => h.date === date && h.hour >= from && h.hour < to);
+  if (!hrs.length) return null;
+  const skies = hrs.map((h) => h.sky);
+  const sky = skies.sort((a, b) => skies.filter((s) => s === b).length - skies.filter((s) => s === a).length)[0];
+  return {
+    temp: Math.round(hrs.reduce((s, h) => s + h.temp, 0) / hrs.length),
+    wind: Math.max(...hrs.map((h) => h.wind)),
+    rain: Math.max(...hrs.map((h) => h.rain)),
+    sky,
+  };
+}
+
+// How playable the weather is, 0 (great) and up. Used for "best weather" sort and Recommended.
+export function weatherPenalty(w: WindowWeather | null): number {
+  if (!w) return 10;
+  let p = 0;
+  if (w.rain >= 60) p += 40;
+  else if (w.rain >= 30) p += 20;
+  if (w.wind >= 20) p += 25;
+  else if (w.wind >= 13) p += 10;
+  if (w.temp < 45) p += 25;
+  else if (w.temp < 55) p += 10;
+  if (w.temp > 104) p += 25;
+  else if (w.temp > 95) p += 10;
+  return p;
+}
+
+export function weatherText(w: WindowWeather): string {
+  const rain = w.rain >= 20 ? ` · ${w.rain}% rain` : "";
+  return `${w.temp}° · wind ${w.wind} mph${rain}`;
+}

@@ -1,0 +1,161 @@
+// Search: read filters from the URL, filter courses, attach drive time, price and
+// weather, then order them. No score is ever shown; Recommended is just an order.
+import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
+import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
+import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
+import { getForecast, weatherFor, weatherPenalty, type WindowWeather } from "./weather.ts";
+
+export type Sort = "recommended" | "price" | "distance" | "weather";
+
+export type Filters = {
+  region: Region;
+  origin: Origin;
+  date: string;
+  window: TimeWindow;
+  players: number;
+  maxPrice: number | null;
+  holes: 9 | 18 | null;
+  maxDrive: number | null;
+  sort: Sort;
+};
+
+type Params = Record<string, string | string[] | undefined>;
+
+function one(p: Params, k: string): string | undefined {
+  const v = p[k];
+  return Array.isArray(v) ? v[0] : v;
+}
+
+function num(v: string | undefined): number | null {
+  const n = Number(v);
+  return v && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function readFilters(p: Params): Filters {
+  const region = getRegion(one(p, "r"));
+  const lat = num(one(p, "lat"));
+  const lng = Number(one(p, "lng"));
+  const origin: Origin =
+    lat && Number.isFinite(lng) && one(p, "lng")
+      ? { key: "here", label: "your location", lat, lng }
+      : region.origins.find((o) => o.key === one(p, "o")) ?? region.origins[0];
+  const today = todayIn(region.timeZone);
+  const d = one(p, "d");
+  const date = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && d <= addDays(today, 13) ? d : today;
+  const h = one(p, "h");
+  const sort = one(p, "sort");
+  return {
+    region,
+    origin,
+    date,
+    window: getWindow(one(p, "t")).key,
+    players: Math.min(Math.max(num(one(p, "p")) ?? 2, 1), 4),
+    maxPrice: num(one(p, "max")),
+    holes: h === "9" ? 9 : h === "18" ? 18 : null,
+    maxDrive: num(one(p, "drive")),
+    sort: sort === "price" || sort === "distance" || sort === "weather" ? sort : "recommended",
+  };
+}
+
+export function filtersToQuery(f: Filters, change: Partial<Record<string, string | null>> = {}): string {
+  const q: Record<string, string | null> = {
+    r: f.region.key,
+    o: f.origin.key === "here" ? null : f.origin.key,
+    lat: f.origin.key === "here" ? f.origin.lat.toFixed(3) : null,
+    lng: f.origin.key === "here" ? f.origin.lng.toFixed(3) : null,
+    d: f.date,
+    t: f.window,
+    p: String(f.players),
+    max: f.maxPrice ? String(f.maxPrice) : null,
+    h: f.holes ? String(f.holes) : null,
+    drive: f.maxDrive ? String(f.maxDrive) : null,
+    sort: f.sort === "recommended" ? null : f.sort,
+    ...change,
+  };
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v) s.set(k, v);
+  return s.toString();
+}
+
+export type Result = {
+  course: Course;
+  miles: number;
+  drive: number;
+  price: ReturnType<typeof priceFor>;
+  weather: WindowWeather | null;
+  reason: string;
+};
+
+// Tier guess is only a tiebreaker-sized nudge, in dollars of value.
+const TIER_VALUE = { Value: 0, Mid: 20, Premium: 45 } as const;
+
+// Lower is better. Everything is in rough dollars so the trade-offs read plainly:
+// a minute of driving is worth $1.20, a short course costs $45 of "value" unless
+// the golfer asked for 9 holes, and a course you can't book online costs $10-30.
+function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): number {
+  const price = r.price.amount ?? typicalPrice;
+  const tier = r.course.tier ? TIER_VALUE[r.course.tier] : 10;
+  const kind = bookAction(r.course).kind;
+  const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;
+  const short = !wantsNine && (r.course.holes < 18 || r.course.layout !== "regulation") ? 45 : 0;
+  const status = r.course.status === "check" ? 60 : 0;
+  return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status;
+}
+
+export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean }> {
+  const all = coursesIn(f.region.key);
+  let rows: Result[] = all.map((course) => {
+    const miles = milesBetween(f.origin.lat, f.origin.lng, course.lat, course.lng);
+    return { course, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, reason: "" };
+  });
+  rows = rows.filter(
+    (r) =>
+      (!f.holes || (f.holes === 9 ? r.course.holes === 9 : r.course.holes >= 18)) &&
+      (!f.maxDrive || r.drive <= f.maxDrive) &&
+      (!f.maxPrice || r.price.amount == null || r.price.amount <= f.maxPrice)
+  );
+
+  // Weather: one NWS lookup per ~5 km cell, shared by nearby courses.
+  const cells = new Map<string, Promise<Awaited<ReturnType<typeof getForecast>>>>();
+  const cellOf = (c: Course) => `${(Math.round(c.lat * 20) / 20).toFixed(2)},${(Math.round(c.lng * 20) / 20).toFixed(2)}`;
+  for (const r of rows) {
+    const key = cellOf(r.course);
+    if (!cells.has(key)) {
+      const [la, ln] = key.split(",").map(Number);
+      cells.set(key, getForecast(la, ln));
+    }
+  }
+  const forecasts = new Map<string, Awaited<ReturnType<typeof getForecast>>>();
+  await Promise.all([...cells].map(async ([k, p]) => forecasts.set(k, await p)));
+  for (const r of rows) r.weather = weatherFor(forecasts.get(cellOf(r.course)) ?? null, f.date, f.window);
+
+  const priced = rows.map((r) => r.price.amount).filter((n): n is number => n != null).sort((a, b) => a - b);
+  const typical = priced[Math.floor(priced.length / 2)] ?? 60;
+  const by: Record<Sort, (a: Result, b: Result) => number> = {
+    recommended: (a, b) => recommendedCost(a, typical, f.holes === 9) - recommendedCost(b, typical, f.holes === 9),
+    price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || a.drive - b.drive,
+    distance: (a, b) => a.drive - b.drive,
+    weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
+  };
+  rows.sort(by[f.sort]);
+  addReasons(rows);
+  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather) };
+}
+
+// A short plain reason per row: what stands out about this course against the others.
+function addReasons(rows: Result[]) {
+  const prices = rows.map((r) => r.price.amount).filter((n): n is number => n != null);
+  const minPrice = Math.min(...prices);
+  const minDrive = Math.min(...rows.map((r) => r.drive));
+  for (const r of rows) {
+    const bits: string[] = [];
+    if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price here");
+    else if (r.price.kind === "posted" && r.price.label === "Twilight rate") bits.push("Twilight rate applies");
+    if (r.drive === minDrive) bits.push("Closest");
+    if (r.weather && weatherPenalty(r.weather) === 0 && r.weather.wind <= 8) bits.push("Calm and dry");
+    else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);
+    else if (r.weather && r.weather.wind >= 20) bits.push("Windy");
+    if (r.course.status === "check") bits.push("May be closed, call first");
+    r.reason = bits.slice(0, 2).join(" · ");
+  }
+}

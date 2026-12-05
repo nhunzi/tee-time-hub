@@ -1,0 +1,247 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { addDays, dayLabel, WINDOWS, type TimeWindow } from "@/lib/dates";
+import { nearestRegion, REGIONS } from "@/lib/regions";
+import type { Parsed } from "@/lib/parse";
+
+export type FormState = {
+  region: string;
+  origin: string; // origin key, or "here"
+  lat: number | null;
+  lng: number | null;
+  date: string;
+  window: TimeWindow;
+  players: number;
+  maxPrice: number | null;
+  holes: 9 | 18 | null;
+  maxDrive: number | null;
+  sort: string;
+};
+
+const PRICES = [null, 40, 60, 80, 100, 150];
+const DRIVES = [null, 15, 30, 45, 60];
+
+export default function SearchForm({ initial, todays }: { initial: FormState; todays: Record<string, string> }) {
+  const router = useRouter();
+  const [f, setF] = useState<FormState>(initial);
+  const [text, setText] = useState("");
+  const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
+  const [note, setNote] = useState("");
+  const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
+
+  const region = REGIONS.find((r) => r.key === f.region)!;
+  const today = todays[f.region];
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+
+  async function read(e: React.FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setNote("Reading…");
+    const res = await fetch("/api/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, region: f.region }),
+    });
+    const p: Parsed = await res.json();
+    const change: Partial<FormState> = {};
+    const chips: typeof understood = [];
+    if (p.origin) {
+      change.origin = p.origin;
+      chips.push({ key: "origin", label: "From " + region.origins.find((o) => o.key === p.origin)?.label });
+    }
+    if (p.date) {
+      change.date = p.date;
+      chips.push({ key: "date", label: dayLabel(p.date, today) });
+    }
+    if (p.window) {
+      change.window = p.window;
+      chips.push({ key: "window", label: WINDOWS.find((w) => w.key === p.window)!.label });
+    }
+    if (p.players) {
+      change.players = p.players;
+      chips.push({ key: "players", label: `${p.players} player${p.players > 1 ? "s" : ""}` });
+    }
+    if (p.maxPrice) {
+      change.maxPrice = p.maxPrice;
+      chips.push({ key: "maxPrice", label: `Under $${p.maxPrice}` });
+    }
+    if (p.holes) {
+      change.holes = p.holes;
+      chips.push({ key: "holes", label: `${p.holes} holes` });
+    }
+    if (p.maxDrive) {
+      change.maxDrive = p.maxDrive;
+      chips.push({ key: "maxDrive", label: `Within ${p.maxDrive} min` });
+    }
+    if (p.sort) {
+      change.sort = p.sort;
+      const names = { recommended: "Recommended first", price: "Cheapest first", distance: "Closest first", weather: "Best weather first" };
+      chips.push({ key: "sort", label: names[p.sort] });
+    }
+    set(change);
+    setUnderstood(chips);
+    setNote(chips.length ? "Here's what I understood. Tap one to undo it." : "Couldn't pick out a day, time or group size. Use the fields below.");
+  }
+
+  function undo(key: keyof Parsed) {
+    const defaults: Partial<FormState> = {
+      origin: initial.origin,
+      date: today,
+      window: "morning",
+      players: 2,
+      maxPrice: null,
+      holes: null,
+      maxDrive: null,
+      sort: "recommended",
+    };
+    const field = key as keyof FormState;
+    set({ [field]: defaults[field] } as Partial<FormState>);
+    setUnderstood((u) => u.filter((c) => c.key !== key));
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) return setNote("This browser can't share your location.");
+    setNote("Finding you…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        const r = nearestRegion(lat, lng);
+        set({ origin: "here", lat, lng, region: r.key, date: todays[r.key] });
+        setNote(`Using your location (${r.label}).`);
+      },
+      () => setNote("Couldn't get your location. Pick a starting point instead.")
+    );
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = new URLSearchParams({ r: f.region, d: f.date, t: f.window, p: String(f.players) });
+    if (f.origin === "here" && f.lat != null && f.lng != null) {
+      q.set("lat", f.lat.toFixed(3));
+      q.set("lng", f.lng.toFixed(3));
+    } else q.set("o", f.origin);
+    if (f.maxPrice) q.set("max", String(f.maxPrice));
+    if (f.holes) q.set("h", String(f.holes));
+    if (f.maxDrive) q.set("drive", String(f.maxDrive));
+    if (f.sort && f.sort !== "recommended") q.set("sort", f.sort);
+    router.push("/results?" + q.toString());
+  }
+
+  return (
+    <>
+      <form onSubmit={read}>
+        <div className="ask">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="cheap but nice, 3 of us, after 4 Saturday"
+            aria-label="Describe your round"
+            enterKeyHint="go"
+          />
+          <button type="submit">Fill</button>
+        </div>
+        <p className="ask-note" aria-live="polite">{note}</p>
+        {understood.length > 0 && (
+          <div className="chips">
+            {understood.map((c) => (
+              <button type="button" className="chip" key={c.key} onClick={() => undo(c.key)} aria-label={`Undo ${c.label}`}>
+                {c.label} <span aria-hidden>×</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </form>
+
+      <form onSubmit={submit} style={{ marginTop: 14 }}>
+        <div className="field">
+          <label htmlFor="from">From</label>
+          <div className="loc">
+            <select
+              id="from"
+              value={f.origin === "here" ? "here" : `${f.region}|${f.origin}`}
+              onChange={(e) => {
+                if (e.target.value === "here") return;
+                const [r, o] = e.target.value.split("|");
+                set({ region: r, origin: o, lat: null, lng: null, date: r === f.region ? f.date : todays[r] });
+              }}
+            >
+              {f.origin === "here" && <option value="here">My location</option>}
+              {REGIONS.map((r) => (
+                <optgroup key={r.key} label={r.label}>
+                  {r.origins.map((o) => (
+                    <option key={o.key} value={`${r.key}|${o.key}`}>{o.label}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <button type="button" className="linkish" onClick={useMyLocation}>Use my location</button>
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Day</span>
+          <div className="seg">
+            {days.map((d) => (
+              <button type="button" key={d} aria-pressed={f.date === d} onClick={() => set({ date: d })}>
+                {d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}
+                <small>{new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Time</span>
+          <div className="seg">
+            {WINDOWS.map((w) => (
+              <button type="button" key={w.key} aria-pressed={f.window === w.key} onClick={() => set({ window: w.key })}>
+                {w.label}
+                <small>{w.text}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Players</span>
+          <div className="seg">
+            {[1, 2, 3, 4].map((n) => (
+              <button type="button" key={n} aria-pressed={f.players === n} onClick={() => set({ players: n })}>{n}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Holes</span>
+          <div className="seg">
+            {([null, 9, 18] as const).map((h) => (
+              <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => set({ holes: h })}>{h ?? "Any"}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="max">Max price</label>
+          <select id="max" value={String(f.maxPrice ?? "")} onChange={(e) => set({ maxPrice: Number(e.target.value) || null })}>
+            {PRICES.map((p) => (
+              <option key={String(p)} value={String(p ?? "")}>{p ? `$${p} per player` : "Any price"}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="drive">Max drive</label>
+          <select id="drive" value={String(f.maxDrive ?? "")} onChange={(e) => set({ maxDrive: Number(e.target.value) || null })}>
+            {DRIVES.map((d) => (
+              <option key={String(d)} value={String(d ?? "")}>{d ? `${d} minutes` : "Any distance"}</option>
+            ))}
+          </select>
+        </div>
+
+        <button className="go" type="submit">Show courses</button>
+      </form>
+    </>
+  );
+}

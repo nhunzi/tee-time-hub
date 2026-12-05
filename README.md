@@ -4,7 +4,31 @@ Find the right round of golf near you. Ranks courses by price, quality, weather 
 
 Pilot market: Phoenix metro (137 public, resort and semi-private courses).
 
-## Layout
+## v1 app (Next.js, in `web/`)
+
+| Path | What it is |
+|---|---|
+| `web/app/page.tsx` | Search screen (landing page) |
+| `web/app/results/page.tsx` | Results: list or plot, sorted Recommended / cheapest / closest / best weather |
+| `web/app/course/[id]/page.tsx` | Course page: rates with source, hourly weather, booking |
+| `web/app/api/parse/route.ts` | Plain-English search ("3 of us after 4 Saturday") to form fields |
+| `web/lib/search.ts` | Filtering and ordering. The Recommended order is explained at `recommendedCost` |
+| `web/lib/weather.ts` | National Weather Service forecasts, cached an hour |
+| `web/lib/providers.ts` | Plug-in point for live tee time feeds (none connected) |
+| `web/data/courses.json` | Generated course file. Don't edit; run the pipeline |
+| `pipeline/build_courses.py` | Builds `web/data/courses.json` from `data/` |
+| `pipeline/osm_coords.py` | Real coordinates from OpenStreetMap course outlines into `data/coords.csv` |
+
+```bash
+python3 pipeline/osm_coords.py      # optional: real coordinates
+python3 pipeline/build_courses.py   # rebuild the course file
+cd web && npm install && npm run dev   # http://localhost:3000
+npm test                               # parser tests
+```
+
+Corrections go in `data/overrides.csv` (columns `id,field,value`, e.g. `encanto-golf-course,price.twilight,40`).
+
+## Legacy site layout
 
 | Path | What it is |
 |---|---|

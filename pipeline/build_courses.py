@@ -1,0 +1,265 @@
+"""
+Build web/data/courses.json, the one course file the app reads.
+
+Inputs (all in data/):
+  phoenix-courses.json         147 Phoenix-area courses (estimated coords and prices)
+  capital-region-courses.csv   56 Capital Region courses (booking info, no coords)
+  ../src/courses.json          hand-checked overrides for key Phoenix courses
+  coords.csv                   optional: OSM coordinates from osm_coords.py
+  overrides.csv                optional: your corrections, one row per course id (wins over everything)
+
+Run from the repo root:
+  python3 pipeline/build_courses.py
+
+Private clubs are left out. Every price carries a kind ("posted" or "estimate"),
+a source and the date it was checked, so the app can say how good the number is.
+"""
+import csv
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+OUT = os.path.join(ROOT, "web", "data", "courses.json")
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def parse_holes(text):
+    """'18 (exec)' -> (18, 'executive'); '9 (par 3)' -> (9, 'par 3'); '27' -> (27, 'regulation')."""
+    t = (text or "").lower()
+    m = re.match(r"\s*(\d+)", t)
+    holes = int(m.group(1)) if m else 18
+    layout = "regulation"
+    if t.startswith(("9 (par 3)", "18 (par 3)")) or "par 29" in t:
+        layout = "par 3"
+    elif "exec" in t.split("+")[0]:
+        layout = "executive"
+    return holes, layout
+
+
+def price_range(text):
+    nums = [int(n) for n in re.findall(r"\d+", text or "")]
+    return (nums[0], nums[-1]) if nums else (None, None)
+
+
+# ---------- Phoenix ----------
+
+# Hand-checked records in src/courses.json, matched by a substring of the full course name.
+PHX_OVERRIDES = [
+    ("Encanto Golf Course", "Encanto 18"), ("Encanto 9", "Encanto Short 9"), ("Palo Verde", "Palo Verde"),
+    ("Aguila Golf Course", "Aguila 18"), ("Aguila 9", "Aguila 9"), ("Cave Creek Golf", "Cave Creek Golf Course"),
+    ("Papago", "Papago Golf Club"), ("Grand Canyon", "Grand Canyon University GC"),
+    ("Stadium", "TPC Scottsdale Stadium"), ("Champions", "TPC Scottsdale Champions"),
+    ("Talking Stick", "Talking Stick"), ("Ken McDonald", "Ken McDonald"), ("Rolling Hills", "Rolling Hills (Tempe)"),
+    ("Dobson", "Dobson Ranch"), ("Wigwam", "The Wigwam"), ("Grayhawk", "Grayhawk"), ("We-Ko-Pa", "We-Ko-Pa"),
+]
+
+
+def build_phoenix():
+    full = json.load(open(os.path.join(DATA, "phoenix-courses.json")))["courses"]
+    seed = {c["name"]: c for c in json.load(open(os.path.join(ROOT, "src", "courses.json")))}
+    out = []
+    for f in full:
+        if f["access"] == "Private":
+            continue
+        holes, layout = parse_holes(f["holes"])
+        lo, hi = price_range(f["peak_price_est"])
+        system = f["booking_system"]
+        c = {
+            "id": slug(f["course"]),
+            "region": "phoenix",
+            "name": f["course"],
+            "city": f["city"],
+            "state": "AZ",
+            "lat": f["lat"],
+            "lng": f["lng"],
+            "coordQuality": "approximate",
+            "access": f["access"],
+            "holes": holes,
+            "layout": layout,
+            "bookingSystem": None if system.startswith("Unknown") or system == "None" else system,
+            "bookingMethod": "online" if f["booking_url"] else "unknown",
+            "bookingUrl": f["booking_url"] or None,
+            "phone": None,
+            "website": f["website"] or None,
+            "gnFacility": f["golfnow_facility_id"],
+            "placeId": None,
+            "address": None,
+            "price": {
+                "kind": "estimate" if lo else None,
+                "low": lo, "high": hi, "weekday": None, "weekend": None, "twilight": None,
+                "source": "Tee Time Hub estimate" if lo else None, "sourceUrl": None, "checked": f["checked"],
+            },
+            "tier": f["quality_tier_guess"] or None,
+            "status": "open",
+            "notes": f["notes"] or None,
+            "confidence": f["confidence"],
+        }
+        for sub, name in PHX_OVERRIDES:
+            if sub.lower() in f["course"].lower() and name in seed:
+                s = seed[name]
+                if s.get("priceSrc"):
+                    # posted rate: 'price' is the standard green fee, 'twilight' if published
+                    c["price"].update(kind="posted", low=s["price"], high=s["price"], weekday=s["price"],
+                                      weekend=s["price"], twilight=s.get("twilight"), source=s["priceSrc"],
+                                      sourceUrl="https://www.phoenix.gov/parks/golf")
+                if s.get("lat") and s.get("bookVerified"):
+                    c["lat"], c["lng"], c["coordQuality"] = s["lat"], s["lon"], "checked"
+                if s.get("book") and s.get("bookVerified") and not c["bookingUrl"]:
+                    c["bookingUrl"], c["bookingMethod"] = s["book"], "online"
+                if s.get("system") and not c["bookingSystem"]:
+                    c["bookingSystem"] = s["system"]
+                if s.get("gnFacility") and not c["gnFacility"]:
+                    c["gnFacility"] = s["gnFacility"]
+                break
+        out.append(c)
+    return out
+
+
+# ---------- Capital Region ----------
+
+# No course coordinates yet. Town centres stand in until the Places lookup runs
+# (pipeline/places_lookup.py). Accurate to a few miles, flagged "town centre".
+TOWN_CENTRES = {
+    "Clifton Park": (42.866, -73.770), "Rexford": (42.850, -73.876), "Ballston Spa": (43.001, -73.849),
+    "Schenectady": (42.814, -73.940), "Mechanicville": (42.903, -73.687), "Colonie (Schenectady addr)": (42.780, -73.860),
+    "Galway": (43.018, -74.031), "Rotterdam": (42.787, -73.971), "Saratoga Springs": (43.083, -73.785),
+    "Latham": (42.747, -73.759), "Princetown / Duanesburg": (42.800, -74.100), "Amsterdam": (42.939, -74.188),
+    "Altamont": (42.701, -74.034), "Guilderland": (42.704, -73.911), "Duanesburg": (42.763, -74.135),
+    "Troy": (42.728, -73.692), "Porter Corners": (43.137, -73.865), "Albany": (42.653, -73.756),
+    "Greenwich": (43.090, -73.498), "Gloversville": (43.053, -74.344), "Gansevoort": (43.194, -73.649),
+    "Buskirk": (42.962, -73.441), "Johnstown": (43.007, -74.374), "Northville": (43.226, -74.172),
+    "Cambridge": (43.028, -73.381), "Castleton-on-Hudson": (42.531, -73.751), "Averill Park": (42.636, -73.554),
+    "Fort Edward": (43.267, -73.585), "Queensbury": (43.377, -73.613), "Ravena": (42.478, -73.816),
+    "Cobleskill": (42.678, -74.486),
+}
+
+# Courses whose notes say they may be closed. The app shows a warning instead of hiding them.
+CHECK_STATUS = ["Capital Hills at Albany", "Kingsboro Golf Club", "Olde Post Road", "Wedgewood Golf Club"]
+
+
+def build_capital_region():
+    rows = list(csv.DictReader(open(os.path.join(DATA, "capital-region-courses.csv"))))
+    out = []
+    for r in rows:
+        if r["access"].startswith("Private"):
+            continue
+        holes, layout = parse_holes(r["holes"])
+        lat, lng = TOWN_CENTRES.get(r["town"], (None, None))
+        method = r["booking_method"].lower()
+        system = r["booking_system"]
+        access = "Public"
+        if "muni" in r["access"]:
+            access = "Muni"
+        elif "state park" in r["access"]:
+            access = "State park"
+        elif "semi" in r["access"]:
+            access = "Semi-private"
+        out.append({
+            "id": slug(r["course"]),
+            "region": "capital-region",
+            "name": r["course"],
+            "city": r["town"].replace(" (Schenectady addr)", ""),
+            "state": "NY",
+            "lat": lat,
+            "lng": lng,
+            "coordQuality": "town centre",
+            "access": access,
+            "holes": holes,
+            "layout": layout,
+            "bookingSystem": None if system in ("None", "None found", "Unknown", "n/a") else system,
+            "bookingMethod": "online" if method.startswith("online") and "closed" not in method
+                             else "phone" if method.startswith("phone")
+                             else "walk-on" if method.startswith("walk")
+                             else "unknown",
+            "bookingUrl": r["booking_url"] or None,
+            "phone": r["phone"] or None,
+            "website": r["website"] or None,
+            "gnFacility": None,
+            "placeId": None,
+            "address": None,
+            "price": {"kind": None, "low": None, "high": None, "weekday": None, "weekend": None, "twilight": None,
+                      "source": None, "sourceUrl": None, "checked": None},
+            "tier": None,
+            "status": "check" if r["course"] in CHECK_STATUS else "open",
+            "notes": r["notes"] or None,
+            "confidence": r["confidence"],
+        })
+    return out
+
+
+def apply_coords(courses):
+    """data/coords.csv (from osm_coords.py): replace approximate coordinates with OSM ones."""
+    path = os.path.join(DATA, "coords.csv")
+    if not os.path.exists(path):
+        return 0
+    by_id = {c["id"]: c for c in courses}
+    n = 0
+    for r in csv.DictReader(open(path)):
+        c = by_id.get(r["id"])
+        if c and r["match"] == "good":
+            c["lat"], c["lng"], c["coordQuality"] = float(r["lat"]), float(r["lng"]), "OpenStreetMap"
+            n += 1
+    return n
+
+
+def add_golfnow_links(courses):
+    """Courses with a known GolfNow facility but no booking link get the GolfNow facility page."""
+    for c in courses:
+        if c["gnFacility"] and not c["bookingUrl"]:
+            c["bookingUrl"] = f"https://www.golfnow.com/tee-times/facility/{c['gnFacility']}/search"
+            c["bookingMethod"] = "online"
+            c["bookingSystem"] = c["bookingSystem"] or "GolfNow"
+
+
+def apply_overrides(courses):
+    """data/overrides.csv: columns id, field, value. Dotted fields reach into price, e.g. price.weekday."""
+    path = os.path.join(DATA, "overrides.csv")
+    if not os.path.exists(path):
+        return 0
+    by_id = {c["id"]: c for c in courses}
+    n = 0
+    for r in csv.DictReader(open(path)):
+        c = by_id.get(r["id"])
+        if not c:
+            print("overrides.csv: unknown id", r["id"])
+            continue
+        value = r["value"]
+        if re.fullmatch(r"-?\d+(\.\d+)?", value):
+            value = float(value) if "." in value else int(value)
+        elif value == "":
+            value = None
+        target, key = (c["price"], r["field"][6:]) if r["field"].startswith("price.") else (c, r["field"])
+        target[key] = value
+        n += 1
+    return n
+
+
+def main():
+    courses = build_phoenix() + build_capital_region()
+    ids = [c["id"] for c in courses]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    assert not dupes, f"duplicate ids: {dupes}"
+    add_golfnow_links(courses)
+    n_coords = apply_coords(courses)
+    n_over = apply_overrides(courses)
+    missing = [c["name"] for c in courses if c["lat"] is None]
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as f:
+        json.dump(courses, f, indent=1)
+    for region in ("phoenix", "capital-region"):
+        rs = [c for c in courses if c["region"] == region]
+        print(f"{region}: {len(rs)} courses, {sum(1 for c in rs if c['bookingUrl'])} with booking links, "
+              f"{sum(1 for c in rs if c['price']['kind'] == 'posted')} with posted prices")
+    print(f"{n_coords} OSM coordinates, {n_over} overrides applied")
+    if missing:
+        print("No coordinates:", missing)
+    print("Wrote", os.path.relpath(OUT, ROOT))
+
+
+if __name__ == "__main__":
+    main()

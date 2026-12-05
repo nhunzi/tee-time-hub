@@ -1,0 +1,141 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { bookAction, directionsUrl, getCourse, layoutLabel, priceFor } from "@/lib/courses";
+import { dayLabel, getWindow, longDayLabel, todayIn } from "@/lib/dates";
+import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
+import { filtersToQuery, readFilters } from "@/lib/search";
+import { getForecast } from "@/lib/weather";
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params }: Props) {
+  const c = getCourse((await params).id);
+  return { title: c ? `${c.name} · Tee Time Hub` : "Course not found" };
+}
+
+export default async function CoursePage({ params, searchParams }: Props) {
+  const c = getCourse((await params).id);
+  if (!c) notFound();
+  const sp = await searchParams;
+  const f = readFilters({ ...sp, r: c.region });
+  const region = getRegion(c.region);
+  const today = todayIn(region.timeZone);
+  const w = getWindow(f.window);
+  const forecast = await getForecast(c.lat, c.lng);
+  const hours = forecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
+  const book = bookAction(c);
+  const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
+  const now = priceFor(c, f.date, f.window);
+  const p = c.price;
+  const query = filtersToQuery(f);
+
+  return (
+    <>
+      <div className="course-head">
+        <div className="crumbs"><Link href={`/results?${query}`}>← Back to results</Link></div>
+        <h1>{c.name}</h1>
+        <div className="course-sub">
+          {c.city}, {c.state} · {layoutLabel(c)} · {c.access} · {drive} min from {f.origin.label}
+        </div>
+        <div className="cta">
+          {book.href ? (
+            <a className="btn" href={book.href} target={book.kind === "call" ? undefined : "_blank"} rel="noopener">
+              {book.kind === "call" ? `Call ${c.phone}` : book.label}
+            </a>
+          ) : (
+            <span className="btn none">{book.label}</span>
+          )}
+          {book.kind === "book" && c.phone && <a className="btn alt" href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`}>Call</a>}
+          <a className="btn alt" href={directionsUrl(c)} target="_blank" rel="noopener">Directions</a>
+        </div>
+        {c.status === "check" && <div className="notice">This course may be closed or not taking tee times. Call before you drive out.</div>}
+      </div>
+
+      <h2>Rates</h2>
+      {p.kind === "posted" ? (
+        <table className="card">
+          <thead><tr><th>Green fee, per player</th><th className="num">Price</th></tr></thead>
+          <tbody>
+            {p.weekday != null && <tr><td>Weekday</td><td className="num">${p.weekday}</td></tr>}
+            {p.weekend != null && <tr><td>Weekend</td><td className="num">${p.weekend}</td></tr>}
+            {p.twilight != null && <tr><td>Twilight</td><td className="num">${p.twilight}</td></tr>}
+          </tbody>
+        </table>
+      ) : p.kind === "estimate" ? (
+        <p>About ${p.low}–${p.high} per player. This is our estimate, not the course&apos;s posted rate.</p>
+      ) : (
+        <p>We haven&apos;t collected this course&apos;s rates yet. Check with the course when you book.</p>
+      )}
+      <p className="small muted">
+        {p.source && <>Source: {p.sourceUrl ? <a href={p.sourceUrl} target="_blank" rel="noopener">{p.source}</a> : p.source}. </>}
+        {p.checked && <>Checked {p.checked}. </>}
+        {now.amount != null && <>For {dayLabel(f.date, today).toLowerCase()} {w.label.toLowerCase()}: {now.kind === "estimate" ? "about " : ""}${now.amount} ({now.label.toLowerCase()}).</>}
+      </p>
+
+      <h2>Weather · {longDayLabel(f.date)}</h2>
+      {hours.length ? (
+        <div className="hours">
+          <table className="card">
+            <thead>
+              <tr>
+                <th>Time</th>
+                {hours.map((h) => (
+                  <th key={h.hour} className={h.hour >= w.hours[0] && h.hour < w.hours[1] ? "in-window" : undefined}>
+                    {h.hour === 12 ? "12p" : h.hour > 12 ? `${h.hour - 12}p` : `${h.hour}a`}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>°F</th>{hours.map((h) => <td key={h.hour}>{h.temp}</td>)}</tr>
+              <tr><th>Wind</th>{hours.map((h) => <td key={h.hour}>{h.wind}{h.gust ? `/${h.gust}` : ""}</td>)}</tr>
+              <tr><th>Rain</th>{hours.map((h) => <td key={h.hour}>{h.rain}%</td>)}</tr>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
+      )}
+      {forecast && forecast.days.length > 0 && (
+        <table className="card" style={{ marginTop: 10 }}>
+          <thead><tr><th>Day</th><th>Forecast</th><th className="num">High / low</th><th className="num">Rain</th></tr></thead>
+          <tbody>
+            {forecast.days.slice(0, 7).map((d) => (
+              <tr key={d.date}>
+                <td>{dayLabel(d.date, today)}</td>
+                <td>{d.sky}</td>
+                <td className="num">{d.high ?? "–"}° / {d.low ?? "–"}°</td>
+                <td className="num">{d.rain}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="small muted">National Weather Service forecast. Wind in mph (gusts after the slash).</p>
+
+      <h2>Course</h2>
+      <dl className="facts">
+        <dt>Holes</dt><dd>{layoutLabel(c)}</dd>
+        <dt>Access</dt><dd>{c.access}</dd>
+        <dt>Booking</dt>
+        <dd>
+          {c.bookingSystem ?? "System unknown"}
+          {c.bookingMethod === "phone" && " · by phone"}
+          {c.bookingMethod === "walk-on" && " · walk-on"}
+        </dd>
+        {c.phone && <><dt>Phone</dt><dd><a href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`}>{c.phone}</a></dd></>}
+        {c.website && <><dt>Website</dt><dd><a href={c.website} target="_blank" rel="noopener">{c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a></dd></>}
+        <dt>Location</dt>
+        <dd>
+          {c.address ?? `${c.city}, ${c.state}`}
+          {c.coordQuality !== "checked" && c.coordQuality !== "OpenStreetMap" && (
+            <span className="muted small"> · map pin is approximate</span>
+          )}
+        </dd>
+      </dl>
+    </>
+  );
+}
