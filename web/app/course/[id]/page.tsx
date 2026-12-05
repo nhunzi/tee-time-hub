@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CoursePlace from "@/components/CoursePlace";
+import { googleKey } from "@/lib/env";
 import { bookAction, directionsUrl, getCourse, layoutLabel, priceFor } from "@/lib/courses";
 import { dayLabel, getWindow, longDayLabel, todayIn } from "@/lib/dates";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
@@ -31,6 +33,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const now = priceFor(c, f.date, f.window);
   const p = c.price;
   const query = filtersToQuery(f);
+  const key = googleKey();
 
   return (
     <>
@@ -53,6 +56,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </div>
         {c.status === "check" && <div className="notice">This course may be closed or not taking tee times. Call before you drive out.</div>}
       </div>
+
+      {key && <CoursePlace apiKey={key} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
       <h2>Rates</h2>
       {p.kind === "posted" ? (

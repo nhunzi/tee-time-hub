@@ -23,6 +23,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="foot">
           Weather: National Weather Service. Prices: course websites where marked, otherwise our estimates.
           Live tee times are not connected yet; Book opens the course&apos;s own booking page.
+          <nav>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
         </footer>
       </body>
     </html>

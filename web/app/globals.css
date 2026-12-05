@@ -128,3 +128,23 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
   h1 { font-size: 42px; }
   .field { grid-template-columns: 120px 1fr; }
 }
+
+/* ---------- Google content ---------- */
+.gmap { width: 100%; height: 520px; background: #d9d6cc; }
+.gmap-course { height: 300px; margin-top: 14px; }
+.map-home { background: var(--ink); color: var(--paper); font: 600 13px var(--font), sans-serif; padding: 3px 7px; }
+.photos { display: flex; gap: 6px; overflow-x: auto; margin-top: 14px; scroll-snap-type: x mandatory; }
+.photos figure { margin: 0; flex: 0 0 82%; scroll-snap-align: start; }
+.photos img { width: 100%; height: 220px; object-fit: cover; display: block; }
+.photos figcaption { font-size: 11px; color: var(--muted); padding-top: 3px; }
+.g-rating { font-size: 15px; margin: 0 0 6px; }
+.g-rating b { font-size: 20px; }
+.reviews { list-style: none; margin: 0; padding: 0; }
+.reviews li { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.reviews p { margin: 4px 0 0; font-size: 15px; }
+.review-head { font-size: 14px; }
+.review-head a { text-decoration: none; }
+.foot nav { margin-top: 8px; display: flex; gap: 14px; }
+.prose { max-width: 620px; }
+.prose p, .prose li { font-size: 16px; }
+@media (min-width: 640px) { .photos figure { flex-basis: 48%; } }

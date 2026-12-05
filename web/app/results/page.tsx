@@ -1,5 +1,7 @@
 import Link from "next/link";
 import PlotMap from "@/components/PlotMap";
+import ResultsMap from "@/components/ResultsMap";
+import { googleKey } from "@/lib/env";
 import { bookAction, layoutLabel } from "@/lib/courses";
 import { dayLabel, getWindow, todayIn } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Result, type Sort } from "@/lib/search";
@@ -22,6 +24,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const today = todayIn(f.region.timeZone);
   const w = getWindow(f.window);
   const query = filtersToQuery(f);
+  const key = googleKey();
 
   return (
     <>
@@ -49,6 +52,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
       {results.length === 0 ? (
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
+      ) : view === "map" && key ? (
+        <ResultsMap
+          apiKey={key}
+          origin={{ lat: f.origin.lat, lng: f.origin.lng, label: f.origin.label }}
+          points={results.slice(0, 40).map((r, i) => ({ id: r.course.id, name: r.course.name, lat: r.course.lat, lng: r.course.lng, drive: r.drive, rank: i + 1 }))}
+          query={query}
+        />
       ) : view === "map" ? (
         <PlotMap results={results.slice(0, 40)} origin={f.origin} query={query} />
       ) : (

@@ -1,0 +1,24 @@
+export const metadata = { title: "Privacy Policy · Tee Time Hub" };
+
+export default function Privacy() {
+  return (
+    <div className="prose">
+      <h1>Privacy Policy</h1>
+      <p className="muted">Last updated December 5, 2026</p>
+      <p>There are no accounts on Tee Time Hub, and we don&apos;t ask for your name, email or payment details.</p>
+      <h2>What we use</h2>
+      <ul>
+        <li>Your search (day, time, players, price, starting point) is in the page address so results can load. We don&apos;t keep a history of searches.</li>
+        <li>If you tap &quot;Use my location&quot;, your browser shares your approximate position with this page to measure drive times. It is rounded and placed in the page address; we don&apos;t store it.</li>
+        <li>Our host, Vercel, keeps standard server logs (such as IP address and pages requested) for security and reliability.</li>
+      </ul>
+      <h2>Google Maps</h2>
+      <p>
+        Maps, photos and reviews are loaded from Google Maps Platform, which receives your IP address and usage when you view them.
+        Google&apos;s use of that data is covered by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
+      </p>
+      <h2>Booking</h2>
+      <p>When you tap Book you leave this site for the course&apos;s booking page. Its own privacy policy applies there.</p>
+    </div>
+  );
+}
