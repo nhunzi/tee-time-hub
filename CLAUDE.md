@@ -1,0 +1,70 @@
+# Tee Time Hub
+
+One place to find the right round of golf near you. A golfer says "let's play Saturday" and in under 30 seconds gets a short list of where to play and a button to book. That is the one job of v1.
+
+The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little coding himself: Claude builds, Nick reviews the product on preview links and owns the data layer. Keep code readable for him.
+
+## Working with Nick
+
+- Fast, direct answers. Honest assessments, including weak points.
+- Ship rough versions and get them in front of him; he tends toward perfectionism.
+- Send a screenshot (or preview link) of every screen before it ships. He critiques design.
+- Ask before decisions that are expensive to undo; otherwise make the call and say what you decided.
+- SQL: simple and readable, `expr as NAME` with a single space, no aligned padding.
+
+## Product rules (non-negotiable)
+
+- **No scraping.** Never read booking pages, tee sheets or third-party sites without permission. Live tee times come only from official APIs or a course's written consent. Link out to the course's booking page otherwise.
+- **No arbitrary scores.** No numeric score anywhere in the UI. Default sort is "Recommended" (like booking sites), plus cheapest, closest, best weather. An optional short plain reason on cards is fine ("Lowest price for 2pm · calm wind").
+- **Don't look like AI.** No purple gradients, emoji icons, generic rounded-card grids or vague copy. Real course photography and satellite maps lead. Borrow golf's own design language (yardage book, scorecard): dense, useful, restrained. One distinctive typeface. Short, specific copy.
+- **Region-agnostic.** Nothing hard-coded to one city. v1 ships with two regions: Phoenix metro and the Capital Region of New York.
+- **Accurate data or say so.** Prices show their source and the date checked until exact prices come from tee sheet access.
+
+## Stack
+
+- Next.js (App Router, TypeScript) on Vercel. Server routes hold API keys, the weather cache and future tee time feeds. React so the app can move to React Native for iOS later.
+- Course data: JSON files in the repo for now; hosted Postgres (Supabase or Neon) when it outgrows files.
+- Data pipeline (geocoding, prices, booking systems): Python scripts in a `pipeline/` folder that Nick can read and run.
+- Vercel builds a preview URL for every push; Nick reviews there, mostly on his phone.
+
+## v1 screens
+
+1. **Search / landing.** The landing page is the search: a headline like "Where should we play today?", then location, date, time window (morning, midday, afternoon, twilight), players, max price, 9/18, max drive time. An optional plain-English box ("cheap but nice, 3 of us, after 4 Saturday") fills the same filters and shows what it understood as editable chips. An LLM parses the sentence on the server; a rule-based parser is the fallback.
+2. **Results.** Sorted list with course photo, "from $X" price, drive time, weather at the tee time, Google rating, Book (or Call for phone-only courses). Map view toggle.
+3. **Course page.** Photos, satellite map, rates with source and date, hourly weather for the day plus a forecast, Google rating and up to 5 reviews, holes/par/type, booking system, address and directions, Book or Call.
+
+## Data sources
+
+| Need | Source | Notes |
+|---|---|---|
+| Weather | National Weather Service API (api.weather.gov) | Public domain, free for commercial use, US-only, ~7-day hourly. Two calls per location (`/points` then forecast); send a User-Agent. Server fetches per course about hourly and caches. Open-Meteo as fallback only while the app is non-commercial (its free tier is non-commercial only). |
+| Maps | Google Maps (Maps JavaScript API) | Required because we show Google Places content. Satellite view of courses is a key visual. |
+| Photos, rating, reviews | Google Places API (New) | Up to 5 reviews per place; show the author's name next to each review. Don't cache or store Places content (place_id may be stored), so load it live on course pages. Requires public Terms of Use and Privacy Policy pages that reference Google's terms; show Google attribution. |
+| Prices | Each course's own website, collected by hand or by the pipeline from pages courses publish | Weekday, weekend, twilight, with source URL and date checked. |
+| Live tee times | Not yet | Build a provider interface keyed by course (`gnFacility` for GolfNow, later course-consent feeds and Lightspeed) so adding a source is a plug-in, not a rewrite. Nothing connected in v1. |
+
+API keys go in Vercel environment variables, never in the repo (the repo is public).
+
+## Data in this repo
+
+- `data/phoenix-courses.json` / `.csv`: 147 Phoenix-area courses (137 non-private). Coordinates and prices are estimates and must be replaced with geocoded locations and real published rates. Booking system verified only for the City of Phoenix munis (TeeItUp, GolfNow's engine), Papago (Quick18) and GCU (foreUP); the rest are unknown. Some GolfNow facility IDs are filled in.
+- `data/capital-region-courses.csv`: 56 Capital Region courses (41 public) with booking systems and booking URLs mostly verified. Distances are straight-line estimates from Glenville, NY; there are no coordinates yet.
+- Private clubs are excluded from search.
+
+## Legacy site
+
+`index.html` at the repo root, built by `src/build.py`, is the old single-file MVP served by GitHub Pages at https://nhunzi.github.io/tee-time-hub/. Leave it working until v1 replaces it. When the Next.js app is pushed, the Vercel project's Framework Preset (and Root Directory, if the app lives in a subfolder) needs switching to Next.js; tell Nick exactly what to click.
+
+## Not in v1
+
+Accounts, saved courses, alerts, crowding estimates, aeration schedules, click tracking, more regions.
+
+## Suggested order
+
+1. Course data first: geocode, Google place_id, published rates, booking links and systems for every public course in both regions. Everything depends on it.
+2. Next.js skeleton deployed to Vercel with the search screen.
+3. Results and ranking, weather, maps.
+4. Course pages with Places photos and reviews.
+5. Plain-English search.
+
+Tell Nick when you need the Google Cloud API key (Maps + Places) and walk him through creating it.
