@@ -1,0 +1,8 @@
+{"taken":"Dec 5, 2026","src":"Met Office, Phoenix","through":"Dec 11","days":{
+"2026-12-05":{"hi":63,"lo":48,"rain":2,"wind":5,"desc":"Sunny"},
+"2026-12-06":{"hi":63,"lo":48,"rain":2,"wind":3,"desc":"Sunny"},
+"2026-12-07":{"hi":66,"lo":50,"rain":2,"wind":4,"desc":"Sunny"},
+"2026-12-08":{"hi":64,"lo":48,"rain":2,"wind":5,"desc":"Sunny"},
+"2026-12-09":{"hi":63,"lo":48,"rain":2,"wind":5,"desc":"Sunny"},
+"2026-12-10":{"hi":64,"lo":46,"rain":2,"wind":5,"desc":"Sunny"},
+"2026-12-11":{"hi":63,"lo":43,"rain":2,"wind":5,"desc":"Sunny"}}}
