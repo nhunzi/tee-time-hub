@@ -148,3 +148,7 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .prose { max-width: 620px; }
 .prose p, .prose li { font-size: 16px; }
 @media (min-width: 640px) { .photos figure { flex-basis: 48%; } }
+
+/* ---------- Season ---------- */
+.row.closed .row-name, .row.closed .row-facts { color: var(--muted); }
+.row-closed { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 500; }

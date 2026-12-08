@@ -7,7 +7,8 @@ const plex = IBM_Plex_Sans_Condensed({ subsets: ["latin"], weight: ["400", "500"
 
 export const metadata: Metadata = {
   title: "Tee Time Hub",
-  description: "Where to play golf near you today: price, drive, weather, and a button to book.",
+  description: "Every public golf course in New York's Capital Region: price, drive time and weather for your tee time, then book with the course.",
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };
 
 export const viewport: Viewport = { themeColor: "#f4f1e8" };
@@ -21,9 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer className="foot">
-          Weather: National Weather Service. Prices: course websites where marked, otherwise our estimates.
-          Live tee times are not connected yet; Book opens the course&apos;s own booking page.
+          Rates from each course&apos;s own website. Weather from the National Weather Service. Book opens the course&apos;s own
+          booking page; we never add fees.
           <nav>
+            <Link href="/about">About</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
           </nav>

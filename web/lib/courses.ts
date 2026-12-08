@@ -3,16 +3,19 @@ import data from "@/data/courses.json";
 import { isWeekend, type TimeWindow } from "./dates.ts";
 
 export type Price = {
-  kind: "posted" | "estimate" | null; // posted = from the course's own published rates
+  kind: "posted" | null; // posted = from the course's own published rates; null = not collected
   low: number | null;
   high: number | null;
   weekday: number | null;
   weekend: number | null;
   twilight: number | null;
+  cartIncluded?: boolean;
   source: string | null;
   sourceUrl: string | null;
   checked: string | null; // YYYY-MM-DD
 };
+
+export type Season = { opens: string; closes: string; confirmed: boolean }; // "MM-DD"
 
 export type Course = {
   id: string;
@@ -37,6 +40,7 @@ export type Course = {
   price: Price;
   tier: "Value" | "Mid" | "Premium" | null; // internal guess, used for ordering only, never shown
   status: "open" | "check";
+  season: Season;
   notes: string | null;
   confidence: string;
 };
@@ -59,8 +63,28 @@ export function priceFor(c: Course, date: string, window: TimeWindow): { amount:
     const amount = (isWeekend(date) ? p.weekend : p.weekday) ?? p.low;
     return { amount, kind: "posted", label: isWeekend(date) ? "Weekend rate" : "Weekday rate" };
   }
-  if (p.kind === "estimate" && p.low) return { amount: p.low, kind: "estimate", label: "Estimate" };
-  return { amount: null, kind: null, label: "Price not collected yet" };
+  return { amount: null, kind: null, label: "Rates not posted" };
+}
+
+// Is the course in season on this date? Uses the course's own dates when confirmed,
+// otherwise the region's typical season.
+export function inSeason(c: Course, date: string): boolean {
+  const md = date.slice(5);
+  const { opens, closes } = c.season;
+  return opens <= closes ? md >= opens && md <= closes : md >= opens || md <= closes;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+export function seasonText(c: Course): string {
+  const o = MONTHS[Number(c.season.opens.slice(0, 2)) - 1];
+  const cl = MONTHS[Number(c.season.closes.slice(0, 2)) - 1];
+  return c.season.confirmed ? `Open ${o} to ${cl}` : `Usually open ${o} to ${cl} (not confirmed by the course)`;
+}
+
+export function opensText(c: Course): string {
+  const o = MONTHS[Number(c.season.opens.slice(0, 2)) - 1];
+  return c.season.confirmed ? `Opens ${o} ${Number(c.season.opens.slice(3))}` : `Usually opens in ${o}`;
 }
 
 export function layoutLabel(c: Course): string {
@@ -69,6 +93,13 @@ export function layoutLabel(c: Course): string {
 }
 
 export type BookAction = { kind: "book" | "call" | "site" | "walk-on" | "none"; label: string; href: string | null };
+
+// Out of season, booking pages are often empty, so point golfers to a call or the course site.
+export function offSeasonAction(c: Course): BookAction {
+  if (c.phone) return { kind: "call", label: "Call", href: `tel:${c.phone.replace(/[^0-9+]/g, "")}` };
+  if (c.website) return { kind: "site", label: "Course site", href: c.website };
+  return { kind: "none", label: "No contact info", href: null };
+}
 
 export function bookAction(c: Course): BookAction {
   if (c.bookingUrl && c.bookingMethod === "online") return { kind: "book", label: "Book", href: c.bookingUrl };

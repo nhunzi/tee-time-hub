@@ -2,9 +2,10 @@ import Link from "next/link";
 import PlotMap from "@/components/PlotMap";
 import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
-import { bookAction, layoutLabel } from "@/lib/courses";
+import TrackedLink from "@/components/TrackedLink";
+import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
 import { dayLabel, getWindow, todayIn } from "@/lib/dates";
-import { filtersToQuery, readFilters, search, type Result, type Sort } from "@/lib/search";
+import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { weatherText } from "@/lib/weather";
 
 export const metadata = { title: "Courses · Tee Time Hub" };
@@ -20,7 +21,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   const f = readFilters(params);
   const view = params.view === "map" ? "map" : "list";
-  const { results, weatherLoaded } = await search(f);
+  const { results, weatherLoaded, openCount } = await search(f);
   const today = todayIn(f.region.timeZone);
   const w = getWindow(f.window);
   const query = filtersToQuery(f);
@@ -50,6 +51,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </nav>
       </div>
 
+      {results.length > 0 && openCount === 0 && (
+        <div className="notice">
+          Courses here are closed for the season on this date. Most open in April. Call ahead for season passes and gift cards.
+        </div>
+      )}
+
       {results.length === 0 ? (
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
       ) : view === "map" && key ? (
@@ -64,51 +71,56 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       ) : (
         <ol className="rows">
           {results.map((r) => (
-            <Row key={r.course.id} r={r} players={f.players} query={query} />
+            <Row key={r.course.id} r={r} f={f} query={query} />
           ))}
         </ol>
       )}
 
       <p className="small muted" style={{ marginTop: 14 }}>
-        {results.length} courses. Drive times are estimates from straight-line distance.
+        {results.length} public courses. Drive times are estimates from straight-line distance. Rates come from each course&apos;s own website, with the date we checked.
         {!weatherLoaded && " Weather isn't available for this day yet (the forecast covers about 7 days)."}
       </p>
     </>
   );
 }
 
-function Row({ r, players, query }: { r: Result; players: number; query: string }) {
+function Row({ r, f, query }: { r: Result; f: Filters; query: string }) {
   const c = r.course;
-  const book = bookAction(c);
+  const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
+  const players = f.players;
   return (
-    <li className="row">
+    <li className={`row${r.open ? "" : " closed"}`}>
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
         <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
-          {r.weather && <span>{weatherText(r.weather)}</span>}
+          {r.open && r.weather && <span>{weatherText(r.weather)}</span>}
         </div>
-        {r.reason && <div className="row-reason">{r.reason}</div>}
+        {r.open ? r.reason && <div className="row-reason">{r.reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">
         {p.amount != null ? (
           <>
-            <div className="price">
-              <small>{p.kind === "estimate" ? "about " : "from "}</small>${p.amount}
-            </div>
+            <div className="price"><small>from </small>${p.amount}</div>
             <div className="price-note">
-              {p.kind === "posted" ? `posted rate${players > 1 ? ` · $${p.amount * players} for ${players}` : ""}` : "our estimate"}
+              {p.label.toLowerCase()}
+              {players > 1 ? ` · $${p.amount * players} for ${players}` : ""}
             </div>
           </>
         ) : (
-          <div className="price-note">Price not collected</div>
+          <div className="price-note">Rates not posted</div>
         )}
         {book.href ? (
-          <a className={`btn${book.kind === "book" ? "" : " alt"}`} href={book.href} target={book.kind === "call" ? undefined : "_blank"} rel="noopener">
+          <TrackedLink
+            className={`btn${book.kind === "book" ? "" : " alt"}`}
+            href={book.href}
+            newTab={book.kind !== "call"}
+            tap={{ course: c.id, action: book.kind, page: "results", date: f.date, window: f.window, players }}
+          >
             {book.label}
-          </a>
+          </TrackedLink>
         ) : (
           <span className="btn none">{book.label}</span>
         )}

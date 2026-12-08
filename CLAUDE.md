@@ -1,6 +1,8 @@
 # Tee Time Hub
 
-One place to find the right round of golf near you. A golfer says "let's play Saturday" and in under 30 seconds gets a short list of where to play and a button to book. That is the one job of v1.
+One place to find the right round of golf in New York's Capital Region. A golfer says "let's play Saturday" and in under 30 seconds gets a short list of where to play and a button to book. That is the one job of v1.
+
+**Mission (Dec 2026):** be the local, honest place Capital Region golfers check to decide where to play, and earn from the courses by helping them reach golfers (marketing, deals, events), not by fees on golfers. Live tee times come later, through course consent. Phoenix is paused: its data stays in `data/` but the app doesn't serve it.
 
 The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little coding himself: Claude builds, Nick reviews the product on preview links and owns the data layer. Keep code readable for him.
 
@@ -17,8 +19,9 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 - **No scraping.** Never read booking pages, tee sheets or third-party sites without permission. Live tee times come only from official APIs or a course's written consent. Link out to the course's booking page otherwise.
 - **No arbitrary scores.** No numeric score anywhere in the UI. Default sort is "Recommended" (like booking sites), plus cheapest, closest, best weather. An optional short plain reason on cards is fine ("Lowest price for 2pm · calm wind").
 - **Don't look like AI.** No purple gradients, emoji icons, generic rounded-card grids or vague copy. Real course photography and satellite maps lead. Borrow golf's own design language (yardage book, scorecard): dense, useful, restrained. One distinctive typeface. Short, specific copy.
-- **Region-agnostic.** Nothing hard-coded to one city. v1 ships with two regions: Phoenix metro and the Capital Region of New York.
-- **Accurate data or say so.** Prices show their source and the date checked until exact prices come from tee sheet access.
+- **Region-agnostic code, one region served.** Nothing hard-coded to one city, but v1 serves only the Capital Region of New York.
+- **Accurate data or say so. No estimates.** Prices come only from a course's own published rates, with source and date checked. A course without them shows "Rates not posted". Closed-for-season courses say so.
+- **Rankings are never for sale.** Paid features are labeled and shown apart from the list; they never change the Recommended order.
 
 ## Stack
 
@@ -48,7 +51,8 @@ API keys go in Vercel environment variables, never in the repo (the repo is publ
 ## Data in this repo
 
 - `data/phoenix-courses.json` / `.csv`: 147 Phoenix-area courses (137 non-private). Coordinates and prices are estimates and must be replaced with geocoded locations and real published rates. Booking system verified only for the City of Phoenix munis (TeeItUp, GolfNow's engine), Papago (Quick18) and GCU (foreUP); the rest are unknown. Some GolfNow facility IDs are filled in.
-- `data/capital-region-courses.csv`: 56 Capital Region courses (41 public) with booking systems and booking URLs mostly verified. Distances are straight-line estimates from Glenville, NY; there are no coordinates yet.
+- `data/capital-region-courses.csv`: 56 Capital Region courses (41 public) with booking systems and booking URLs mostly verified. Coordinates are town centres until `pipeline/osm_coords.py` runs.
+- `data/capital-region-rates.csv`: published rates and season dates, filled by hand from course websites. The only source of prices.
 - Private clubs are excluded from search.
 
 ## Legacy site
@@ -57,7 +61,7 @@ API keys go in Vercel environment variables, never in the repo (the repo is publ
 
 ## Not in v1
 
-Accounts, saved courses, alerts, crowding estimates, aeration schedules, click tracking, more regions.
+Accounts, saved courses, alerts, crowding estimates, more regions. (Book-tap counting is in: course id, action and search only, no personal data, in the `book_taps` table.)
 
 ## Suggested order
 

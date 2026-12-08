@@ -22,7 +22,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <h1>Where should we play?</h1>
-      <p className="lede">Public courses in the Phoenix metro and New York&apos;s Capital Region, with price, drive and weather for your tee time.</p>
+      <p className="lede">Every public course in the Capital Region, with price, drive and weather for your tee time.</p>
       <SearchForm initial={initial} todays={todays} />
     </>
   );

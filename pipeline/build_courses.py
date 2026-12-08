@@ -8,11 +8,15 @@ Inputs (all in data/):
   coords.csv                   optional: OSM coordinates from osm_coords.py
   overrides.csv                optional: your corrections, one row per course id (wins over everything)
 
+  capital-region-rates.csv     rates and season dates you collect from course websites
+
 Run from the repo root:
   python3 pipeline/build_courses.py
 
-Private clubs are left out. Every price carries a kind ("posted" or "estimate"),
-a source and the date it was checked, so the app can say how good the number is.
+Only the regions in REGIONS are built. Private clubs are left out.
+Prices come only from the rates sheet (the course's own published rates), with
+their source and the date checked. No estimates: a course without collected
+rates shows "Rates not posted" in the app.
 """
 import csv
 import json
@@ -22,6 +26,12 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "web", "data", "courses.json")
+
+# Regions the app serves. Phoenix data stays in data/ but is not built.
+REGIONS = ["capital-region"]
+
+# Typical season when a course's own dates aren't in the rates sheet (month-day).
+DEFAULT_SEASON = {"capital-region": ("04-01", "11-15"), "phoenix": ("01-01", "12-31")}
 
 
 def slug(s):
@@ -216,6 +226,43 @@ def add_golfnow_links(courses):
             c["bookingSystem"] = c["bookingSystem"] or "GolfNow"
 
 
+def apply_rates(courses):
+    """data/capital-region-rates.csv: published rates and season dates, filled in by hand.
+
+    A row counts once any of weekday, weekend or twilight is filled. Rates need
+    source_url (the course's own rates page) and checked (YYYY-MM-DD).
+    """
+    path = os.path.join(DATA, "capital-region-rates.csv")
+    by_id = {c["id"]: c for c in courses}
+    n = 0
+    if os.path.exists(path):
+        for r in csv.DictReader(open(path)):
+            c = by_id.get(r["id"])
+            if not c:
+                print("capital-region-rates.csv: unknown id", r["id"])
+                continue
+            if r.get("season_opens") or r.get("season_closes"):
+                opens, closes, _ = c["season"].values()
+                c["season"] = {"opens": r["season_opens"] or opens, "closes": r["season_closes"] or closes,
+                               "confirmed": True}
+            fees = {k: int(float(r[k])) for k in ("weekday", "weekend", "twilight") if r.get(k)}
+            if not fees:
+                continue
+            if not (r.get("source_url") and r.get("checked")):
+                print(f"capital-region-rates.csv: {r['id']} has prices but no source_url or checked date; skipped")
+                continue
+            amounts = list(fees.values())
+            host = re.sub(r"^https?://(www\.)?", "", r["source_url"]).split("/")[0]
+            c["price"] = {
+                "kind": "posted", "low": min(amounts), "high": max(amounts),
+                "weekday": fees.get("weekday"), "weekend": fees.get("weekend"), "twilight": fees.get("twilight"),
+                "cartIncluded": (r.get("cart_included") or "").strip().lower() in ("yes", "y", "true", "1"),
+                "source": host, "sourceUrl": r["source_url"], "checked": r["checked"],
+            }
+            n += 1
+    return n
+
+
 def apply_overrides(courses):
     """data/overrides.csv: columns id, field, value. Dotted fields reach into price, e.g. price.weekday."""
     path = os.path.join(DATA, "overrides.csv")
@@ -240,22 +287,30 @@ def apply_overrides(courses):
 
 
 def main():
-    courses = build_phoenix() + build_capital_region()
+    builders = {"phoenix": build_phoenix, "capital-region": build_capital_region}
+    courses = [c for region in REGIONS for c in builders[region]()]
+    for c in courses:
+        opens, closes = DEFAULT_SEASON[c["region"]]
+        c["season"] = {"opens": opens, "closes": closes, "confirmed": False}
+        if c["price"]["kind"] == "estimate":  # estimates are never shown
+            c["price"] = {"kind": None, "low": None, "high": None, "weekday": None, "weekend": None,
+                          "twilight": None, "source": None, "sourceUrl": None, "checked": None}
     ids = [c["id"] for c in courses]
     dupes = {i for i in ids if ids.count(i) > 1}
     assert not dupes, f"duplicate ids: {dupes}"
     add_golfnow_links(courses)
     n_coords = apply_coords(courses)
+    n_rates = apply_rates(courses)
     n_over = apply_overrides(courses)
     missing = [c["name"] for c in courses if c["lat"] is None]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(courses, f, indent=1)
-    for region in ("phoenix", "capital-region"):
+    for region in REGIONS:
         rs = [c for c in courses if c["region"] == region]
         print(f"{region}: {len(rs)} courses, {sum(1 for c in rs if c['bookingUrl'])} with booking links, "
               f"{sum(1 for c in rs if c['price']['kind'] == 'posted')} with posted prices")
-    print(f"{n_coords} OSM coordinates, {n_over} overrides applied")
+    print(f"{n_rates} courses with published rates, {n_coords} OSM coordinates, {n_over} overrides applied")
     if missing:
         print("No coordinates:", missing)
     print("Wrote", os.path.relpath(OUT, ROOT))

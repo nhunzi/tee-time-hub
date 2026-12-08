@@ -1,6 +1,6 @@
 // Search: read filters from the URL, filter courses, attach drive time, price and
 // weather, then order them. No score is ever shown; Recommended is just an order.
-import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
+import { bookAction, coursesIn, inSeason, priceFor, type Course } from "./courses.ts";
 import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { getForecast, weatherFor, weatherPenalty, type WindowWeather } from "./weather.ts";
@@ -79,6 +79,7 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
 
 export type Result = {
   course: Course;
+  open: boolean; // in season on the searched date
   miles: number;
   drive: number;
   price: ReturnType<typeof priceFor>;
@@ -102,11 +103,11 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): n
   return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status;
 }
 
-export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean }> {
+export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number }> {
   const all = coursesIn(f.region.key);
   let rows: Result[] = all.map((course) => {
     const miles = milesBetween(f.origin.lat, f.origin.lng, course.lat, course.lng);
-    return { course, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, reason: "" };
+    return { course, open: inSeason(course, f.date), miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, reason: "" };
   });
   rows = rows.filter(
     (r) =>
@@ -137,17 +138,19 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     distance: (a, b) => a.drive - b.drive,
     weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
   };
-  rows.sort(by[f.sort]);
+  rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);
-  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather) };
+  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length };
 }
 
 // A short plain reason per row: what stands out about this course against the others.
 function addReasons(rows: Result[]) {
-  const prices = rows.map((r) => r.price.amount).filter((n): n is number => n != null);
+  const open = rows.filter((r) => r.open);
+  const prices = open.map((r) => r.price.amount).filter((n): n is number => n != null);
   const minPrice = Math.min(...prices);
-  const minDrive = Math.min(...rows.map((r) => r.drive));
+  const minDrive = Math.min(...open.map((r) => r.drive));
   for (const r of rows) {
+    if (!r.open) continue;
     const bits: string[] = [];
     if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price here");
     else if (r.price.kind === "posted" && r.price.label === "Twilight rate") bits.push("Twilight rate applies");

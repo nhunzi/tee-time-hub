@@ -18,6 +18,8 @@ Pilot market: Phoenix metro (137 public, resort and semi-private courses).
 | `web/data/courses.json` | Generated course file. Don't edit; run the pipeline |
 | `pipeline/build_courses.py` | Builds `web/data/courses.json` from `data/` |
 | `pipeline/osm_coords.py` | Real coordinates from OpenStreetMap course outlines into `data/coords.csv` |
+| `data/capital-region-rates.csv` | Rates and season dates you fill in from course websites |
+| `pipeline/sql/book_taps.sql` | Table for Book/Call tap counts. Run once in the database |
 
 ```bash
 python3 pipeline/osm_coords.py      # optional: real coordinates
@@ -26,7 +28,9 @@ cd web && npm install && npm run dev   # http://localhost:3000
 npm test                               # parser tests
 ```
 
-Corrections go in `data/overrides.csv` (columns `id,field,value`, e.g. `encanto-golf-course,price.twilight,40`).
+Rates go in `data/capital-region-rates.csv`: fill `weekday`, `weekend`, `twilight`, `cart_included` (yes/no), `source_url` (the course's rates page) and `checked` (YYYY-MM-DD), plus `season_opens` / `season_closes` (MM-DD) if the course publishes them. Rows with prices but no source are skipped. Then rerun `build_courses.py`.
+
+Other corrections go in `data/overrides.csv` (columns `id,field,value`, e.g. `encanto-golf-course,price.twilight,40`).
 
 ## Legacy site layout
 

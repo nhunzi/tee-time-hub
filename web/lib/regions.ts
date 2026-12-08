@@ -1,5 +1,6 @@
 // Regions the app covers and the starting points a golfer can search from.
-// Adding a region = add an entry here and its courses to data/courses.json.
+// Adding a region = add an entry here and its courses to data/courses.json
+// (pipeline/build_courses.py, REGIONS). The app serves the Capital Region only for now.
 
 export type Origin = { key: string; label: string; lat: number; lng: number };
 
@@ -12,27 +13,6 @@ export type Region = {
 };
 
 export const REGIONS: Region[] = [
-  {
-    key: "phoenix",
-    label: "Phoenix metro",
-    timeZone: "America/Phoenix",
-    centre: { lat: 33.45, lng: -112.07 },
-    origins: [
-      { key: "downtown-phoenix", label: "Downtown Phoenix", lat: 33.4484, lng: -112.074 },
-      { key: "north-phoenix", label: "North Phoenix", lat: 33.68, lng: -112.07 },
-      { key: "scottsdale", label: "Scottsdale", lat: 33.4942, lng: -111.9261 },
-      { key: "north-scottsdale", label: "North Scottsdale", lat: 33.68, lng: -111.89 },
-      { key: "tempe", label: "Tempe", lat: 33.4255, lng: -111.94 },
-      { key: "mesa", label: "Mesa", lat: 33.4152, lng: -111.8315 },
-      { key: "chandler", label: "Chandler", lat: 33.3062, lng: -111.8413 },
-      { key: "gilbert", label: "Gilbert", lat: 33.3528, lng: -111.789 },
-      { key: "glendale", label: "Glendale", lat: 33.5387, lng: -112.186 },
-      { key: "peoria", label: "Peoria", lat: 33.5806, lng: -112.2374 },
-      { key: "surprise", label: "Surprise", lat: 33.6292, lng: -112.3679 },
-      { key: "goodyear", label: "Goodyear", lat: 33.4353, lng: -112.3577 },
-      { key: "fountain-hills", label: "Fountain Hills", lat: 33.6117, lng: -111.7174 },
-    ],
-  },
   {
     key: "capital-region",
     label: "Capital Region, NY",

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import { googleKey } from "@/lib/env";
-import { bookAction, directionsUrl, getCourse, layoutLabel, priceFor } from "@/lib/courses";
+import TrackedLink from "@/components/TrackedLink";
+import { bookAction, directionsUrl, getCourse, inSeason, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
 import { dayLabel, getWindow, longDayLabel, todayIn } from "@/lib/dates";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
@@ -28,7 +29,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const w = getWindow(f.window);
   const forecast = await getForecast(c.lat, c.lng);
   const hours = forecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
-  const book = bookAction(c);
+  const open = inSeason(c, f.date);
+  const book = open ? bookAction(c) : offSeasonAction(c);
+  const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
   const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
   const now = priceFor(c, f.date, f.window);
   const p = c.price;
@@ -45,15 +48,18 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </div>
         <div className="cta">
           {book.href ? (
-            <a className="btn" href={book.href} target={book.kind === "call" ? undefined : "_blank"} rel="noopener">
+            <TrackedLink className="btn" href={book.href} newTab={book.kind !== "call"} tap={tap(book.kind)}>
               {book.kind === "call" ? `Call ${c.phone}` : book.label}
-            </a>
+            </TrackedLink>
           ) : (
             <span className="btn none">{book.label}</span>
           )}
-          {book.kind === "book" && c.phone && <a className="btn alt" href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`}>Call</a>}
+          {book.kind === "book" && c.phone && (
+            <TrackedLink className="btn alt" href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`} newTab={false} tap={tap("call")}>Call</TrackedLink>
+          )}
           <a className="btn alt" href={directionsUrl(c)} target="_blank" rel="noopener">Directions</a>
         </div>
+        {!open && <div className="notice">Closed for the season on this date. {opensText(c)}. Call the pro shop for season passes, gift cards and opening dates.</div>}
         {c.status === "check" && <div className="notice">This course may be closed or not taking tee times. Call before you drive out.</div>}
       </div>
 
@@ -69,15 +75,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
             {p.twilight != null && <tr><td>Twilight</td><td className="num">${p.twilight}</td></tr>}
           </tbody>
         </table>
-      ) : p.kind === "estimate" ? (
-        <p>About ${p.low}–${p.high} per player. This is our estimate, not the course&apos;s posted rate.</p>
       ) : (
-        <p>We haven&apos;t collected this course&apos;s rates yet. Check with the course when you book.</p>
+        <p>This course hasn&apos;t posted rates online, or we haven&apos;t collected them yet. {c.phone ? `Call ${c.phone} for green fees.` : "Check with the course when you book."}</p>
       )}
+      {p.kind === "posted" && p.cartIncluded != null && <p className="small">{p.cartIncluded ? "Cart included." : "Cart not included."}</p>}
       <p className="small muted">
         {p.source && <>Source: {p.sourceUrl ? <a href={p.sourceUrl} target="_blank" rel="noopener">{p.source}</a> : p.source}. </>}
         {p.checked && <>Checked {p.checked}. </>}
-        {now.amount != null && <>For {dayLabel(f.date, today).toLowerCase()} {w.label.toLowerCase()}: {now.kind === "estimate" ? "about " : ""}${now.amount} ({now.label.toLowerCase()}).</>}
+        {now.amount != null && <>For {dayLabel(f.date, today).toLowerCase()} {w.label.toLowerCase()}: ${now.amount} ({now.label.toLowerCase()}).</>}
       </p>
 
       <h2>Weather · {longDayLabel(f.date)}</h2>
@@ -123,6 +128,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
       <h2>Course</h2>
       <dl className="facts">
+        <dt>Season</dt><dd>{seasonText(c)}</dd>
         <dt>Holes</dt><dd>{layoutLabel(c)}</dd>
         <dt>Access</dt><dd>{c.access}</dd>
         <dt>Booking</dt>
