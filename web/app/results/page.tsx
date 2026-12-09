@@ -78,7 +78,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
       <p className="small muted" style={{ marginTop: 14 }}>
         {results.length} public courses. Drive times are estimates from straight-line distance. Rates come from each course&apos;s own website, with the date we checked.
-        {!weatherLoaded && " Weather isn't available for this day yet (the forecast covers about 7 days)."}
+        {!weatherLoaded && openCount > 0 && ` No forecast for ${w.label.toLowerCase()} ${dayLabel(f.date, today).toLowerCase()}: the time may have passed, or it's beyond the 7-day forecast.`}
       </p>
     </>
   );
