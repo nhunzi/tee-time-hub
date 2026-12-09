@@ -266,3 +266,56 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .bookbar .btn { background: var(--brass); border-color: var(--brass); color: var(--ink); }
 
 .label small { display: block; font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+
+/* ---------- Weather (hourly row, rain chart, 7 days) ---------- */
+.sky { display: block; color: var(--ink); }
+.sky .ic-rain { stroke: #2f6f9f; }
+.sky .ic-snow { stroke: #2f6f9f; stroke-width: 2.4; }
+.sky .ic-bolt { stroke: var(--brass-ink); }
+
+.wx { margin: 12px 0 4px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
+.wx summary { display: flex; align-items: center; gap: 10px; padding: 9px 0; cursor: pointer; list-style: none; font-size: 15px; }
+.wx summary::-webkit-details-marker { display: none; }
+.wx-line { flex: 1; min-width: 0; }
+.wx-line b { font-weight: 600; }
+.wx-more { font-size: 13px; font-weight: 600; color: var(--green); white-space: nowrap; }
+.wx-more::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.wx[open] .wx-more::after { transform: translateY(1px) rotate(-135deg); }
+.wx .hourly { border-top: 1px solid var(--rule); }
+.wx > p { margin: 6px 0 10px; }
+
+.hourly { display: flex; overflow-x: auto; scrollbar-width: none; padding: 8px 0 6px; }
+.hr { flex: 0 0 52px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 6px; font-variant-numeric: tabular-nums; position: relative; }
+.hr.in::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brass); }
+.hr.in + .hr.in::after { left: 0; }
+.hr-time { font-size: 12px; color: var(--muted); }
+.hr.in .hr-time { color: var(--ink); font-weight: 600; }
+.hr-temp { font-size: 17px; font-weight: 600; }
+.hr-rain { font-size: 12px; height: 14px; color: #6b8fab; font-weight: 600; }
+.hr-rain.wet { color: #2f6f9f; }
+.hr-wind { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
+.wind-arrow { color: var(--ink); }
+
+.verdict { font: 500 17px/1.35 var(--serif), Georgia, serif; margin: 4px 0 6px; }
+.rain-chart { margin: 6px 0 0; }
+.rain-chart svg { width: 100%; height: 80px; display: block; overflow: visible; }
+.rain-chart text { font-size: 10px; fill: var(--muted); font-family: var(--font), sans-serif; }
+.rc-window { fill: #efe3c4; }
+.rc-grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.rc-area { fill: rgba(47, 111, 159, 0.18); }
+.rc-line { fill: none; stroke: #2f6f9f; stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+h3.sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin: 18px 0 2px; color: var(--muted); }
+ol.days { list-style: none; margin: 0; padding: 0; }
+ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; font-size: 15px; }
+.d-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-rain { font-size: 12px; font-weight: 600; color: #6b8fab; }
+.d-rain.wet { color: #2f6f9f; }
+.d-lo { color: var(--muted); text-align: right; }
+.d-hi { font-weight: 600; }
+.d-bar { position: relative; height: 5px; background: var(--rule); border-radius: 3px; }
+.d-bar i { position: absolute; top: 0; bottom: 0; background: var(--green); border-radius: 3px; }
+
+.radar-toggle { margin: 14px 0 4px; }
+.fold { font: inherit; font-size: 14px; font-weight: 600; color: var(--green); background: transparent; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 7px 14px; cursor: pointer; }
+.radar-toggle .fold + * { margin-top: 10px; }

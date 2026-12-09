@@ -10,7 +10,8 @@ import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
-import WeatherStrip from "@/components/WeatherStrip";
+import { HourlyRow, SkyIcon } from "@/components/WeatherParts";
+import { inWindows } from "@/lib/dates";
 import { weatherText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
 
@@ -76,7 +77,27 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </nav>
       </div>
 
-      {openCount > 0 && view === "list" && <WeatherStrip hours={strip} windows={f.windows} place={f.origin.label} />}
+      {openCount > 0 && view === "list" && strip.length >= 3 && (() => {
+        const inW = strip.filter((h) => inWindows(h.hour, f.windows));
+        const hs = inW.length ? inW : strip;
+        const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
+        const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
+        const sky = hs[Math.floor(hs.length / 2)].sky;
+        return (
+          <details className="wx">
+            <summary>
+              <SkyIcon sky={sky} />
+              <span className="wx-line">
+                <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b> · {rain >= 20 ? `${rain}% rain` : "dry"} · {wind >= 13 ? `wind ${wind} mph` : "light wind"}
+                <span className="muted"> near {f.origin.label}</span>
+              </span>
+              <span className="wx-more">Hourly</span>
+            </summary>
+            <HourlyRow hours={strip} windows={f.windows} wind />
+            <p className="small muted">Your tee time is underlined. Blue line under a tee time below: rain likely.</p>
+          </details>
+        );
+      })()}
 
       {sampleTeeTimesOn() && <SampleNotice />}
 

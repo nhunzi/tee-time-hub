@@ -13,6 +13,7 @@ export type Hour = {
   gust: number | null;
   rain: number; // % chance
   sky: string; // NWS short forecast, e.g. "Mostly Sunny"
+  dir: string; // wind from, e.g. "NW"
 };
 
 export type Day = { date: string; name: string; high: number | null; low: number | null; sky: string; rain: number };
@@ -41,6 +42,7 @@ type NwsPeriod = {
   temperature: number;
   windSpeed: string;
   windGust?: string | null;
+  windDirection?: string;
   shortForecast: string;
   probabilityOfPrecipitation?: { value: number | null };
 };
@@ -60,6 +62,7 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
       gust: p.windGust ? mph(p.windGust) : null,
       rain: p.probabilityOfPrecipitation?.value ?? 0,
       sky: p.shortForecast,
+      dir: p.windDirection ?? "",
     }));
     const days: Day[] = [];
     for (const p of (daily?.properties.periods ?? []) as NwsPeriod[]) {

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
-import RadarMap from "@/components/RadarMap";
+import RadarToggle from "@/components/RadarToggle";
+import { DayList, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -50,6 +51,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const key = googleKey();
   const sun = sunTimes(f.date, c.lat, c.lng);
   const at = (d: Date) => clockIn(d, region.timeZone);
+  const localHour = (d: Date) => Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: region.timeZone }).format(d));
   const frames = key ? await radarFrames(region.timeZone) : [];
 
   return (
@@ -154,46 +156,32 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </p>
 
       <h2 id="weather">Weather · {longDayLabel(f.date)}</h2>
-      {key && <RadarMap apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
       {hours.length ? (
-        <div className="hours">
-          <table className="card">
-            <thead>
-              <tr>
-                <th>Time</th>
-                {hours.map((h) => (
-                  <th key={h.hour} className={inWindows(h.hour, f.windows) ? "in-window" : undefined}>
-                    {h.hour === 12 ? "12p" : h.hour > 12 ? `${h.hour - 12}p` : `${h.hour}a`}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr><th>°F</th>{hours.map((h) => <td key={h.hour}>{h.temp}</td>)}</tr>
-              <tr><th>Wind</th>{hours.map((h) => <td key={h.hour}>{h.wind}{h.gust ? `/${h.gust}` : ""}</td>)}</tr>
-              <tr><th>Rain</th>{hours.map((h) => <td key={h.hour}>{h.rain}%</td>)}</tr>
-            </tbody>
-          </table>
-        </div>
+        <>
+          {verdict(hours) && <p className="verdict">{verdict(hours)}</p>}
+          <HourlyRow
+            hours={hours}
+            windows={f.windows}
+            wind
+            night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
+          />
+          {Math.max(...hours.map((h) => h.rain)) >= 10 ? (
+            <RainChart hours={hours} windows={f.windows} />
+          ) : (
+            <p className="small muted">No rain expected. Underlined hours: your tee time. Arrows: wind direction, mph.</p>
+          )}
+        </>
       ) : (
         <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
       )}
       {forecast && forecast.days.length > 0 && (
-        <table className="card" style={{ marginTop: 10 }}>
-          <thead><tr><th>Day</th><th>Forecast</th><th className="num">High / low</th><th className="num">Rain</th></tr></thead>
-          <tbody>
-            {forecast.days.slice(0, 7).map((d) => (
-              <tr key={d.date}>
-                <td>{dayLabel(d.date, today)}</td>
-                <td>{d.sky}</td>
-                <td className="num">{d.high ?? "–"}° / {d.low ?? "–"}°</td>
-                <td className="num">{d.rain}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <h3 className="sub">Next 7 days</h3>
+          <DayList days={forecast.days} todayLabel={(d) => dayLabel(d, today)} />
+        </>
       )}
-      <p className="small muted">National Weather Service forecast. Wind in mph (gusts after the slash).</p>
+      {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
+      <p className="small muted">National Weather Service forecast. Radar from NOAA via Iowa State.</p>
 
       {sun && (
         <>
