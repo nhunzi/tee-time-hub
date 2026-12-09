@@ -240,6 +240,34 @@ def apply_coords(courses):
     return n
 
 
+LAYOUT_NOISE = {"golf", "club", "course", "country", "cc", "at", "of", "the", "public"}
+
+
+def apply_opengolf(courses):
+    """data/opengolf.json (from opengolf.py): scorecards, and real course locations
+    in place of town centres. OpenGolfAPI data is ODbL; the app credits it."""
+    path = os.path.join(DATA, "opengolf.json")
+    if not os.path.exists(path):
+        return 0
+    data = json.load(open(path))
+    n = 0
+    for c in courses:
+        og = data.get(c["id"])
+        if not og or not og["layouts"]:
+            continue
+        mine = set(re.findall(r"[a-z0-9]+", c["name"].lower())) | LAYOUT_NOISE
+        layouts = []
+        for l in og["layouts"]:
+            words = [w for w in re.findall(r"[A-Za-z0-9]+", l["name"]) if w.lower() not in mine]
+            layouts.append({**l, "name": " ".join(words) if len(og["layouts"]) > 1 else ""})
+        layouts.sort(key=lambda l: -(l["par"] or 0))  # the full course first, then executive nines
+        c["scorecard"] = {"source": og["source"], "checked": og["checked"], "layouts": layouts}
+        if c["coordQuality"] == "town centre":
+            c["lat"], c["lng"], c["coordQuality"] = layouts[0]["lat"], layouts[0]["lng"], "OpenStreetMap via OpenGolfAPI"
+        n += 1
+    return n
+
+
 def add_golfnow_links(courses):
     """Courses with a known GolfNow facility but no booking link get the GolfNow facility page."""
     for c in courses:
@@ -323,6 +351,7 @@ def main():
     assert not dupes, f"duplicate ids: {dupes}"
     add_golfnow_links(courses)
     n_coords = apply_coords(courses)
+    n_og = apply_opengolf(courses)
     n_rates = apply_rates(courses)
     n_place = apply_place_ids(courses)
     n_over = apply_overrides(courses)
@@ -334,7 +363,7 @@ def main():
         rs = [c for c in courses if c["region"] == region]
         print(f"{region}: {len(rs)} courses, {sum(1 for c in rs if c['bookingUrl'])} with booking links, "
               f"{sum(1 for c in rs if c['price']['kind'] == 'posted')} with posted prices")
-    print(f"{n_rates} courses with published rates, {n_coords} OSM coordinates, {n_place} Google place IDs, {n_over} overrides applied")
+    print(f"{n_rates} courses with published rates, {n_coords} OSM coordinates, {n_place} Google place IDs, {n_og} scorecards, {n_over} overrides applied")
     if missing:
         print("No coordinates:", missing)
     print("Wrote", os.path.relpath(OUT, ROOT))

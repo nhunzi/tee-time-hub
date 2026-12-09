@@ -18,6 +18,7 @@ export type FormState = {
   maxPrice: number | null;
   holes: 9 | 18 | null;
   maxDrive: number | null;
+  level: "easy" | "hard" | null;
   sort: string;
 };
 
@@ -158,6 +159,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     if (f.maxPrice) q.set("max", String(f.maxPrice));
     if (f.holes) q.set("h", String(f.holes));
     if (f.maxDrive) q.set("drive", String(f.maxDrive));
+    if (f.level) q.set("lv", f.level);
     if (f.sort && f.sort !== "recommended") q.set("sort", f.sort);
     return q.toString();
   }
@@ -277,15 +279,24 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           </div>
         </div>
 
-        <details className="more-filters" open={f.holes != null || f.maxPrice != null || f.maxDrive != null}>
+        <details className="more-filters" open={f.holes != null || f.maxPrice != null || f.maxDrive != null || f.level != null}>
           <summary>
-            More filters <span>{[f.holes ? `${f.holes} holes` : "Any holes", f.maxPrice ? `under $${f.maxPrice}` : "any price", f.maxDrive ? `within ${f.maxDrive} min` : "any drive"].join(" · ")}</span>
+            More filters <span>{[f.holes ? `${f.holes} holes` : "Any holes", f.maxPrice ? `under $${f.maxPrice}` : "any price", f.maxDrive ? `within ${f.maxDrive} min` : "any drive", ...(f.level ? [f.level === "easy" ? "beginner-friendly" : "challenging"] : [])].join(" · ")}</span>
           </summary>
         <div className="field">
           <span className="label">Holes</span>
           <div className="seg">
             {([null, 9, 18] as const).map((h) => (
               <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => set({ holes: h })}>{h ?? "Any"}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Level</span>
+          <div className="seg">
+            {([[null, "Any"], ["easy", "Beginner-friendly"], ["hard", "Challenging"]] as const).map(([v, label]) => (
+              <button type="button" key={label} aria-pressed={f.level === v} onClick={() => set({ level: v })}>{label}</button>
             ))}
           </div>
         </div>

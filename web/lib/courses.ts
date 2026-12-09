@@ -15,6 +15,16 @@ export type Price = {
   checked: string | null; // YYYY-MM-DD
 };
 
+// Scorecard from OpenGolfAPI (community data on OpenStreetMap, ODbL). A 27-hole
+// club has one layout per pair of nines.
+export type Tee = { name: string; gender: string | null; yards: number | null; par: number | null; rating: number | null; slope: number | null };
+export type Hole = { n: number; par: number | null; hcp: number | null; yards: Record<string, number> };
+export type Scorecard = {
+  source: string;
+  checked: string;
+  layouts: { ogId: string; name: string; par: number | null; tees: Tee[]; holes: Hole[] }[];
+};
+
 export type Season = { opens: string; closes: string; confirmed: boolean }; // "MM-DD"
 
 export type Course = {
@@ -43,6 +53,7 @@ export type Course = {
   season: Season;
   notes: string | null;
   confidence: string;
+  scorecard?: Scorecard;
 };
 
 export const COURSES = data as Course[];

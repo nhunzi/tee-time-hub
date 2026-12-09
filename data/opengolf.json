@@ -1,0 +1,8356 @@
+{
+ "van-patten-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "4bd5b856-e7c6-45af-b789-11917d20cd8e",
+    "name": "Van Patten Golf Club Blue Red",
+    "lat": 42.9033699,
+    "lng": -73.8275604,
+    "par": 73,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 6851,
+      "par": 73,
+      "rating": 72.9,
+      "slope": 124
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6530,
+      "par": 73,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Silver",
+      "gender": "Male",
+      "yards": 5582,
+      "par": 73,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Teal",
+      "gender": "Male",
+      "yards": 5413,
+      "par": 73,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "Teal": 455,
+       "Black": 480,
+       "White": 465,
+       "Silver": 455
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "Teal": 310,
+       "Black": 400,
+       "White": 380,
+       "Silver": 310
+      }
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "Teal": 400,
+       "Black": 475,
+       "White": 465,
+       "Silver": 430
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "Teal": 300,
+       "Black": 365,
+       "White": 365,
+       "Silver": 300
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "Teal": 410,
+       "Black": 445,
+       "White": 430,
+       "Silver": 410
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "Teal": 150,
+       "Black": 240,
+       "White": 230,
+       "Silver": 150
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "Teal": 360,
+       "Black": 475,
+       "White": 461,
+       "Silver": 420
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "Teal": 140,
+       "Black": 185,
+       "White": 175,
+       "Silver": 140
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "Teal": 300,
+       "Black": 450,
+       "White": 440,
+       "Silver": 300
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 10,
+      "yards": {
+       "Teal": 450,
+       "Black": 510,
+       "White": 475,
+       "Silver": 450
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "Teal": 340,
+       "Black": 380,
+       "White": 367,
+       "Silver": 340
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "Teal": 330,
+       "Black": 410,
+       "White": 390,
+       "Silver": 330
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "Teal": 120,
+       "Black": 180,
+       "White": 145,
+       "Silver": 120
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "Teal": 290,
+       "Black": 380,
+       "White": 364,
+       "Silver": 290
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "Teal": 91,
+       "Black": 160,
+       "White": 148,
+       "Silver": 130
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "Teal": 292,
+       "Black": 420,
+       "White": 410,
+       "Silver": 292
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "Teal": 275,
+       "Black": 370,
+       "White": 350,
+       "Silver": 275
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "Teal": 400,
+       "Black": 526,
+       "White": 470,
+       "Silver": 440
+      }
+     }
+    ]
+   },
+   {
+    "ogId": "e677165a-140e-4816-a308-a28146ef92b2",
+    "name": "Van Patten Golf Club White Blue",
+    "lat": 42.9033699,
+    "lng": -73.8275604,
+    "par": 73,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 6762,
+      "par": 73,
+      "rating": 72.4,
+      "slope": 126
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6425,
+      "par": 73,
+      "rating": 70.7,
+      "slope": 124
+     },
+     {
+      "name": "Silver",
+      "gender": "Male",
+      "yards": 5525,
+      "par": 73,
+      "rating": 65.8,
+      "slope": 110
+     },
+     {
+      "name": "Teal",
+      "gender": "Male",
+      "yards": 5400,
+      "par": 73,
+      "rating": 60.8,
+      "slope": 98
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "Teal": 355,
+       "Black": 380,
+       "White": 370,
+       "Silver": 355
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "Teal": 250,
+       "Black": 340,
+       "White": 331,
+       "Silver": 250
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "Teal": 330,
+       "Black": 390,
+       "White": 365,
+       "Silver": 345
+      }
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "Teal": 360,
+       "Black": 525,
+       "White": 500,
+       "Silver": 360
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "Teal": 320,
+       "Black": 400,
+       "White": 368,
+       "Silver": 320
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "Teal": 110,
+       "Black": 150,
+       "White": 135,
+       "Silver": 110
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "Teal": 285,
+       "Black": 390,
+       "White": 325,
+       "Silver": 305
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "Teal": 125,
+       "Black": 170,
+       "White": 145,
+       "Silver": 125
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "Teal": 440,
+       "Black": 502,
+       "White": 475,
+       "Silver": 440
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 12,
+      "yards": {
+       "Teal": 455,
+       "Black": 480,
+       "White": 465,
+       "Silver": 455
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "Teal": 310,
+       "Black": 400,
+       "White": 380,
+       "Silver": 310
+      }
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "Teal": 400,
+       "Black": 475,
+       "White": 465,
+       "Silver": 430
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "Teal": 300,
+       "Black": 365,
+       "White": 365,
+       "Silver": 300
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "Teal": 410,
+       "Black": 445,
+       "White": 430,
+       "Silver": 410
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "Teal": 150,
+       "Black": 240,
+       "White": 230,
+       "Silver": 150
+      }
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "Teal": 360,
+       "Black": 475,
+       "White": 461,
+       "Silver": 420
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "Teal": 140,
+       "Black": 185,
+       "White": 175,
+       "Silver": 140
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "Teal": 300,
+       "Black": 450,
+       "White": 440,
+       "Silver": 300
+      }
+     }
+    ]
+   },
+   {
+    "ogId": "f85a39f8-f501-4b35-b4ea-d0a03ce76a60",
+    "name": "Van Patten Golf Club Red White",
+    "lat": 42.9033699,
+    "lng": -73.8275604,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 6583,
+      "par": 72,
+      "rating": 71.1,
+      "slope": 127
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6133,
+      "par": 72,
+      "rating": 69.1,
+      "slope": 122
+     },
+     {
+      "name": "Silver",
+      "gender": "Male",
+      "yards": 5277,
+      "par": 72,
+      "rating": 64.8,
+      "slope": 110
+     },
+     {
+      "name": "Teal",
+      "gender": "Male",
+      "yards": 5163,
+      "par": 72,
+      "rating": 60.8,
+      "slope": 98
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 13,
+      "yards": {
+       "Teal": 450,
+       "Black": 510,
+       "White": 475,
+       "Silver": 450
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "Teal": 340,
+       "Black": 380,
+       "White": 367,
+       "Silver": 340
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "Teal": 330,
+       "Black": 410,
+       "White": 390,
+       "Silver": 330
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "Teal": 120,
+       "Black": 180,
+       "White": 145,
+       "Silver": 120
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "Teal": 290,
+       "Black": 380,
+       "White": 364,
+       "Silver": 290
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "Teal": 91,
+       "Black": 160,
+       "White": 148,
+       "Silver": 130
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "Teal": 292,
+       "Black": 420,
+       "White": 410,
+       "Silver": 292
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "Teal": 275,
+       "Black": 370,
+       "White": 350,
+       "Silver": 275
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "Teal": 400,
+       "Black": 526,
+       "White": 470,
+       "Silver": 440
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "Teal": 355,
+       "Black": 380,
+       "White": 370,
+       "Silver": 355
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "Teal": 250,
+       "Black": 340,
+       "White": 331,
+       "Silver": 250
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "Teal": 330,
+       "Black": 390,
+       "White": 365,
+       "Silver": 345
+      }
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 12,
+      "yards": {
+       "Teal": 360,
+       "Black": 525,
+       "White": 500,
+       "Silver": 360
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "Teal": 320,
+       "Black": 400,
+       "White": 368,
+       "Silver": 320
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 8,
+      "yards": {
+       "Teal": 110,
+       "Black": 150,
+       "White": 135,
+       "Silver": 110
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "Teal": 285,
+       "Black": 390,
+       "White": 325,
+       "Silver": 305
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "Teal": 125,
+       "Black": 170,
+       "White": 145,
+       "Silver": 125
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 6,
+      "yards": {
+       "Teal": 440,
+       "Black": 502,
+       "White": 475,
+       "Silver": 440
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "eagle-crest-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "37fea060-e5b6-483a-87b5-5b1a18506f0f",
+    "name": "Eagle Crest Golf Club",
+    "lat": 42.8931174652,
+    "lng": -73.8540673256,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 6929,
+      "par": 72,
+      "rating": 73.4,
+      "slope": 127
+     },
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6390,
+      "par": 72,
+      "rating": 70.8,
+      "slope": 116
+     },
+     {
+      "name": "White",
+      "gender": "Female",
+      "yards": 5649,
+      "par": 72,
+      "rating": 72.9,
+      "slope": 124
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5649,
+      "par": 72,
+      "rating": 67.2,
+      "slope": 109
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5094,
+      "par": 72,
+      "rating": 69.4,
+      "slope": 115
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 3,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 12,
+      "yards": {
+       "red": 413,
+       "blue": 502,
+       "black": 534,
+       "white": 432
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "mohawk-river-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "59b75bec-f00b-4676-9d59-27239e471d0c",
+    "name": "Mohawk River Country Club Chateau",
+    "lat": 42.8476129146,
+    "lng": -73.8768056965,
+    "par": 73,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 7095,
+      "par": 73,
+      "rating": 73.7,
+      "slope": 128
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6490,
+      "par": 73,
+      "rating": 70.7,
+      "slope": 120
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5815,
+      "par": 74,
+      "rating": 73.4,
+      "slope": 124
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5018,
+      "par": 74,
+      "rating": 71.8,
+      "slope": 115
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "red": 435,
+       "blue": 500,
+       "gold": 440,
+       "white": 475
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 11,
+      "yards": {
+       "red": 317,
+       "blue": 530,
+       "gold": 390,
+       "white": 480
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 275,
+       "blue": 430,
+       "gold": 285,
+       "white": 410
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 145,
+       "blue": 205,
+       "gold": 145,
+       "white": 165
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 222,
+       "blue": 425,
+       "gold": 232,
+       "white": 365
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 265,
+       "blue": 415,
+       "gold": 272,
+       "white": 390
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 247,
+       "blue": 405,
+       "gold": 250,
+       "white": 355
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "red": 160,
+       "blue": 240,
+       "gold": 160,
+       "white": 205
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 13,
+      "yards": {
+       "red": 340,
+       "blue": 525,
+       "gold": 377,
+       "white": 475
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 310,
+       "blue": 380,
+       "gold": 310,
+       "white": 355
+      }
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 6,
+      "yards": {
+       "red": 400,
+       "blue": 475,
+       "gold": 400,
+       "white": 450
+      }
+     },
+     {
+      "n": 12,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 160,
+       "blue": 200,
+       "gold": 160,
+       "white": 180
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 315,
+       "blue": 400,
+       "gold": 315,
+       "white": 375
+      }
+     },
+     {
+      "n": 14,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "red": 285,
+       "blue": 500,
+       "gold": 290,
+       "white": 460
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "red": 140,
+       "blue": 245,
+       "gold": 150,
+       "white": 195
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "red": 275,
+       "blue": 395,
+       "gold": 282,
+       "white": 380
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "red": 310,
+       "blue": 410,
+       "gold": 310,
+       "white": 360
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 280,
+       "blue": 415,
+       "gold": 286,
+       "white": 365
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "pioneer-hills": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "cfd927bc-9050-4f66-8126-94c1ab9bae2f",
+    "name": "Pioneer Hills Golf Course",
+    "lat": 43.01963265,
+    "lng": -73.9524600344,
+    "par": 70,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 5371,
+      "par": 70,
+      "rating": 69.5,
+      "slope": 116
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5135,
+      "par": 70,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red/Gold",
+      "gender": "Male",
+      "yards": 4097,
+      "par": 70,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "blue": 317,
+       "white": 298,
+       "red/gold": 278
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "blue": 470,
+       "white": 450,
+       "red/gold": 363
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "blue": 344,
+       "white": 322,
+       "red/gold": 262
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "blue": 137,
+       "white": 126,
+       "red/gold": 104
+      }
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "blue": 516,
+       "white": 502,
+       "red/gold": 371
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "blue": 121,
+       "white": 116,
+       "red/gold": 104
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "blue": 281,
+       "white": 269,
+       "red/gold": 215
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "blue": 301,
+       "white": 287,
+       "red/gold": 250
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "blue": 182,
+       "white": 169,
+       "red/gold": 90
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "blue": 295,
+       "white": 285,
+       "red/gold": 249
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "blue": 146,
+       "white": 142,
+       "red/gold": 139
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "blue": 363,
+       "white": 356,
+       "red/gold": 283
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "blue": 165,
+       "white": 155,
+       "red/gold": 134
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "blue": 289,
+       "white": 275,
+       "red/gold": 215
+      }
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "blue": 305,
+       "white": 299,
+       "red/gold": 238
+      }
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "blue": 485,
+       "white": 465,
+       "red/gold": 358
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "blue": 128,
+       "white": 121,
+       "red/gold": 101
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "blue": 526,
+       "white": 498,
+       "red/gold": 349
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "stadium-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "6da53568-c4b4-48c4-ac5c-d004ab1c599d",
+    "name": "Stadium Golf Club",
+    "lat": 42.7799346466,
+    "lng": -73.9157889153,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6316,
+      "par": 71,
+      "rating": 69.5,
+      "slope": 113
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5959,
+      "par": 71,
+      "rating": 67.7,
+      "slope": 110
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5423,
+      "par": 71,
+      "rating": 68.5,
+      "slope": 106
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 18,
+      "par": 3,
+      "hcp": 18,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "fairways-of-halfmoon": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "d7390ecf-fedc-4bef-b838-56f58b064600",
+    "name": "Fairways Of Halfmoon",
+    "lat": 42.9055818737,
+    "lng": -73.705910164,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6237,
+      "par": 71,
+      "rating": 70.4,
+      "slope": 124
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5864,
+      "par": 72,
+      "rating": 68.3,
+      "slope": 122
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5560,
+      "par": 72,
+      "rating": 65.7,
+      "slope": 111
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 4959,
+      "par": 72,
+      "rating": 66.8,
+      "slope": 114
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "red": 429,
+       "blue": 560,
+       "gold": 497,
+       "white": 529
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 274,
+       "blue": 383,
+       "gold": 320,
+       "white": 356
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 225,
+       "blue": 327,
+       "gold": 271,
+       "white": 298
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 270,
+       "blue": 347,
+       "gold": 299,
+       "white": 330
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 101,
+       "blue": 161,
+       "gold": 121,
+       "white": 138
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 265,
+       "blue": 373,
+       "gold": 311,
+       "white": 341
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "red": 337,
+       "blue": 439,
+       "gold": 348,
+       "white": 419
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "red": 103,
+       "blue": 163,
+       "gold": 124,
+       "white": 148
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "red": 383,
+       "blue": 496,
+       "gold": 427,
+       "white": 484
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "red": 342,
+       "blue": 421,
+       "gold": 371,
+       "white": 398
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 226,
+       "blue": 347,
+       "gold": 312,
+       "white": 340
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 300,
+       "blue": 390,
+       "gold": 330,
+       "white": 358
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 101,
+       "blue": 162,
+       "gold": 111,
+       "white": 153
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 244,
+       "blue": 355,
+       "gold": 323,
+       "white": 347
+      }
+     },
+     {
+      "n": 15,
+      "par": 5,
+      "hcp": 6,
+      "yards": {
+       "red": 354,
+       "blue": 459,
+       "gold": 408,
+       "white": 434
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "red": 234,
+       "blue": 302,
+       "gold": 255,
+       "white": 276
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "red": 98,
+       "blue": 155,
+       "gold": 107,
+       "white": 130
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 302,
+       "blue": 397,
+       "gold": 339,
+       "white": 370
+      }
+     }
+    ]
+   },
+   {
+    "ogId": "fa6a6408-9799-4d4b-b765-69e71bd286f9",
+    "name": "Fairways Of Halfmoon Executive Course",
+    "lat": 42.9069221874,
+    "lng": -73.7164393043,
+    "par": 72,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 2700,
+      "par": 27,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "town-of-colonie-golf-course": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "b8b74350-7182-48dd-b21f-012eeac7481a",
+    "name": "White Blue At Town Of Colonie Golf Course",
+    "lat": 42.7655376,
+    "lng": -73.8685808,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Pro",
+      "gender": "Male",
+      "yards": 6795,
+      "par": 72,
+      "rating": 72.5,
+      "slope": 130
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6330,
+      "par": 72,
+      "rating": 70.1,
+      "slope": 125
+     },
+     {
+      "name": "Ladies",
+      "gender": "Male",
+      "yards": 5770,
+      "par": 72,
+      "rating": 72.3,
+      "slope": 118
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   },
+   {
+    "ogId": "9c6a4dbc-10ef-46a6-99b3-e7fcb38e6bc7",
+    "name": "Green Red At Town Of Colonie Golf Course",
+    "lat": 42.7667232443,
+    "lng": -73.8734739948,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Pro",
+      "gender": "Male",
+      "yards": 6524,
+      "par": 72,
+      "rating": 70.8,
+      "slope": 122
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6277,
+      "par": 72,
+      "rating": 69.7,
+      "slope": 119
+     },
+     {
+      "name": "Ladies",
+      "gender": "Male",
+      "yards": 5493,
+      "par": 72,
+      "rating": 70.8,
+      "slope": 115
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "pro": 380,
+       "ladies": 350,
+       "middle": 365
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "pro": 505,
+       "ladies": 450,
+       "middle": 490
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "pro": 190,
+       "ladies": 80,
+       "middle": 175
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "pro": 340,
+       "ladies": 230,
+       "middle": 325
+      }
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "pro": 535,
+       "ladies": 490,
+       "middle": 520
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "pro": 365,
+       "ladies": 340,
+       "middle": 355
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "pro": 325,
+       "ladies": 300,
+       "middle": 315
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 4,
+      "yards": {
+       "pro": 220,
+       "ladies": 180,
+       "middle": 205
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "pro": 380,
+       "ladies": 340,
+       "middle": 365
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "pro": 535,
+       "ladies": 436,
+       "middle": 505
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "pro": 404,
+       "ladies": 321,
+       "middle": 390
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "pro": 370,
+       "ladies": 319,
+       "middle": 360
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "pro": 160,
+       "ladies": 126,
+       "middle": 150
+      }
+     },
+     {
+      "n": 14,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "pro": 525,
+       "ladies": 426,
+       "middle": 495
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "pro": 198,
+       "ladies": 135,
+       "middle": 180
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "pro": 360,
+       "ladies": 315,
+       "middle": 345
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "pro": 392,
+       "ladies": 330,
+       "middle": 372
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "pro": 380,
+       "ladies": 325,
+       "middle": 365
+      }
+     }
+    ]
+   },
+   {
+    "ogId": "6d4ac7eb-99a3-4c13-a64f-af48d72894bb",
+    "name": "Blue Green At Town Of Colonie Golf Course",
+    "lat": 42.7617161172,
+    "lng": -73.8639711746,
+    "par": null,
+    "tees": [
+     {
+      "name": "Pro",
+      "gender": "Male",
+      "yards": 6615,
+      "par": 72,
+      "rating": 71.6,
+      "slope": 125
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6265,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 120
+     },
+     {
+      "name": "Ladies",
+      "gender": "Male",
+      "yards": 5635,
+      "par": 72,
+      "rating": 71.8,
+      "slope": 116
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   },
+   {
+    "ogId": "2f8f27b5-60de-4d81-8210-2cb74a1c43cf",
+    "name": "Red White At Town Of Colonie Golf Course",
+    "lat": 42.7604873029,
+    "lng": -73.8764166244,
+    "par": null,
+    "tees": [
+     {
+      "name": "Pro",
+      "gender": "Male",
+      "yards": 6704,
+      "par": 72,
+      "rating": 71.7,
+      "slope": 125
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6342,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 120
+     },
+     {
+      "name": "Ladies",
+      "gender": "Male",
+      "yards": 5628,
+      "par": 72,
+      "rating": 71.3,
+      "slope": 116
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "schenectady-municipal": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "99bf4537-c8a3-43c6-bd9b-7b376b4108cf",
+    "name": "Schenectady Municipal Golf Course",
+    "lat": 42.79347763,
+    "lng": -73.9000918254,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6460,
+      "par": 72,
+      "rating": 70.3,
+      "slope": 123
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5910,
+      "par": 72,
+      "rating": 68.5,
+      "slope": 115
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5310,
+      "par": 72,
+      "rating": 63.8,
+      "slope": 110
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4905,
+      "par": 72,
+      "rating": 68.3,
+      "slope": 111
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "red": 375,
+       "blue": 485,
+       "gold": 375
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "red": 140,
+       "blue": 170,
+       "gold": 140
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 305,
+       "blue": 415,
+       "gold": 305
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "galway-golf-course": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "3c0a581b-e4fd-4b67-9fe6-1a2b7cf031f1",
+    "name": "Galway Golf Course",
+    "lat": 43.0479416727,
+    "lng": -73.9924478531,
+    "par": 31,
+    "tees": [
+     {
+      "name": "Back",
+      "gender": "Male",
+      "yards": 1698,
+      "par": 31,
+      "rating": null,
+      "slope": 113
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "mechanicville-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "acda7018-f335-4850-b92b-847757baf244",
+    "name": "Mechanicville Golf Club",
+    "lat": 42.9035407189,
+    "lng": -73.6745341654,
+    "par": 36,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 3088,
+      "par": 36,
+      "rating": null,
+      "slope": 124
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2930,
+      "par": 36,
+      "rating": null,
+      "slope": 122
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 1,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "whispering-pines": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "e751261e-9022-404d-87ce-70307e468aba",
+    "name": "Whispering Pines Golf Club",
+    "lat": 42.7639009,
+    "lng": -73.9609319,
+    "par": 55,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 2315,
+      "par": 55,
+      "rating": 55,
+      "slope": 90
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2010,
+      "par": 55,
+      "rating": 55,
+      "slope": 90
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "Red": 115,
+       "White": 125
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 8,
+      "yards": {
+       "Red": 120,
+       "White": 130
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 3,
+      "yards": {
+       "Red": 150,
+       "White": 160
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "Red": 115,
+       "White": 145
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "Red": 115,
+       "White": 135
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "Red": 200,
+       "White": 225
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "Red": 100,
+       "White": 110
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "Red": 100,
+       "White": 110
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "Red": 85,
+       "White": 100
+      }
+     },
+     {
+      "n": 10,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "Red": 90,
+       "White": 95
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "Red": 65,
+       "White": 80
+      }
+     },
+     {
+      "n": 12,
+      "par": 3,
+      "hcp": 4,
+      "yards": {
+       "Red": 160,
+       "White": 175
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "Red": 125,
+       "White": 140
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "Red": 90,
+       "White": 125
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 2,
+      "yards": {
+       "Red": 140,
+       "White": 170
+      }
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "Red": 75,
+       "White": 80
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "Red": 90,
+       "White": 110
+      }
+     },
+     {
+      "n": 18,
+      "par": 3,
+      "hcp": 14,
+      "yards": {
+       "Red": 75,
+       "White": 100
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "saratoga-spa-state-park-championship-par-29": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "dd05f838-2122-4209-88cc-e902284396f9",
+    "name": "Executive At Saratoga Spa State Park",
+    "lat": 43.0591681678,
+    "lng": -73.8032341003,
+    "par": 29,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 1605,
+      "par": 29,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "white": 142
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "white": 150
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "white": 305
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 3,
+      "yards": {
+       "white": 166
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "white": 93
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 2,
+      "yards": {
+       "white": 190
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "white": 128
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 4,
+      "yards": {
+       "white": 172
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "white": 289
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   },
+   {
+    "ogId": "84dfac4f-2f58-43b9-bb7b-5dbd5541a98c",
+    "name": "Championship At Saratoga Spa State Park",
+    "lat": 43.0535865361,
+    "lng": -73.7961101532,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 7145,
+      "par": 72,
+      "rating": 74.4,
+      "slope": 134
+     },
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6772,
+      "par": 72,
+      "rating": 72.6,
+      "slope": 128
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6268,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 128
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5531,
+      "par": 72,
+      "rating": 66.5,
+      "slope": 112
+     },
+     {
+      "name": "Gold",
+      "gender": "Female",
+      "yards": 5531,
+      "par": 72,
+      "rating": 71.5,
+      "slope": 121
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4351,
+      "par": 72,
+      "rating": 64.7,
+      "slope": 107
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 240,
+       "blue": 440,
+       "gold": 330,
+       "black": 460,
+       "white": 390
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "red": 125,
+       "blue": 186,
+       "gold": 135,
+       "black": 218,
+       "white": 155
+      }
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "red": 269,
+       "blue": 483,
+       "gold": 358,
+       "black": 493,
+       "white": 473
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "red": 238,
+       "blue": 373,
+       "gold": 314,
+       "black": 403,
+       "white": 356
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 283,
+       "blue": 415,
+       "gold": 352,
+       "black": 428,
+       "white": 385
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "red": 343,
+       "blue": 542,
+       "gold": 441,
+       "black": 550,
+       "white": 495
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 275,
+       "blue": 398,
+       "gold": 341,
+       "black": 447,
+       "white": 386
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 106,
+       "blue": 171,
+       "gold": 142,
+       "black": 180,
+       "white": 162
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 260,
+       "blue": 415,
+       "gold": 324,
+       "black": 425,
+       "white": 352
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 259,
+       "blue": 350,
+       "gold": 320,
+       "black": 360,
+       "white": 340
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 127,
+       "blue": 172,
+       "gold": 137,
+       "black": 212,
+       "white": 162
+      }
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "red": 332,
+       "blue": 475,
+       "gold": 425,
+       "black": 495,
+       "white": 464
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 271,
+       "blue": 415,
+       "gold": 340,
+       "black": 427,
+       "white": 364
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 260,
+       "blue": 390,
+       "gold": 308,
+       "black": 398,
+       "white": 347
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 93,
+       "blue": 182,
+       "gold": 148,
+       "black": 227,
+       "white": 166
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 240,
+       "blue": 380,
+       "gold": 330,
+       "black": 413,
+       "white": 370
+      }
+     },
+     {
+      "n": 17,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 352,
+       "blue": 547,
+       "gold": 453,
+       "black": 559,
+       "white": 507
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 268,
+       "blue": 438,
+       "gold": 343,
+       "black": 450,
+       "white": 394
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "saratoga-lake-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "d7e95d3e-970c-4b83-80f5-ac26cfe09f0d",
+    "name": "Saratoga Lake Golf Club",
+    "lat": 42.9807907169,
+    "lng": -73.7314796448,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Black",
+      "gender": "Male",
+      "yards": 6284,
+      "par": 72,
+      "rating": 71.6,
+      "slope": 121
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5833,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 119
+     },
+     {
+      "name": "Gold",
+      "gender": "Female",
+      "yards": 5113,
+      "par": 72,
+      "rating": 71.5,
+      "slope": 127
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5113,
+      "par": 72,
+      "rating": 66.9,
+      "slope": 116
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "gold": 320,
+       "black": 358,
+       "white": 340
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "gold": 487,
+       "black": 574,
+       "white": 530
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "gold": 128,
+       "black": 144,
+       "white": 135
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "gold": 300,
+       "black": 335,
+       "white": 315
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "gold": 111,
+       "black": 160,
+       "white": 153
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "gold": 292,
+       "black": 310,
+       "white": 305
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "gold": 411,
+       "black": 488,
+       "white": 463
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "gold": 263,
+       "black": 320,
+       "white": 280
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "gold": 250,
+       "black": 324,
+       "white": 295
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "gold": 264,
+       "black": 342,
+       "white": 302
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "gold": 263,
+       "black": 329,
+       "white": 307
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "gold": 371,
+       "black": 455,
+       "white": 415
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "gold": 356,
+       "black": 426,
+       "white": 407
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "gold": 118,
+       "black": 173,
+       "white": 147
+      }
+     },
+     {
+      "n": 15,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "gold": 426,
+       "black": 500,
+       "white": 469
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "gold": 319,
+       "black": 410,
+       "white": 369
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "gold": 108,
+       "black": 158,
+       "white": 144
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "gold": 337,
+       "black": 460,
+       "white": 432
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "mill-road-acres": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "c27656ab-88a7-46da-81c2-3f95f8dba8d0",
+    "name": "Mill Road Acres Golf Course",
+    "lat": 42.7647712101,
+    "lng": -73.7949268704,
+    "par": 58,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 3025,
+      "par": 58,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 2395,
+      "par": 58,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 3,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 70,
+       "white": 110
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "red": 100,
+       "white": 120
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 90,
+       "white": 115
+      }
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "red": 110,
+       "white": 155
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "red": 155,
+       "white": 185
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 200,
+       "white": 285
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "saratoga-national": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "1392cfca-50f2-4ad6-b555-d1f453f45cff",
+    "name": "Saratoga National Golf Club",
+    "lat": 43.0594190157,
+    "lng": -73.7446439266,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Professional",
+      "gender": "Male",
+      "yards": 7241,
+      "par": 72,
+      "rating": 75.3,
+      "slope": 144
+     },
+     {
+      "name": "Championship",
+      "gender": "Male",
+      "yards": 6705,
+      "par": 72,
+      "rating": 72.7,
+      "slope": 139
+     },
+     {
+      "name": "Preferred",
+      "gender": "Male",
+      "yards": 6204,
+      "par": 72,
+      "rating": 70.3,
+      "slope": 131
+     },
+     {
+      "name": "Preferred Plus",
+      "gender": "Female",
+      "yards": 5293,
+      "par": 72,
+      "rating": 72.6,
+      "slope": 134
+     },
+     {
+      "name": "Preferred Plus",
+      "gender": "Male",
+      "yards": 5293,
+      "par": 72,
+      "rating": 67.7,
+      "slope": 122
+     },
+     {
+      "name": "Forward",
+      "gender": "Female",
+      "yards": 4930,
+      "par": 72,
+      "rating": 69.3,
+      "slope": 121
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "forward": 300,
+       "preferred": 313,
+       "championship": 387,
+       "professional": 416
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "forward": 251,
+       "preferred": 284,
+       "championship": 361,
+       "professional": 382
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "forward": 344,
+       "preferred": 372,
+       "championship": 400,
+       "professional": 438
+      }
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 6,
+      "yards": {
+       "forward": 401,
+       "preferred": 411,
+       "championship": 510,
+       "professional": 550
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 14,
+      "yards": {
+       "forward": 110,
+       "preferred": 163,
+       "championship": 203,
+       "professional": 238
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "forward": 438,
+       "preferred": 479,
+       "championship": 543,
+       "professional": 573
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "forward": 82,
+       "preferred": 137,
+       "championship": 192,
+       "professional": 208
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "forward": 308,
+       "preferred": 352,
+       "championship": 407,
+       "professional": 422
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "forward": 275,
+       "preferred": 308,
+       "championship": 367,
+       "professional": 395
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "forward": 415,
+       "preferred": 461,
+       "championship": 497,
+       "professional": 524
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "forward": 290,
+       "preferred": 311,
+       "championship": 384,
+       "professional": 430
+      }
+     },
+     {
+      "n": 12,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "forward": 110,
+       "preferred": 157,
+       "championship": 199,
+       "professional": 225
+      }
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "forward": 454,
+       "preferred": 488,
+       "championship": 560,
+       "professional": 590
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "forward": 307,
+       "preferred": 351,
+       "championship": 393,
+       "professional": 431
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "forward": 78,
+       "preferred": 112,
+       "championship": 172,
+       "professional": 195
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "forward": 258,
+       "preferred": 293,
+       "championship": 350,
+       "professional": 369
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "forward": 275,
+       "preferred": 327,
+       "championship": 363,
+       "professional": 385
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "forward": 232,
+       "preferred": 337,
+       "championship": 412,
+       "professional": 470
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "briar-creek": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "9e626018-0fc6-48f4-9d8e-8550841300af",
+    "name": "Briar Creek Golf Course",
+    "lat": 42.7667115376,
+    "lng": -74.0323448634,
+    "par": 70,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5672,
+      "par": 70,
+      "rating": 69.4,
+      "slope": 112
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5075,
+      "par": 70,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 14,
+      "yards": {
+       "red": 127,
+       "white": 142
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 285,
+       "white": 343
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "red": 480,
+       "white": 550
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "amsterdam-municipal": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "692a4a6e-06b8-44ce-9b22-b9d5ec9f57ea",
+    "name": "Amsterdam Municipal Golf Course",
+    "lat": 42.9633994541,
+    "lng": -74.1972143241,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6702,
+      "par": 71,
+      "rating": 70.2,
+      "slope": 120
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6328,
+      "par": 71,
+      "rating": 70.2,
+      "slope": 120
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5333,
+      "par": 74,
+      "rating": 70.2,
+      "slope": 110
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 5,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "blue": 396,
+       "white": 346
+      }
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 14,
+      "yards": {
+       "blue": 131,
+       "white": 131
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "blue": 293,
+       "white": 284
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "blue": 377,
+       "white": 321
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "orchard-creek": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "6c2737bd-6460-4794-a0d6-87cb9362b9bb",
+    "name": "Orchard Creek Golf Club",
+    "lat": 42.7179036,
+    "lng": -74.0133442,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6623,
+      "par": 72,
+      "rating": 72,
+      "slope": 131
+     },
+     {
+      "name": "Green",
+      "gender": "Male",
+      "yards": 6178,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 126
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5385,
+      "par": 72,
+      "rating": 66.4,
+      "slope": 118
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 4845,
+      "par": 72,
+      "rating": 67.5,
+      "slope": 121
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "red": 454,
+       "blue": 534,
+       "gold": 479,
+       "green": 507
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 293,
+       "blue": 398,
+       "gold": 339,
+       "green": 368
+      }
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 322,
+       "blue": 498,
+       "gold": 349,
+       "green": 476
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 301,
+       "blue": 407,
+       "gold": 331,
+       "green": 378
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 249,
+       "blue": 355,
+       "gold": 286,
+       "green": 326
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 107,
+       "blue": 162,
+       "gold": 126,
+       "green": 140
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 275,
+       "blue": 455,
+       "gold": 344,
+       "green": 415
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 110,
+       "blue": 193,
+       "gold": 130,
+       "green": 167
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 305,
+       "blue": 391,
+       "gold": 340,
+       "green": 378
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 283,
+       "blue": 393,
+       "gold": 316,
+       "green": 367
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 120,
+       "blue": 164,
+       "gold": 130,
+       "green": 150
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 276,
+       "blue": 371,
+       "gold": 338,
+       "green": 359
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 372,
+       "blue": 471,
+       "gold": 388,
+       "green": 448
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 225,
+       "blue": 269,
+       "gold": 241,
+       "green": 251
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "red": 143,
+       "blue": 257,
+       "gold": 172,
+       "green": 227
+      }
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "red": 443,
+       "blue": 587,
+       "gold": 484,
+       "green": 554
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "red": 146,
+       "blue": 225,
+       "gold": 157,
+       "green": 190
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "red": 421,
+       "blue": 493,
+       "gold": 435,
+       "green": 477
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "western-turnpike": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "13cbd995-77be-43e5-beb0-fb41b5fce0db",
+    "name": "Blue Red At Western Turnpike Golf Course",
+    "lat": 42.7005413304,
+    "lng": -73.9235687256,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Back",
+      "gender": "Male",
+      "yards": 6427,
+      "par": 72,
+      "rating": 72,
+      "slope": 132
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6026,
+      "par": 72,
+      "rating": 70,
+      "slope": 127
+     },
+     {
+      "name": "Middle",
+      "gender": "Female",
+      "yards": 6026,
+      "par": 72,
+      "rating": 75.4,
+      "slope": 132
+     },
+     {
+      "name": "Forward",
+      "gender": "Male",
+      "yards": 5137,
+      "par": 72,
+      "rating": 65.8,
+      "slope": 120
+     },
+     {
+      "name": "Forward",
+      "gender": "Female",
+      "yards": 5137,
+      "par": 72,
+      "rating": 70.7,
+      "slope": 123
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 18,
+      "par": 3,
+      "hcp": 18,
+      "yards": {}
+     }
+    ]
+   },
+   {
+    "ogId": "99b19626-1a3c-4a18-b904-d25f89227fe1",
+    "name": "White Blue At Western Turnpike Golf Course",
+    "lat": 42.7001487,
+    "lng": -73.9240814,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Back",
+      "gender": "Male",
+      "yards": 6065,
+      "par": 72,
+      "rating": 69.8,
+      "slope": 134
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 5779,
+      "par": 72,
+      "rating": 68.4,
+      "slope": 130
+     },
+     {
+      "name": "Forward",
+      "gender": "Male",
+      "yards": 5467,
+      "par": 72,
+      "rating": 67,
+      "slope": 126
+     },
+     {
+      "name": "Front",
+      "gender": "Male",
+      "yards": 5073,
+      "par": 72,
+      "rating": 65,
+      "slope": 119
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 18,
+      "par": 3,
+      "hcp": 12,
+      "yards": {}
+     }
+    ]
+   },
+   {
+    "ogId": "8358487c-394e-457d-86a9-5388bea075ae",
+    "name": "Red White At Western Turnpike Golf Course",
+    "lat": 42.7040735798,
+    "lng": -73.9258861542,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Back",
+      "gender": "Male",
+      "yards": 6413,
+      "par": 72,
+      "rating": 71.9,
+      "slope": 133
+     },
+     {
+      "name": "Middle",
+      "gender": "Male",
+      "yards": 6000,
+      "par": 72,
+      "rating": 69.9,
+      "slope": 125
+     },
+     {
+      "name": "Middle",
+      "gender": "Female",
+      "yards": 6000,
+      "par": 72,
+      "rating": 75.1,
+      "slope": 132
+     },
+     {
+      "name": "Forward",
+      "gender": "Male",
+      "yards": 5100,
+      "par": 72,
+      "rating": 65.4,
+      "slope": 118
+     },
+     {
+      "name": "Forward",
+      "gender": "Female",
+      "yards": 5100,
+      "par": 72,
+      "rating": 70.1,
+      "slope": 120
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "back": 510,
+       "middle": 497,
+       "forward": 421
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "back": 320,
+       "middle": 288,
+       "forward": 213
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "back": 363,
+       "middle": 327,
+       "forward": 302
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "frear-park": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "ce055c3f-3f22-41b9-833b-312ae6be965e",
+    "name": "Frear Park Golf Course",
+    "lat": 42.7455109884,
+    "lng": -73.6703806349,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6208,
+      "par": 71,
+      "rating": 69.3,
+      "slope": 120
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5824,
+      "par": 71,
+      "rating": 68.1,
+      "slope": 117
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5224,
+      "par": 72,
+      "rating": 69.8,
+      "slope": 116
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 281,
+       "blue": 331,
+       "white": 326
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "red": 91,
+       "blue": 190,
+       "white": 178
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 348,
+       "blue": 392,
+       "white": 378
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "red": 273,
+       "blue": 345,
+       "white": 325
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 179,
+       "blue": 290,
+       "white": 270
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "red": 253,
+       "blue": 297,
+       "white": 292
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "red": 370,
+       "blue": 465,
+       "white": 446
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 299,
+       "blue": 390,
+       "white": 376
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "red": 117,
+       "blue": 183,
+       "white": 146
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "red": 303,
+       "blue": 394,
+       "white": 355
+      }
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 16,
+      "yards": {
+       "red": 417,
+       "blue": 500,
+       "white": 464
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 308,
+       "blue": 351,
+       "white": 336
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "red": 123,
+       "blue": 199,
+       "white": 163
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 308,
+       "blue": 426,
+       "white": 391
+      }
+     },
+     {
+      "n": 15,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "red": 404,
+       "blue": 500,
+       "white": 463
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 292,
+       "blue": 373,
+       "white": 359
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "red": 113,
+       "blue": 190,
+       "white": 174
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "red": 271,
+       "blue": 327,
+       "white": 297
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "brookhaven-golf-course": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "abb7ba91-fceb-4899-8d88-f0712f22771a",
+    "name": "Brookhaven Golf Club",
+    "lat": 43.1852776755,
+    "lng": -73.8876914978,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6570,
+      "par": 71,
+      "rating": 71.3,
+      "slope": 125
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6249,
+      "par": 71,
+      "rating": 71,
+      "slope": 123
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 4806,
+      "par": 70,
+      "rating": 70,
+      "slope": 121
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 5,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "red": 147,
+       "blue": 237,
+       "white": 215
+      }
+     },
+     {
+      "n": 16,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 397,
+       "blue": 497,
+       "white": 454
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 280,
+       "blue": 370,
+       "white": 355
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 103,
+       "blue": 350,
+       "white": 338
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "capital-hills-at-albany": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "55294fe4-c80f-4a58-af83-1f3ac3c3e55e",
+    "name": "Capital Hills At Albany",
+    "lat": 42.6515142886,
+    "lng": -73.8213842889,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6332,
+      "par": 71,
+      "rating": 70.2,
+      "slope": 126
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5784,
+      "par": 71,
+      "rating": 67.5,
+      "slope": 120
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4968,
+      "par": 71,
+      "rating": 68.4,
+      "slope": 114
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "red": 448,
+       "blue": 513,
+       "white": 507
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 282,
+       "blue": 335,
+       "white": 309
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 302,
+       "blue": 387,
+       "white": 357
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "red": 100,
+       "blue": 195,
+       "white": 170
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 204,
+       "blue": 285,
+       "white": 270
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 322,
+       "blue": 370,
+       "white": 355
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "red": 122,
+       "blue": 160,
+       "white": 136
+      }
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 17,
+      "yards": {
+       "red": 381,
+       "blue": 475,
+       "white": 416
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "red": 135,
+       "blue": 180,
+       "white": 160
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 12,
+      "yards": {
+       "red": 452,
+       "blue": 551,
+       "white": 525
+      }
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 295,
+       "blue": 365,
+       "white": 344
+      }
+     },
+     {
+      "n": 12,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "red": 430,
+       "blue": 554,
+       "white": 492
+      }
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 138,
+       "blue": 180,
+       "white": 162
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 265,
+       "blue": 398,
+       "white": 362
+      }
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "red": 330,
+       "blue": 420,
+       "white": 392
+      }
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 118,
+       "blue": 197,
+       "white": 131
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 348,
+       "blue": 406,
+       "white": 368
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 296,
+       "blue": 361,
+       "white": 328
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "windy-hills-golf-course": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "1832ee00-32b4-4e4b-af1a-1b8df33bc3f2",
+    "name": "Windy Hills Golf Course",
+    "lat": 43.1127204,
+    "lng": -73.5399398,
+    "par": 71,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6023,
+      "par": 71,
+      "rating": 69.5,
+      "slope": 117
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5326,
+      "par": 71,
+      "rating": 66.2,
+      "slope": 109
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4920,
+      "par": 71,
+      "rating": 69.6,
+      "slope": 112
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 2,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 3,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "Red": 108,
+       "Gold": 126,
+       "White": 132
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "Red": 301,
+       "Gold": 308,
+       "White": 314
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "holland-meadows": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "b7c8ec24-7866-4ccc-8ef6-d604035f0253",
+    "name": "Holland Meadows Golf Course",
+    "lat": 43.0481722785,
+    "lng": -74.241745886,
+    "par": 59,
+    "tees": [
+     {
+      "name": "Ladies",
+      "gender": "Male",
+      "yards": 3333,
+      "par": 63,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Men",
+      "gender": "Male",
+      "yards": 3333,
+      "par": 59,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "ladies": 100
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "ladies": 110
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "ladies": 280
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "ladies": 350
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "ladies": 120
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 8,
+      "yards": {
+       "ladies": 135
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 14,
+      "yards": {
+       "ladies": 105
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "ladies": 130
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "ladies": 135
+      }
+     },
+     {
+      "n": 10,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "ladies": 90
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "ladies": 195
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "ladies": 280
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "ladies": 405
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "ladies": 170
+      }
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "ladies": 235
+      }
+     },
+     {
+      "n": 16,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "ladies": 90
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "ladies": 110
+      }
+     },
+     {
+      "n": 18,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "ladies": 145
+      }
+     },
+     {
+      "n": 19,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "airway-meadows": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "d0461764-15ab-441b-8c6a-1c58eb62012a",
+    "name": "Airway Meadows Golf Course",
+    "lat": 43.1803021262,
+    "lng": -73.6336326599,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6427,
+      "par": 72,
+      "rating": 71.2,
+      "slope": 125
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6000,
+      "par": 72,
+      "rating": 69.2,
+      "slope": 121
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5139,
+      "par": 72,
+      "rating": 64.6,
+      "slope": 102
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4823,
+      "par": 71,
+      "rating": 67.4,
+      "slope": 114
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "red": 438,
+       "blue": 542,
+       "gold": 456,
+       "white": 517
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 250,
+       "blue": 391,
+       "gold": 265,
+       "white": 324
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "red": 117,
+       "blue": 192,
+       "gold": 117,
+       "white": 165
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "red": 262,
+       "blue": 313,
+       "gold": 262,
+       "white": 292
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 314,
+       "blue": 428,
+       "gold": 324,
+       "white": 381
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "red": 282,
+       "blue": 402,
+       "gold": 291,
+       "white": 354
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 251,
+       "blue": 344,
+       "gold": 251,
+       "white": 334
+      }
+     },
+     {
+      "n": 8,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "red": 380,
+       "blue": 523,
+       "gold": 402,
+       "white": 502
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "red": 135,
+       "blue": 196,
+       "gold": 146,
+       "white": 173
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "red": 443,
+       "blue": 548,
+       "gold": 467,
+       "white": 530
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "red": 89,
+       "blue": 183,
+       "gold": 143,
+       "white": 163
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 285,
+       "blue": 353,
+       "gold": 319,
+       "white": 338
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "red": 237,
+       "blue": 303,
+       "gold": 277,
+       "white": 289
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 257,
+       "blue": 355,
+       "gold": 324,
+       "white": 337
+      }
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 245,
+       "blue": 300,
+       "gold": 245,
+       "white": 289
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 292,
+       "blue": 333,
+       "gold": 304,
+       "white": 321
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 150,
+       "blue": 186,
+       "gold": 150,
+       "white": 171
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 262,
+       "blue": 535,
+       "gold": 297,
+       "white": 520
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "dutchaven-golf-course": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "a97605c1-8bad-4770-af12-3a8678f41759",
+    "name": "Dutchaven Golf Course",
+    "lat": 42.9403627962,
+    "lng": -73.455094099,
+    "par": 35,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 2592,
+      "par": 35,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 2531,
+      "par": 35,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2205,
+      "par": 35,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 2,
+      "yards": {
+       "red": 149,
+       "blue": 156,
+       "white": 145
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 405,
+       "blue": 525,
+       "white": 480
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "red": 161,
+       "blue": 180,
+       "white": 150
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 260,
+       "blue": 302,
+       "white": 278
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 241,
+       "blue": 285,
+       "white": 257
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "red": 400,
+       "blue": 490,
+       "white": 473
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 237,
+       "blue": 305,
+       "white": 285
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 201,
+       "blue": 293,
+       "white": 254
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 3,
+      "yards": {
+       "red": 151,
+       "blue": 166,
+       "white": 148
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "battenkill-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "eeee1b64-5c53-4a83-9b30-e1bb462b0da6",
+    "name": "Battenkill Country Club",
+    "lat": 43.0962433251,
+    "lng": -73.5273420811,
+    "par": 35,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 2953,
+      "par": 35,
+      "rating": null,
+      "slope": 117
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 2618,
+      "par": 35,
+      "rating": null,
+      "slope": 111
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 1,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "hales-mills-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "ff21a82f-a857-45fa-a65e-e880cb55e5b0",
+    "name": "Hales Mills Country Club",
+    "lat": 43.018630002,
+    "lng": -74.3172656349,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6111,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5923,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5173,
+      "par": 69,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4993,
+      "par": 69,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "blue": 523,
+       "gold": 405,
+       "white": 469
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 2,
+      "yards": {
+       "blue": 190,
+       "gold": 177,
+       "white": 183
+      }
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "blue": 509,
+       "gold": 416,
+       "white": 499
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "blue": 379,
+       "gold": 323,
+       "white": 341
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "blue": 294,
+       "gold": 274,
+       "white": 282
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 18,
+      "yards": {
+       "blue": 336,
+       "gold": 295,
+       "white": 321
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "blue": 296,
+       "gold": 261,
+       "white": 277
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "blue": 188,
+       "gold": 137,
+       "white": 161
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "blue": 343,
+       "gold": 295,
+       "white": 312
+      }
+     },
+     {
+      "n": 10,
+      "par": 5,
+      "hcp": 13,
+      "yards": {
+       "blue": 526,
+       "gold": 448,
+       "white": 512
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "blue": 165,
+       "gold": 133,
+       "white": 151
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "blue": 398,
+       "gold": 298,
+       "white": 388
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "blue": 392,
+       "gold": 327,
+       "white": 378
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 1,
+      "yards": {
+       "blue": 218,
+       "gold": 191,
+       "white": 203
+      }
+     },
+     {
+      "n": 15,
+      "par": 5,
+      "hcp": 17,
+      "yards": {
+       "blue": 500,
+       "gold": 371,
+       "white": 472
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "blue": 427,
+       "gold": 310,
+       "white": 412
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "blue": 344,
+       "gold": 293,
+       "white": 324
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "blue": 390,
+       "gold": 341,
+       "white": 376
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "kingsboro-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "e4500367-c496-4610-9b99-0cc64c459210",
+    "name": "Kingsboro Golf Club",
+    "lat": 43.070556158,
+    "lng": -74.3373874074,
+    "par": 36,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 3050,
+      "par": 37,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2910,
+      "par": 37,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "white": 235
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "white": 335
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "white": 345
+      }
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "white": 550
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "white": 380
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "white": 445
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "white": 345
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "white": 120
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "white": 350
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": null,
+      "yards": {}
+     }
+    ]
+   }
+  ]
+ },
+ "sacandaga-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "9d8ad053-6645-421a-bbd0-b3508f20018e",
+    "name": "Sacandaga Golf Club",
+    "lat": 43.2147732249,
+    "lng": -74.1864662566,
+    "par": 36,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 3012,
+      "par": 36,
+      "rating": null,
+      "slope": 118
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2587,
+      "par": 36,
+      "rating": null,
+      "slope": 116
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 239,
+       "white": 271
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "red": 324,
+       "white": 371
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 196,
+       "white": 298
+      }
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "red": 388,
+       "white": 439
+      }
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "red": 330,
+       "white": 429
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 261,
+       "white": 349
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 1,
+      "yards": {
+       "red": 74,
+       "white": 139
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "red": 122,
+       "white": 168
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 216,
+       "white": 269
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fox-run-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "2550879b-0b9b-4772-9c27-f4455763a948",
+    "name": "Fox Run Golf Club",
+    "lat": 42.9986171959,
+    "lng": -74.318330884,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6400,
+      "par": 71,
+      "rating": 70.9,
+      "slope": 120
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6084,
+      "par": 71,
+      "rating": 68.7,
+      "slope": 118
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5271,
+      "par": 71,
+      "rating": 65.9,
+      "slope": 111
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5184,
+      "par": 71,
+      "rating": 68.1,
+      "slope": 110
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 285,
+       "blue": 330,
+       "gold": 296,
+       "white": 320
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 253,
+       "blue": 290,
+       "gold": 253,
+       "white": 279
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "red": 148,
+       "blue": 175,
+       "gold": 148,
+       "white": 160
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "red": 206,
+       "blue": 290,
+       "gold": 218,
+       "white": 285
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 11,
+      "yards": {
+       "red": 97,
+       "blue": 155,
+       "gold": 104,
+       "white": 135
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "red": 412,
+       "blue": 561,
+       "gold": 412,
+       "white": 550
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 291,
+       "blue": 368,
+       "gold": 309,
+       "white": 360
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 280,
+       "blue": 368,
+       "gold": 280,
+       "white": 359
+      }
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 329,
+       "blue": 370,
+       "gold": 329,
+       "white": 356
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 329,
+       "blue": 373,
+       "gold": 333,
+       "white": 362
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "red": 126,
+       "blue": 173,
+       "gold": 126,
+       "white": 165
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 372,
+       "blue": 435,
+       "gold": 372,
+       "white": 405
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 345,
+       "blue": 415,
+       "gold": 349,
+       "white": 400
+      }
+     },
+     {
+      "n": 14,
+      "par": 5,
+      "hcp": 2,
+      "yards": {
+       "red": 457,
+       "blue": 610,
+       "gold": 461,
+       "white": 545
+      }
+     },
+     {
+      "n": 15,
+      "par": 5,
+      "hcp": 10,
+      "yards": {
+       "red": 395,
+       "blue": 485,
+       "gold": 412,
+       "white": 480
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "red": 371,
+       "blue": 446,
+       "gold": 400,
+       "white": 420
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 126,
+       "blue": 180,
+       "gold": 132,
+       "white": 140
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "red": 326,
+       "blue": 376,
+       "gold": 337,
+       "white": 363
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "burden-lake-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "4e2c0b72-6dbb-4e27-9816-21ec41cc7c13",
+    "name": "Burden Lake Country Club",
+    "lat": 42.590207655,
+    "lng": -73.5495632738,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6205,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5750,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5065,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 4880,
+      "par": 71,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 305,
+       "blue": 370,
+       "gold": 330,
+       "white": 350
+      }
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "red": 440,
+       "blue": 520,
+       "gold": 410,
+       "white": 510
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 105,
+       "blue": 135,
+       "gold": 95,
+       "white": 110
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 310,
+       "blue": 405,
+       "gold": 320,
+       "white": 360
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 285,
+       "blue": 365,
+       "gold": 295,
+       "white": 330
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 256,
+       "blue": 340,
+       "gold": 280,
+       "white": 320
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 9,
+      "yards": {
+       "red": 348,
+       "blue": 520,
+       "gold": 430,
+       "white": 500
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 7,
+      "yards": {
+       "red": 315,
+       "blue": 330,
+       "gold": 310,
+       "white": 320
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "red": 145,
+       "blue": 200,
+       "gold": 150,
+       "white": 165
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "red": 310,
+       "blue": 375,
+       "gold": 320,
+       "white": 330
+      }
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "red": 400,
+       "blue": 470,
+       "gold": 410,
+       "white": 445
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 325,
+       "blue": 410,
+       "gold": 335,
+       "white": 385
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 324,
+       "blue": 410,
+       "gold": 350,
+       "white": 390
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "red": 120,
+       "blue": 175,
+       "gold": 130,
+       "white": 150
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 16,
+      "yards": {
+       "red": 145,
+       "blue": 235,
+       "gold": 155,
+       "white": 205
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 14,
+      "yards": {
+       "red": 235,
+       "blue": 300,
+       "gold": 245,
+       "white": 270
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 295,
+       "blue": 365,
+       "gold": 305,
+       "white": 345
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 4,
+      "yards": {
+       "red": 405,
+       "blue": 510,
+       "gold": 415,
+       "white": 475
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "pheasant-hollow": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "6a89cce1-cf52-4d67-8d2b-5b640b7b1e95",
+    "name": "Pheasant Hollow Golf Course",
+    "lat": 42.5805554195,
+    "lng": -73.7194097042,
+    "par": 35,
+    "tees": [
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 3315,
+      "par": 37,
+      "rating": null,
+      "slope": 119
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 3025,
+      "par": 37,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 5,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 324,
+       "white": 383
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "wedgewood-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "b33a9bf7-1f7d-4c7d-a734-846444fba8ff",
+    "name": "Wedgewood Par 3 Golf Course",
+    "lat": 43.2766571,
+    "lng": -73.563117,
+    "par": 27,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 725,
+      "par": 27,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 550,
+      "par": 27,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 3,
+      "hcp": 1,
+      "yards": {
+       "red": 60,
+       "blue": 60
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 2,
+      "yards": {
+       "red": 50,
+       "blue": 55
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 3,
+      "yards": {
+       "red": 55,
+       "blue": 70
+      }
+     },
+     {
+      "n": 4,
+      "par": 3,
+      "hcp": 4,
+      "yards": {
+       "red": 45,
+       "blue": 90
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 5,
+      "yards": {
+       "red": 55,
+       "blue": 65
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 6,
+      "yards": {
+       "red": 50,
+       "blue": 85
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "red": 85,
+       "blue": 100
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 8,
+      "yards": {
+       "red": 90,
+       "blue": 130
+      }
+     },
+     {
+      "n": 9,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "red": 60,
+       "blue": 70
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "hiland-park-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "b89a8436-735c-47ce-b2b8-a5d4eb09ff5f",
+    "name": "Hiland Park Country Club",
+    "lat": 43.3577918795,
+    "lng": -73.638527203,
+    "par": 72,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6797,
+      "par": 72,
+      "rating": 72.8,
+      "slope": 130
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6402,
+      "par": 72,
+      "rating": 71.6,
+      "slope": 127
+     },
+     {
+      "name": "Gold",
+      "gender": "Male",
+      "yards": 5462,
+      "par": 72,
+      "rating": 67.9,
+      "slope": 115
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5340,
+      "par": 72,
+      "rating": 71.5,
+      "slope": 122
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "red": 310,
+       "blue": 396,
+       "gold": 310,
+       "white": 390
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 280,
+       "blue": 398,
+       "gold": 285,
+       "white": 345
+      }
+     },
+     {
+      "n": 3,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "red": 125,
+       "blue": 205,
+       "gold": 135,
+       "white": 180
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 320,
+       "blue": 415,
+       "gold": 330,
+       "white": 400
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 255,
+       "blue": 338,
+       "gold": 255,
+       "white": 333
+      }
+     },
+     {
+      "n": 6,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 130,
+       "blue": 172,
+       "gold": 145,
+       "white": 160
+      }
+     },
+     {
+      "n": 7,
+      "par": 5,
+      "hcp": 3,
+      "yards": {
+       "red": 420,
+       "blue": 584,
+       "gold": 475,
+       "white": 540
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 225,
+       "blue": 320,
+       "gold": 225,
+       "white": 310
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 1,
+      "yards": {
+       "red": 435,
+       "blue": 575,
+       "gold": 435,
+       "white": 564
+      }
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "red": 335,
+       "blue": 410,
+       "gold": 345,
+       "white": 395
+      }
+     },
+     {
+      "n": 11,
+      "par": 3,
+      "hcp": 4,
+      "yards": {
+       "red": 145,
+       "blue": 217,
+       "gold": 150,
+       "white": 175
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 10,
+      "yards": {
+       "red": 300,
+       "blue": 362,
+       "gold": 305,
+       "white": 351
+      }
+     },
+     {
+      "n": 13,
+      "par": 5,
+      "hcp": 18,
+      "yards": {
+       "red": 410,
+       "blue": 510,
+       "gold": 415,
+       "white": 495
+      }
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 8,
+      "yards": {
+       "red": 310,
+       "blue": 405,
+       "gold": 345,
+       "white": 390
+      }
+     },
+     {
+      "n": 15,
+      "par": 3,
+      "hcp": 12,
+      "yards": {
+       "red": 140,
+       "blue": 171,
+       "gold": 145,
+       "white": 160
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "red": 265,
+       "blue": 365,
+       "gold": 270,
+       "white": 320
+      }
+     },
+     {
+      "n": 17,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 340,
+       "blue": 461,
+       "gold": 345,
+       "white": 438
+      }
+     },
+     {
+      "n": 18,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "red": 390,
+       "blue": 540,
+       "gold": 425,
+       "white": 490
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "bay-meadows-golf-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "9b1feba8-f4fe-48ec-9ef2-8d9159173e23",
+    "name": "Bay Meadows Golf Club",
+    "lat": 43.337004,
+    "lng": -73.650062,
+    "par": 35,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 3057,
+      "par": 35,
+      "rating": null,
+      "slope": 117
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 2766,
+      "par": 35,
+      "rating": null,
+      "slope": null
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 2324,
+      "par": 40,
+      "rating": null,
+      "slope": null
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 13,
+      "yards": {
+       "red": 282,
+       "blue": 352,
+       "white": 317
+      }
+     },
+     {
+      "n": 2,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "red": 282,
+       "blue": 370,
+       "white": 317
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "red": 256,
+       "blue": 342,
+       "white": 319
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "red": 334,
+       "blue": 387,
+       "white": 369
+      }
+     },
+     {
+      "n": 5,
+      "par": 3,
+      "hcp": 17,
+      "yards": {
+       "red": 122,
+       "blue": 146,
+       "white": 129
+      }
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 15,
+      "yards": {
+       "red": 281,
+       "blue": 317,
+       "white": 287
+      }
+     },
+     {
+      "n": 7,
+      "par": 3,
+      "hcp": 9,
+      "yards": {
+       "red": 125,
+       "blue": 215,
+       "white": 160
+      }
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 5,
+      "yards": {
+       "red": 214,
+       "blue": 370,
+       "white": 340
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 7,
+      "yards": {
+       "red": 370,
+       "blue": 545,
+       "white": 457
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sycamore-country-club": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "6a1733b2-21f8-42e8-9110-04afeac5e31f",
+    "name": "Sycamore Country Club",
+    "lat": 42.4703991821,
+    "lng": -73.8772446791,
+    "par": 71,
+    "tees": [
+     {
+      "name": "Blue",
+      "gender": "Male",
+      "yards": 6610,
+      "par": 71,
+      "rating": 71.5,
+      "slope": 120
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 6196,
+      "par": 71,
+      "rating": 70.2,
+      "slope": 117
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5607,
+      "par": 72,
+      "rating": 70.5,
+      "slope": 121
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 5,
+      "hcp": 17,
+      "yards": {}
+     },
+     {
+      "n": 2,
+      "par": 5,
+      "hcp": 5,
+      "yards": {}
+     },
+     {
+      "n": 3,
+      "par": 5,
+      "hcp": 7,
+      "yards": {}
+     },
+     {
+      "n": 4,
+      "par": 5,
+      "hcp": 15,
+      "yards": {}
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 11,
+      "yards": {}
+     },
+     {
+      "n": 6,
+      "par": 4,
+      "hcp": 3,
+      "yards": {}
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 13,
+      "yards": {}
+     },
+     {
+      "n": 8,
+      "par": 4,
+      "hcp": 9,
+      "yards": {}
+     },
+     {
+      "n": 9,
+      "par": 4,
+      "hcp": 1,
+      "yards": {}
+     },
+     {
+      "n": 10,
+      "par": 4,
+      "hcp": 4,
+      "yards": {}
+     },
+     {
+      "n": 11,
+      "par": 4,
+      "hcp": 10,
+      "yards": {}
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 8,
+      "yards": {}
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 12,
+      "yards": {}
+     },
+     {
+      "n": 14,
+      "par": 4,
+      "hcp": 6,
+      "yards": {}
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 14,
+      "yards": {}
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 16,
+      "yards": {}
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 18,
+      "yards": {}
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "red": 410,
+       "blue": 451,
+       "white": 434
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "cobleskill-golf-cc": {
+  "source": "OpenGolfAPI (\u00a9 OpenStreetMap contributors, ODbL)",
+  "checked": "2026-12-09",
+  "layouts": [
+   {
+    "ogId": "f23070b7-8334-4389-86d7-cee0cb45c17c",
+    "name": "Cobleskill Golf Country Club",
+    "lat": 42.6796551657,
+    "lng": -74.4504618645,
+    "par": 70,
+    "tees": [
+     {
+      "name": "Blue Ladies",
+      "gender": "Female",
+      "yards": 6163,
+      "par": 70,
+      "rating": 71,
+      "slope": 127
+     },
+     {
+      "name": "Blue Mens",
+      "gender": "Male",
+      "yards": 6163,
+      "par": 70,
+      "rating": 69.7,
+      "slope": 125
+     },
+     {
+      "name": "White",
+      "gender": "Male",
+      "yards": 5861,
+      "par": 71,
+      "rating": 68.2,
+      "slope": 123
+     },
+     {
+      "name": "Silver",
+      "gender": "Male",
+      "yards": 5198,
+      "par": 71,
+      "rating": 65.3,
+      "slope": 115
+     },
+     {
+      "name": "Silver",
+      "gender": "Female",
+      "yards": 5198,
+      "par": 71,
+      "rating": 70.4,
+      "slope": 126
+     },
+     {
+      "name": "Red",
+      "gender": "Male",
+      "yards": 5084,
+      "par": 72,
+      "rating": 64.8,
+      "slope": 114
+     },
+     {
+      "name": "Red",
+      "gender": "Female",
+      "yards": 5084,
+      "par": 72,
+      "rating": 69.8,
+      "slope": 124
+     }
+    ],
+    "holes": [
+     {
+      "n": 1,
+      "par": 4,
+      "hcp": 2,
+      "yards": {
+       "blue_mens": 410,
+       "blue_ladies": 410
+      }
+     },
+     {
+      "n": 2,
+      "par": 3,
+      "hcp": 10,
+      "yards": {
+       "blue_mens": 158,
+       "blue_ladies": 158
+      }
+     },
+     {
+      "n": 3,
+      "par": 4,
+      "hcp": 6,
+      "yards": {
+       "blue_mens": 370,
+       "blue_ladies": 370
+      }
+     },
+     {
+      "n": 4,
+      "par": 4,
+      "hcp": 16,
+      "yards": {
+       "blue_mens": 350,
+       "blue_ladies": 350
+      }
+     },
+     {
+      "n": 5,
+      "par": 4,
+      "hcp": 12,
+      "yards": {
+       "blue_mens": 315,
+       "blue_ladies": 315
+      }
+     },
+     {
+      "n": 6,
+      "par": 5,
+      "hcp": 8,
+      "yards": {
+       "blue_mens": 540,
+       "blue_ladies": 540
+      }
+     },
+     {
+      "n": 7,
+      "par": 4,
+      "hcp": 4,
+      "yards": {
+       "blue_mens": 390,
+       "blue_ladies": 390
+      }
+     },
+     {
+      "n": 8,
+      "par": 3,
+      "hcp": 18,
+      "yards": {
+       "blue_mens": 115,
+       "blue_ladies": 115
+      }
+     },
+     {
+      "n": 9,
+      "par": 5,
+      "hcp": 14,
+      "yards": {
+       "blue_mens": 530,
+       "blue_ladies": 530
+      }
+     },
+     {
+      "n": 10,
+      "par": 3,
+      "hcp": 13,
+      "yards": {
+       "blue_mens": 225,
+       "blue_ladies": 225
+      }
+     },
+     {
+      "n": 11,
+      "par": 5,
+      "hcp": 5,
+      "yards": {
+       "blue_mens": 520,
+       "blue_ladies": 520
+      }
+     },
+     {
+      "n": 12,
+      "par": 4,
+      "hcp": 1,
+      "yards": {
+       "blue_mens": 430,
+       "blue_ladies": 430
+      }
+     },
+     {
+      "n": 13,
+      "par": 4,
+      "hcp": 9,
+      "yards": {
+       "blue_mens": 345,
+       "blue_ladies": 345
+      }
+     },
+     {
+      "n": 14,
+      "par": 3,
+      "hcp": 15,
+      "yards": {
+       "blue_mens": 190,
+       "blue_ladies": 190
+      }
+     },
+     {
+      "n": 15,
+      "par": 4,
+      "hcp": 11,
+      "yards": {
+       "blue_mens": 350,
+       "blue_ladies": 350
+      }
+     },
+     {
+      "n": 16,
+      "par": 4,
+      "hcp": 3,
+      "yards": {
+       "blue_mens": 400,
+       "blue_ladies": 400
+      }
+     },
+     {
+      "n": 17,
+      "par": 3,
+      "hcp": 7,
+      "yards": {
+       "blue_mens": 185,
+       "blue_ladies": 185
+      }
+     },
+     {
+      "n": 18,
+      "par": 4,
+      "hcp": 17,
+      "yards": {
+       "blue_mens": 340,
+       "blue_ladies": 340
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

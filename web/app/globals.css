@@ -477,3 +477,18 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 
 .passed { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--brass); background: #fbf6e8; font-size: 15px; }
 .passed a { font-weight: 600; margin-left: 4px; }
+
+/* Difficulty and scorecard */
+.level { font-weight: 600; white-space: nowrap; }
+.lv-beginner { color: #2f7a4b; }
+.lv-average { color: var(--muted); }
+.lv-challenging { color: #a0621a; }
+.lv-hard { color: #9b2c2c; }
+.level-line { margin: 4px 0 10px; }
+.sc-layout h4 { margin: 14px 0 4px; font-size: 14px; }
+.sc-tees, .sc-holes table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.sc-tees th, .sc-holes th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--rule-strong, var(--rule)); }
+.sc-tees td, .sc-holes td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--rule); }
+.sc-tees tr[aria-current="true"] td { font-weight: 600; }
+.sc-tees tr[aria-current="true"] td:first-child { box-shadow: inset 3px 0 0 var(--brass); padding-left: 8px; }
+.sc-holes { margin-top: 6px; }

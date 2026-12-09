@@ -5,6 +5,7 @@ import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
 import { addDays, inWindows, readWindows, todayIn, type TimeWindow, defaultWhen, hourIn } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
+import { difficulty } from "./difficulty.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
 export type Sort = "recommended" | "price" | "distance" | "weather";
@@ -19,6 +20,7 @@ export type Filters = {
   maxPrice: number | null;
   holes: 9 | 18 | null;
   maxDrive: number | null;
+  level: "easy" | "hard" | null; // beginner-friendly, or challenging and up
   sort: Sort;
 };
 
@@ -61,6 +63,7 @@ export function readFilters(p: Params): Filters {
     maxPrice: num(one(p, "max")),
     holes: h === "9" ? 9 : h === "18" ? 18 : null,
     maxDrive: num(one(p, "drive")),
+    level: one(p, "lv") === "easy" ? "easy" : one(p, "lv") === "hard" ? "hard" : null,
     sort: sort === "price" || sort === "distance" || sort === "weather" ? sort : "recommended",
   };
 }
@@ -77,12 +80,19 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
     max: f.maxPrice ? String(f.maxPrice) : null,
     h: f.holes ? String(f.holes) : null,
     drive: f.maxDrive ? String(f.maxDrive) : null,
+    lv: f.level,
     sort: f.sort === "recommended" ? null : f.sort,
     ...change,
   };
   const s = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) if (v) s.set(k, v);
   return s.toString();
+}
+
+function levelOk(c: Course, want: Filters["level"]): boolean {
+  if (!want) return true;
+  const lv = difficulty(c)?.level;
+  return want === "easy" ? lv === "beginner" : lv === "challenging" || lv === "hard";
 }
 
 export type Result = {
@@ -133,6 +143,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     (r) =>
       (!f.holes || (f.holes === 9 ? r.course.holes === 9 : r.course.holes >= 18)) &&
       (!f.maxDrive || r.drive <= f.maxDrive) &&
+      levelOk(r.course, f.level) &&
       (!f.maxPrice || r.price.amount == null || r.price.amount <= f.maxPrice)
   );
 

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Scorecard from "@/components/Scorecard";
+import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
@@ -34,6 +36,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const c = withSamplePrice(found);
   const f = readFilters({ ...(await searchParams), r: c.region });
   const region = getRegion(c.region);
+  const lv = difficulty(c)?.level;
   const today = todayIn(region.timeZone);
   const forecast = await getForecast(c.lat, c.lng);
   const dayHours = forecast?.hours.filter((h) => h.date === f.date) ?? [];
@@ -105,6 +108,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <h1>{c.name}</h1>
         <p className="c-sub">
           {c.city} · {layoutLabel(c)} · {c.access}
+          {lv && <> · <a href="#course" className={`level lv-${lv}`}>{LEVELS[lv].label}</a></>}
           <span id="cp-rating" />
         </p>
 
@@ -373,6 +377,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
             )}
           </p>
         )}
+
+        <h3 className="sub">Scorecard</h3>
+        <Scorecard c={c} />
 
         <h3 className="sub">Details</h3>
         <dl className="facts">

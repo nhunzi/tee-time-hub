@@ -18,6 +18,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     maxPrice: f.maxPrice,
     holes: f.holes,
     maxDrive: f.maxDrive,
+    level: f.level,
     sort: f.sort,
   };
   return (

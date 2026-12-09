@@ -1,0 +1,54 @@
+id,our_name,opengolf_name,opengolf_id,km_from_our_pin,status
+van-patten-golf-club,Van Patten Golf Club,Van Patten Golf Club Blue Red,4bd5b856-e7c6-45af-b789-11917d20cd8e,6.3,matched
+van-patten-golf-club,Van Patten Golf Club,Van Patten Golf Club White Blue,e677165a-140e-4816-a308-a28146ef92b2,6.3,matched
+van-patten-golf-club,Van Patten Golf Club,Van Patten Golf Club Red White,f85a39f8-f501-4b35-b4ea-d0a03ce76a60,6.3,matched
+eagle-crest-golf-club,Eagle Crest Golf Club,Eagle Crest Golf Club,37fea060-e5b6-483a-87b5-5b1a18506f0f,7.5,matched
+mohawk-river-country-club,Mohawk River Country Club,Mohawk River Country Club Chateau,59b75bec-f00b-4676-9d59-27239e471d0c,0.3,matched
+mohawk-river-country-club,Mohawk River Country Club,Mohawk River Country Club,cde7af94-6f18-46c7-b301-cbea031f6188,0.4,"duplicate entry, merged"
+pioneer-hills,Pioneer Hills,Pioneer Hills Golf Course,cfd927bc-9050-4f66-8126-94c1ab9bae2f,8.7,matched
+stadium-golf-club,Stadium Golf Club,Stadium Golf Club,6da53568-c4b4-48c4-ac5c-d004ab1c599d,4.3,matched
+fairways-of-halfmoon,Fairways of Halfmoon,Fairways Of Halfmoon,d7390ecf-fedc-4bef-b838-56f58b064600,1.6,matched
+fairways-of-halfmoon,Fairways of Halfmoon,Fairways Of Halfmoon Executive Course,fa6a6408-9799-4d4b-b765-69e71bd286f9,2.4,matched
+town-of-colonie-golf-course,Town of Colonie Golf Course,White Blue At Town Of Colonie Golf Course,b8b74350-7182-48dd-b21f-012eeac7481a,1.8,matched
+town-of-colonie-golf-course,Town of Colonie Golf Course,Green Red At Town Of Colonie Golf Course,9c6a4dbc-10ef-46a6-99b3-e7fcb38e6bc7,1.8,matched
+town-of-colonie-golf-course,Town of Colonie Golf Course,Blue Green At Town Of Colonie Golf Course,6d4ac7eb-99a3-4c13-a64f-af48d72894bb,2.1,matched
+town-of-colonie-golf-course,Town of Colonie Golf Course,Town of Colonie Golf Course: Blue Course,3451c68d-ae4b-41f1-9a62-2ceca8ef93d6,2.3,"duplicate entry, merged"
+town-of-colonie-golf-course,Town of Colonie Golf Course,Red White At Town Of Colonie Golf Course,2f8f27b5-60de-4d81-8210-2cb74a1c43cf,2.6,matched
+schenectady-municipal,Schenectady Municipal,Schenectady Municipal Golf Course,99bf4537-c8a3-43c6-bd9b-7b376b4108cf,4.0,matched
+galway-golf-course,Galway Golf Course,Galway Golf Course,3c0a581b-e4fd-4b67-9fe6-1a2b7cf031f1,4.6,matched
+mechanicville-golf-club,Mechanicville Golf Club,Mechanicville Golf Club,acda7018-f335-4850-b92b-847757baf244,1.0,matched
+whispering-pines,Whispering Pines,Whispering Pines Golf Club,e751261e-9022-404d-87ce-70307e468aba,2.7,matched
+saratoga-spa-state-park-championship-par-29,Saratoga Spa State Park (Championship + Par 29),Executive At Saratoga Spa State Park,dd05f838-2122-4209-88cc-e902284396f9,3.0,matched
+saratoga-spa-state-park-championship-par-29,Saratoga Spa State Park (Championship + Par 29),Championship At Saratoga Spa State Park,84dfac4f-2f58-43b9-bb7b-5dbd5541a98c,3.4,matched
+saratoga-lake-golf-club,Saratoga Lake Golf Club,Saratoga Lake Golf Club,d7e95d3e-970c-4b83-80f5-ac26cfe09f0d,12.2,matched
+mill-road-acres,Mill Road Acres,Mill Road Acres Golf Course,c27656ab-88a7-46da-81c2-3f95f8dba8d0,3.5,matched
+saratoga-national,Saratoga National,Saratoga National Golf Club,1392cfca-50f2-4ad6-b555-d1f453f45cff,4.2,matched
+briar-creek,Briar Creek,Briar Creek Golf Course,9e626018-0fc6-48f4-9d8e-8550841300af,6.6,matched
+amsterdam-municipal,Amsterdam Municipal,Amsterdam Municipal Golf Course,692a4a6e-06b8-44ce-9b22-b9d5ec9f57ea,2.8,matched
+orchard-creek,Orchard Creek,Orchard Creek Golf Club,6c2737bd-6460-4794-a0d6-87cb9362b9bb,2.5,matched
+orchard-creek,Orchard Creek,Orchard Creek Public Golf Club,d7b8656f-7412-450e-a8d7-193d63308b27,3.0,"duplicate entry, merged"
+western-turnpike,Western Turnpike,Blue Red At Western Turnpike Golf Course,13cbd995-77be-43e5-beb0-fb41b5fce0db,1.1,matched
+western-turnpike,Western Turnpike,White Blue At Western Turnpike Golf Course,99b19626-1a3c-4a18-b904-d25f89227fe1,1.2,matched
+western-turnpike,Western Turnpike,Red White At Western Turnpike Golf Course,8358487c-394e-457d-86a9-5388bea075ae,1.2,matched
+iron-works-golf-course,Iron Works Golf Course,,,,no match
+frear-park,Frear Park,Frear Park Golf Course,ce055c3f-3f22-41b9-833b-312ae6be965e,2.6,matched
+brookhaven-golf-course,Brookhaven Golf Course,Brookhaven Golf Club,abb7ba91-fceb-4899-8d88-f0712f22771a,5.7,matched
+capital-hills-at-albany,Capital Hills at Albany,Capital Hills At Albany,55294fe4-c80f-4a58-af83-1f3ac3c3e55e,5.3,matched
+windy-hills-golf-course,Windy Hills Golf Course,Windy Hills Golf Course,1832ee00-32b4-4e4b-af1a-1b8df33bc3f2,4.2,matched
+holland-meadows,Holland Meadows,Holland Meadows Golf Course,b7c8ec24-7866-4ccc-8ef6-d604035f0253,8.3,matched
+airway-meadows,Airway Meadows,Airway Meadows Golf Course,d0461764-15ab-441b-8c6a-1c58eb62012a,2.0,matched
+dutchaven-golf-course,Dutchaven Golf Course,Dutchaven Golf Course,a97605c1-8bad-4770-af12-3a8678f41759,2.7,matched
+battenkill-country-club,Battenkill Country Club,Battenkill Country Club,eeee1b64-5c53-4a83-9b30-e1bb462b0da6,2.5,matched
+hales-mills-country-club,Hales Mills Country Club,Hales Mills Country Club,ff21a82f-a857-45fa-a65e-e880cb55e5b0,4.8,matched
+kingsboro-golf-club,Kingsboro Golf Club,Kingsboro Golf Club,e4500367-c496-4610-9b99-0cc64c459210,2.0,matched
+sacandaga-golf-club,Sacandaga Golf Club,Sacandaga Golf Club,9d8ad053-6645-421a-bbd0-b3508f20018e,1.7,matched
+fox-run-golf-club,Fox Run Golf Club,Fox Run Golf Club,2550879b-0b9b-4772-9c27-f4455763a948,4.6,matched
+ondawa-greens,Ondawa Greens,,,,no match
+olde-post-road,Olde Post Road,,,,no match
+burden-lake-country-club,Burden Lake Country Club,Burden Lake Country Club,4e2c0b72-6dbb-4e27-9816-21ec41cc7c13,5.1,matched
+pheasant-hollow,Pheasant Hollow,Pheasant Hollow Golf Course,6a89cce1-cf52-4d67-8d2b-5b640b7b1e95,6.1,matched
+wedgewood-golf-club,Wedgewood Golf Club,Wedgewood Par 3 Golf Course,b33a9bf7-1f7d-4c7d-a734-846444fba8ff,2.1,matched
+hiland-park-country-club,Hiland Park Country Club,Hiland Park Country Club,b89a8436-735c-47ce-b2b8-a5d4eb09ff5f,3.0,matched
+bay-meadows-golf-club,Bay Meadows Golf Club,Bay Meadows Golf Club,9b1feba8-f4fe-48ec-9ef2-8d9159173e23,5.4,matched
+sycamore-country-club,Sycamore Country Club,Sycamore Country Club,6a1733b2-21f8-42e8-9110-04afeac5e31f,5.1,matched
+cobleskill-golf-cc,Cobleskill Golf & CC,Cobleskill Golf Country Club,f23070b7-8334-4389-86d7-cee0cb45c17c,2.9,matched

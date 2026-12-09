@@ -14,6 +14,7 @@ import CourseRating from "@/components/CourseRating";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { weatherText } from "@/lib/weather";
+import { difficulty, LEVELS } from "@/lib/difficulty";
 import { clockIn, sunTimes } from "@/lib/sun";
 
 export const metadata = { title: "Courses · 518 Tee Times" };
@@ -51,6 +52,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
+            {f.level === "easy" ? " · beginner-friendly" : f.level === "hard" ? " · challenging" : ""}
           </span>
         </span>
         <span className="searchbar-edit">Edit</span>
@@ -157,13 +159,14 @@ function Row({ r, f, query, photoKey, ratingKey }: { r: Result; f: Filters; quer
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
   const players = f.players;
+  const lv = difficulty(c)?.level;
   return (
     <li className={`row${r.open ? "" : " closed"}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
         {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos={!!photoKey} />}
-        <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}</div>
+        <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}{lv && lv !== "average" && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
           {r.open && r.weather && <span>{weatherText(r.weather)}</span>}
