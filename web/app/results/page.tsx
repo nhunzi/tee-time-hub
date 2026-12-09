@@ -90,7 +90,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </nav>
       </div>
 
-      {openCount > 0 && view === "list" && strip.length >= 3 && (() => {
+      {view === "list" && strip.length >= 3 && (() => {
         const inW = strip.filter((h) => inWindows(h.hour, f.windows));
         const hs = inW.length ? inW : strip;
         const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
