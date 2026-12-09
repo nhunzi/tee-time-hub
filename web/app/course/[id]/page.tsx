@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
+import RadarMap from "@/components/RadarMap";
+import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
@@ -43,6 +45,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const p = c.price;
   const query = filtersToQuery(f);
   const key = googleKey();
+  const frames = key ? await radarFrames(region.timeZone) : [];
 
   return (
     <>
@@ -134,6 +137,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </p>
 
       <h2>Weather · {longDayLabel(f.date)}</h2>
+      {key && <RadarMap apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
       {hours.length ? (
         <div className="hours">
           <table className="card">
