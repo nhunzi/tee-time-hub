@@ -117,6 +117,5 @@ export function weatherPenalty(w: WindowWeather | null): number {
 }
 
 export function weatherText(w: WindowWeather): string {
-  const rain = w.rain >= 20 ? ` · ${w.rain}% rain` : "";
-  return `${w.temp}° · wind ${w.wind} mph${rain}`;
+  return `${w.temp}° · wind ${w.wind} mph · ${w.rain}% rain`;
 }
