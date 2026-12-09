@@ -189,6 +189,8 @@ export function verdict(hours: Hour[]): string | null {
     if (cost < bestCost) [best, bestCost] = [i, cost];
   }
   const run = hs.slice(best, best + 3);
+  const minRain = Math.min(...hs.map((h) => h.rain));
+  if (minRain >= 50) return `Wet day: ${minRain}–${maxRain}% chance of rain all day · high ${hi}° · ${windText}.`;
   const r = Math.max(...run.map((h) => h.rain));
   const t = Math.round(run.reduce((s, h) => s + h.temp, 0) / run.length);
   const w = Math.max(...run.map((h) => h.wind));

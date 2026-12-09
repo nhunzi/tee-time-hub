@@ -4,6 +4,7 @@
 // Loaded live in the browser on every visit. Google's terms don't allow storing it.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { loadGoogleMaps, MAP_ID, onGoogleError } from "@/lib/gmaps";
 
 type Photo = { url: string; credit: string | null; creditUrl: string | null };
@@ -25,7 +26,20 @@ export default function CoursePlace({ apiKey, placeId, name, city, state, lat, l
   const [googleError, setGoogleError] = useState<string | null>(null);
   useEffect(() => onGoogleError(setGoogleError), []);
 
+  // The page leaves empty slots (#cp-hero, #cp-rating, #cp-map, #cp-reviews);
+  // this one component fills them, so Google is asked once per visit.
+  const [slots, setSlots] = useState<Record<"hero" | "rating" | "map" | "reviews", HTMLElement | null> | null>(null);
   useEffect(() => {
+    setSlots({
+      hero: document.getElementById("cp-hero"),
+      rating: document.getElementById("cp-rating"),
+      map: document.getElementById("cp-map"),
+      reviews: document.getElementById("cp-reviews"),
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!slots) return;
     let cancelled = false;
     (async () => {
       try {
@@ -99,53 +113,76 @@ export default function CoursePlace({ apiKey, placeId, name, city, state, lat, l
     return () => {
       cancelled = true;
     };
-  }, [apiKey, name, city, state, lat, lng]);
+  }, [slots, apiKey, placeId, name, city, state, lat, lng]);
 
+  if (!slots) return null;
+  const err = (status === "error" || googleError) && (
+    <p className="fine">Google content couldn&apos;t load.{googleError && <> Google says: <code>{googleError}</code></>}</p>
+  );
   return (
     <>
-      {info && info.photos.length > 0 && (
-        <div className="photos">
-          {info.photos.map((ph) => (
-            <figure key={ph.url}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ph.url} alt={`${name}`} loading="lazy" />
-              {ph.credit && (
-                <figcaption>
-                  Photo: {ph.creditUrl ? <a href={ph.creditUrl} target="_blank" rel="noopener">{ph.credit}</a> : ph.credit}
-                </figcaption>
-              )}
-            </figure>
-          ))}
-        </div>
-      )}
-      <div ref={mapEl} className="gmap gmap-course" role="region" aria-label={`Satellite map of ${name}`} />
-      {(status === "error" || googleError) && (
-        <p className="small muted">Google content couldn&apos;t load.{googleError && <> Google says: <code>{googleError}</code></>}</p>
-      )}
-
-      {info && (info.rating != null || info.reviews.length > 0) && (
-        <>
-          <h2>Google reviews</h2>
-          {info.rating != null && (
-            <p className="g-rating">
-              <b>{info.rating.toFixed(1)}</b> on Google · {info.count?.toLocaleString()} ratings
-              {info.url && <> · <a href={info.url} target="_blank" rel="noopener">Open in Google Maps</a></>}
-            </p>
-          )}
-          <ul className="reviews">
-            {info.reviews.map((r, i) => (
-              <li key={i}>
-                <div className="review-head">
-                  <b>{r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener">{r.author}</a> : r.author}</b>
-                  <span className="muted"> · {r.rating != null ? `${r.rating}/5` : ""}{r.when ? ` · ${r.when}` : ""}</span>
-                </div>
-                <p>{r.text}</p>
-              </li>
+      {slots.hero && info && info.photos.length > 0 &&
+        createPortal(
+          <div className="photos">
+            {info.photos.map((ph) => (
+              <figure key={ph.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ph.url} alt={name} loading="lazy" />
+                {ph.credit && (
+                  <figcaption>
+                    {ph.creditUrl ? <a href={ph.creditUrl} target="_blank" rel="noopener">{ph.credit}</a> : ph.credit} · Google
+                  </figcaption>
+                )}
+              </figure>
             ))}
-          </ul>
-          <p className="small muted">Ratings, reviews and photos from Google.</p>
-        </>
-      )}
+          </div>,
+          slots.hero
+        )}
+      {slots.rating && info?.rating != null &&
+        createPortal(
+          <>
+            {" · "}
+            <a href="#reviews" className="c-rating">★ {info.rating.toFixed(1)} <small>({info.count?.toLocaleString()} on Google)</small></a>
+          </>,
+          slots.rating
+        )}
+      {slots.map &&
+        createPortal(
+          <>
+            <div ref={mapEl} className="gmap gmap-course" role="region" aria-label={`Satellite map of ${name}`} />
+            {err}
+          </>,
+          slots.map
+        )}
+      {slots.reviews &&
+        createPortal(
+          info && info.reviews.length > 0 ? (
+            <>
+              {info.rating != null && (
+                <p className="g-rating">
+                  <b>{info.rating.toFixed(1)}</b> <span className="stars" aria-hidden>{"★".repeat(Math.round(info.rating))}</span> · {info.count?.toLocaleString()} ratings
+                  {info.url && <> · <a href={info.url} target="_blank" rel="noopener">Google Maps</a></>}
+                </p>
+              )}
+              <ul className="reviews">
+                {info.reviews.map((r, i) => (
+                  <li key={i}>
+                    <div className="review-head">
+                      <b>{r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener">{r.author}</a> : r.author}</b>
+                      <span>{r.rating != null ? "★".repeat(r.rating) : ""}{r.when ? ` · ${r.when}` : ""}</span>
+                    </div>
+                    <p>{r.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : status === "loading" ? (
+            <p className="fine">Loading reviews…</p>
+          ) : (
+            <p className="fine">No Google reviews for this course.</p>
+          ),
+          slots.reviews
+        )}
     </>
   );
 }
