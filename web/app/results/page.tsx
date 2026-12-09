@@ -9,6 +9,7 @@ import { filtersToQuery, readFilters, search, type Filters, type Result, type So
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
+import CoursePhoto from "@/components/CoursePhoto";
 import WeatherStrip from "@/components/WeatherStrip";
 import { weatherText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
@@ -81,8 +82,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <PlotMap results={results.slice(0, 40)} origin={f.origin} query={query} />
       ) : (
         <ol className="rows">
-          {results.map((r) => (
-            <Row key={r.course.id} r={r} f={f} query={query} />
+          {results.map((r, i) => (
+            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 && r.open ? key : null} />
           ))}
         </ol>
       )}
@@ -95,13 +96,15 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   );
 }
 
-function Row({ r, f, query }: { r: Result; f: Filters; query: string }) {
+// The top five open courses get a photo (Google charges per photo, so not every row).
+function Row({ r, f, query, photoKey }: { r: Result; f: Filters; query: string; photoKey: string | null }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
   const players = f.players;
   return (
     <li className={`row${r.open ? "" : " closed"}`}>
+      {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
         <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}</div>

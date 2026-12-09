@@ -10,8 +10,9 @@ type Photo = { url: string; credit: string | null; creditUrl: string | null };
 type Review = { author: string; authorUrl: string | null; rating: number | null; when: string | null; text: string };
 type Info = { rating: number | null; count: number | null; url: string | null; address: string | null; photos: Photo[]; reviews: Review[] };
 
-export default function CoursePlace({ apiKey, name, city, state, lat, lng }: {
+export default function CoursePlace({ apiKey, placeId, name, city, state, lat, lng }: {
   apiKey: string;
+  placeId?: string | null;
   name: string;
   city: string;
   state: string;
@@ -41,13 +42,22 @@ export default function CoursePlace({ apiKey, name, city, state, lat, lng }: {
           streetViewControl: false,
           fullscreenControl: false,
         });
-        const d = 0.15; // search within roughly 10 miles of our pin
-        const { places } = await Place.searchByText({
-          textQuery: `${name}, ${city}, ${state}`,
-          fields: ["displayName", "location", "formattedAddress", "rating", "userRatingCount", "photos", "reviews", "googleMapsURI"],
-          locationBias: { north: lat + d, south: lat - d, east: lng + d, west: lng - d },
-          maxResultCount: 1,
-        });
+        const fields = ["displayName", "location", "formattedAddress", "rating", "userRatingCount", "photos", "reviews", "googleMapsURI"];
+        let places: google.maps.places.Place[];
+        if (placeId) {
+          // Stored place ID: a direct lookup, cheaper and always the right place.
+          const place = new Place({ id: placeId });
+          await place.fetchFields({ fields });
+          places = [place];
+        } else {
+          const d = 0.15; // search within roughly 10 miles of our pin
+          ({ places } = await Place.searchByText({
+            textQuery: `${name}, ${city}, ${state}`,
+            fields,
+            locationBias: { north: lat + d, south: lat - d, east: lng + d, west: lng - d },
+            maxResultCount: 1,
+          }));
+        }
         if (cancelled) return;
         const p = places[0];
         if (!p) {

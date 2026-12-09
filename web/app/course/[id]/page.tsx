@@ -121,7 +121,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </section>
       )}
 
-      {key && <CoursePlace apiKey={key} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
+      {key && <CoursePlace apiKey={key} placeId={c.placeId} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
       <h2>Rates</h2>
       {p.kind ? (

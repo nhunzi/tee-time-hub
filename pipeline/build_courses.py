@@ -202,6 +202,29 @@ def build_capital_region():
     return out
 
 
+def apply_place_ids(courses):
+    """data/place_ids.csv from pipeline/google_place_ids.py: columns id, place_id, google_name, google_address, km_off.
+
+    Google allows storing place IDs. Rows with an empty place_id, or a match more than
+    20 km from our pin, are skipped (likely the wrong place); fix those by hand.
+    """
+    path = os.path.join(DATA, "place_ids.csv")
+    if not os.path.exists(path):
+        return 0
+    by_id = {c["id"]: c for c in courses}
+    n = 0
+    for r in csv.DictReader(open(path)):
+        c = by_id.get(r["id"])
+        if not c or not r.get("place_id"):
+            continue
+        if r.get("km_off") and float(r["km_off"]) > 20:
+            print(f"place_ids.csv: {r['id']} matched {r['google_name']!r} {r['km_off']} km away; skipped")
+            continue
+        c["placeId"] = r["place_id"]
+        n += 1
+    return n
+
+
 def apply_coords(courses):
     """data/coords.csv (from osm_coords.py): replace approximate coordinates with OSM ones."""
     path = os.path.join(DATA, "coords.csv")
@@ -301,6 +324,7 @@ def main():
     add_golfnow_links(courses)
     n_coords = apply_coords(courses)
     n_rates = apply_rates(courses)
+    n_place = apply_place_ids(courses)
     n_over = apply_overrides(courses)
     missing = [c["name"] for c in courses if c["lat"] is None]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -310,7 +334,7 @@ def main():
         rs = [c for c in courses if c["region"] == region]
         print(f"{region}: {len(rs)} courses, {sum(1 for c in rs if c['bookingUrl'])} with booking links, "
               f"{sum(1 for c in rs if c['price']['kind'] == 'posted')} with posted prices")
-    print(f"{n_rates} courses with published rates, {n_coords} OSM coordinates, {n_over} overrides applied")
+    print(f"{n_rates} courses with published rates, {n_coords} OSM coordinates, {n_place} Google place IDs, {n_over} overrides applied")
     if missing:
         print("No coordinates:", missing)
     print("Wrote", os.path.relpath(OUT, ROOT))
