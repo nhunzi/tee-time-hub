@@ -1,4 +1,5 @@
 import Link from "next/link";
+import JumpNav from "@/components/JumpNav";
 import Scorecard from "@/components/Scorecard";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
@@ -59,6 +60,13 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const frames = key ? await radarFrames(region.timeZone) : [];
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
+  // Short previews for the "Jump to" links.
+  const openCount = sheet.filter((t) => t.players >= f.players).length;
+  const jumpWeather = hours.length
+    ? `${Math.min(...hours.map((h) => h.temp))}–${Math.max(...hours.map((h) => h.temp))}° · ${
+        Math.max(...hours.map((h) => h.rain)) >= 30 ? `${Math.max(...hours.map((h) => h.rain))}% rain` : "dry"
+      }`
+    : "Forecast & radar";
   const roomFor = (from: number, to: number) =>
     sheet.filter((t) => {
       const h = Number(t.start.slice(11, 13));
@@ -166,12 +174,16 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {c.status === "check" && <p className="c-note">This course may be closed or not taking tee times. Call before you drive out.</p>}
       </header>
 
-      <nav className="jump" aria-label="On this page">
-        {hasSheet && <a href="#times">Tee times</a>}
-        <a href="#weather">Weather</a>
-        <a href="#course">Course</a>
-        {key && <a href="#reviews">Reviews</a>}
-      </nav>
+      <JumpNav
+        items={[
+          ...(hasSheet
+            ? [{ id: "times", label: "Tee times", hint: openCount ? `${openCount} open for ${f.players}` : `None open for ${f.players}` }]
+            : []),
+          { id: "weather", label: "Weather", hint: jumpWeather },
+          { id: "course", label: "Course", hint: "Rates · scorecard · map" },
+          ...(key ? [{ id: "reviews", label: "Reviews", hint: "What golfers say" }] : []),
+        ]}
+      />
 
       {/* Day picker shared by tee times and weather. */}
       <nav className="daypick" aria-label="Day">

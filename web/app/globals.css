@@ -255,7 +255,11 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .tabs.days a { white-space: nowrap; }
 
 .jump { position: sticky; top: 0; z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; background: var(--paper); border-bottom: 1px solid var(--rule-strong); margin: 14px -16px 0; padding: 0 12px; }
-.jump a { white-space: nowrap; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--muted); padding: 10px 8px 9px; }
+.jump a { white-space: nowrap; text-decoration: none; color: var(--muted); padding: 8px 10px 7px; display: flex; flex-direction: column; line-height: 1.2; border-bottom: 2px solid transparent; }
+.jump a b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.jump a small { font-size: 12px; color: var(--muted); }
+.jump a[aria-current="true"] { border-bottom-color: var(--brass); }
+.jump-lead { align-self: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--muted); padding: 0 6px 0 4px; white-space: nowrap; }
 .jump a:hover { color: var(--ink); }
 #times, #rates, #weather, #course, .anchor { scroll-margin-top: 52px; }
 
