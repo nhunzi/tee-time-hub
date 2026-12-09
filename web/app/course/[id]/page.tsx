@@ -10,7 +10,7 @@ import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, ope
 import { addDays, dayLabel, inWindows, longDayLabel, todayIn, WINDOWS, windowsLabel } from "@/lib/dates";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
-import { clock, weatherClass, weatherTitle } from "@/components/TimeChips";
+import { clock, weatherClass } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
 import { clockIn, latestStart, sunTimes } from "@/lib/sun";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
@@ -99,35 +99,77 @@ export default async function CoursePage({ params, searchParams }: Props) {
               </Link>
             ))}
           </nav>
-          {WINDOWS.map((win) => {
+          {/* Group size, like a booking site: only times with room for everyone are shown. */}
+          <nav className="seg-links" aria-label="Players">
+            <span>Players</span>
+            {[1, 2, 3, 4].map((n) => (
+              <Link key={n} href={`/course/${c.id}?${filtersToQuery(f, { p: String(n) })}#times`} aria-current={n === f.players}>{n}</Link>
+            ))}
+          </nav>
+          {/* Time of day: tap to show or hide each part of the day; counts are times with room. */}
+          <nav className="seg-links wins" aria-label="Time of day">
+            {WINDOWS.map((win) => {
+              const n = sheet.filter((t) => {
+                const h = Number(t.start.slice(11, 13));
+                return h >= win.hours[0] && h < win.hours[1] && t.players >= f.players;
+              }).length;
+              const on = f.windows.includes(win.key);
+              const next = on ? f.windows.filter((k) => k !== win.key) : [...f.windows, win.key];
+              const t = WINDOWS.map((w) => w.key).filter((k) => next.includes(k)).join(",");
+              return (
+                <Link key={win.key} href={`/course/${c.id}?${filtersToQuery(f, { t: t || win.key })}#times`} aria-current={on}>
+                  {win.label} <small>{n}</small>
+                </Link>
+              );
+            })}
+          </nav>
+          {WINDOWS.filter((win) => f.windows.includes(win.key)).map((win) => {
             const slots = sheet.filter((t) => {
               const h = Number(t.start.slice(11, 13));
-              return h >= win.hours[0] && h < win.hours[1];
+              return h >= win.hours[0] && h < win.hours[1] && t.players >= f.players;
             });
-            if (slots.length === 0) return null;
-            const openCount = slots.filter((t) => t.players >= f.players).length;
             const wx = rangeText(dayHours.filter((h) => h.hour >= win.hours[0] && h.hour < win.hours[1]));
             return (
-              <div key={win.key} className={`sheet${f.windows.includes(win.key) ? " in-window" : ""}`}>
-                <div className="sheet-head">
-                  <b>{win.label}</b> <span className="muted">{win.text} · {openCount} open for {f.players}</span>
-                  {wx && <span className="sheet-wx">{wx}{win.key === "twilight" && sun ? ` · sunset ${at(sun.sunset)}` : ""}</span>}
+              <div key={win.key} className={`teeblock${f.windows.includes(win.key) ? " picked" : ""}`}>
+                <div className="teeblock-head">
+                  <b>{win.label}</b>
+                  <span>{slots.length ? `${slots.length} time${slots.length > 1 ? "s" : ""}` : "None open"}</span>
+                  {wx && <span className="teeblock-wx">{wx}{win.key === "twilight" && sun ? ` · sunset ${at(sun.sunset)}` : ""}</span>}
                 </div>
-                <ul className="slots">
-                  {slots.map((t) => (
-                    <li key={t.start} className={`${t.players === 0 ? "full" : t.players < f.players ? "short" : ""}${weatherClass(dayHours, t.start)}`} title={weatherTitle(dayHours, t.start)}>
-                      <span className="slot-time">{clock(t.start)}</span>
-                      <span className="slot-spots">{t.players === 0 ? "Full" : `${t.players} open`}</span>
-                    </li>
-                  ))}
-                </ul>
+                {slots.length > 0 && (
+                  <ul className="teecards">
+                    {slots.map((t) => {
+                      const [hm, ap] = [clock(t.start).slice(0, -1), clock(t.start).slice(-1) === "a" ? "AM" : "PM"];
+                      const wet = weatherClass(dayHours, t.start).includes("wet");
+                      return (
+                        <li key={t.start}>
+                          <TrackedLink className={`teecard${wet ? " wet" : ""}`} href={t.bookUrl} newTab tap={tap("book")}>
+                            <span className="tc-time">{hm}<small>{ap}</small></span>
+                            <span className="tc-holes">{t.holes} holes{wet ? " · rain likely" : ""}</span>
+                            <span className="tc-foot">
+                              <span className="tc-spots" aria-label={`${t.players} spots open`}>
+                                {Array.from({ length: 4 }, (_, i) => (
+                                  <svg key={i} viewBox="0 0 10 12" width="10" height="12" className={i < t.players ? "on" : undefined} aria-hidden>
+                                    <circle cx="5" cy="3" r="2.4" />
+                                    <path d="M1 12c0-3 1.8-5 4-5s4 2 4 5z" />
+                                  </svg>
+                                ))}
+                              </span>
+                              <span className="tc-price">{t.price != null ? `$${t.price}` : "Call"}</span>
+                            </span>
+                          </TrackedLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             );
           })}
           {sheet.length === 0 && <p className="muted">No more tee times today.</p>}
           <p className="small muted">
             {now.amount != null ? `$${now.amount} per player (${now.label.toLowerCase()}). ` : "Rates not posted. "}
-            Booking happens on the course&apos;s own site. Blue: rain likely.
+            Tap a time to book it on the course&apos;s own site. Person icons: open spots.
           </p>
         </section>
       )}

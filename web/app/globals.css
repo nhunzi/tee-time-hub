@@ -343,3 +343,35 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .finder-hits b { font: 600 17px/1.2 var(--serif), Georgia, serif; }
 .finder-hits span { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .finder-hits .none { padding: 10px 12px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Tee time cards (course page) ---------- */
+.seg-links { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; font-size: 14px; }
+.seg-links span { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-right: 6px; }
+.seg-links a { min-width: 36px; text-align: center; padding: 6px 0; border: 1px solid var(--rule); border-radius: 3px; text-decoration: none; color: var(--ink); background: var(--card); font-weight: 600; }
+.seg-links a[aria-current="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.teeblock { margin-top: 18px; }
+.teeblock-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-strong); }
+.teeblock-head b { font: 600 19px/1.2 var(--serif), Georgia, serif; }
+.teeblock-head > span { font-size: 13px; color: var(--muted); }
+.teeblock-head .teeblock-wx { margin-left: auto; }
+.teeblock.picked .teeblock-head { border-bottom: 3px solid var(--brass); }
+
+.teecards { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 560px) { .teecards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 720px) { .teecards { grid-template-columns: repeat(4, 1fr); } }
+.teecard { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 9px; background: var(--card); border: 1px solid var(--rule); border-top: 4px solid var(--green); border-radius: 3px; text-decoration: none; color: var(--ink); box-shadow: 0 1px 0 var(--rule); }
+.teecard:hover { border-color: var(--green); }
+.teecard.wet { border-top-color: #2f7fc1; }
+.tc-time { font: 600 26px/1 var(--serif), Georgia, serif; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tc-time small { font: 600 12px var(--font), sans-serif; margin-left: 3px; color: var(--muted); letter-spacing: 0.04em; }
+.tc-holes { font-size: 12px; color: var(--muted); }
+.teecard.wet .tc-holes { color: #1f6fb0; }
+.tc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--rule); }
+.tc-spots { display: flex; gap: 3px; }
+.tc-spots svg { fill: var(--rule); }
+.tc-spots svg.on { fill: var(--green); }
+.tc-price { font-size: 17px; font-weight: 700; }
+.seg-links.wins { flex-wrap: wrap; }
+.seg-links.wins a { padding: 6px 10px; font-weight: 600; }
+.seg-links.wins small { font-weight: 400; opacity: 0.7; margin-left: 2px; }
