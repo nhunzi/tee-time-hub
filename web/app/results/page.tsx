@@ -11,6 +11,7 @@ import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import WeatherStrip from "@/components/WeatherStrip";
 import { weatherText } from "@/lib/weather";
+import { clockIn, sunTimes } from "@/lib/sun";
 
 export const metadata = { title: "Courses · 518 Tee Times" };
 
@@ -30,6 +31,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const w = getWindow(f.window);
   const query = filtersToQuery(f);
   const key = googleKey();
+  const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
 
   return (
     <>
@@ -38,7 +40,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         {f.origin.label}
         {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
         {f.holes ? ` · ${f.holes} holes` : ""}
-        {f.maxDrive ? ` · within ${f.maxDrive} min` : ""} · <Link href={`/?${query}`}>Change</Link>
+        {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
+        {f.window === "twilight" && sun ? ` · sunset ${clockIn(sun.sunset, f.region.timeZone)}, last light ${clockIn(sun.lastLight, f.region.timeZone)}` : ""} · <Link href={`/?${query}`}>Change</Link>
       </p>
 
       <div className="bar">

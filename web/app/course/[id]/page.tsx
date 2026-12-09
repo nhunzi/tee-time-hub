@@ -11,6 +11,7 @@ import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSampleP
 import SampleNotice from "@/components/SampleNotice";
 import { clock, weatherClass, weatherTitle } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
+import { clockIn, latestStart, sunTimes } from "@/lib/sun";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -47,6 +48,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const p = c.price;
   const query = filtersToQuery(f);
   const key = googleKey();
+  const sun = sunTimes(f.date, c.lat, c.lng);
+  const at = (d: Date) => clockIn(d, region.timeZone);
   const frames = key ? await radarFrames(region.timeZone) : [];
 
   return (
@@ -97,7 +100,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <div key={win.key} className={`sheet${win.key === f.window ? " in-window" : ""}`}>
                 <div className="sheet-head">
                   <b>{win.label}</b> <span className="muted">{win.text} · {openCount} open for {f.players}</span>
-                  {wx && <span className="sheet-wx">{wx}</span>}
+                  {wx && <span className="sheet-wx">{wx}{win.key === "twilight" && sun ? ` · sunset ${at(sun.sunset)}` : ""}</span>}
                 </div>
                 <ul className="slots">
                   {slots.map((t) => (
@@ -181,6 +184,24 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </table>
       )}
       <p className="small muted">National Weather Service forecast. Wind in mph (gusts after the slash).</p>
+
+      {sun && (
+        <>
+          <h2>Daylight · {longDayLabel(f.date)}</h2>
+          <ol className="daylight">
+            <li><b>{at(sun.firstLight)}</b><span>First light</span></li>
+            <li><b>{at(sun.sunrise)}</b><span>Sunrise</span></li>
+            <li><b>{at(sun.sunset)}</b><span>Sunset</span></li>
+            <li><b>{at(sun.lastLight)}</b><span>Last light</span></li>
+            <li><b>{at(sun.dark)}</b><span>Dark</span></li>
+          </ol>
+          <p className="small">
+            First light is when you can see a ball off the tee. Last light, about half an hour after sunset, is the last time you can
+            follow one in the air; after dark you can&apos;t play. To finish before last light at a normal pace, tee off by{" "}
+            <b>{at(latestStart(sun, 18))}</b> for 18 or <b>{at(latestStart(sun, 9))}</b> for 9.
+          </p>
+        </>
+      )}
 
       <h2>Course</h2>
       <dl className="facts">
