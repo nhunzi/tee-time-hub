@@ -474,3 +474,6 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .more-filters .field:last-child { border-bottom: 0; }
 .go-bar { position: sticky; bottom: 0; padding: 10px 0 12px; background: linear-gradient(to bottom, transparent, var(--paper) 30%); z-index: 5; }
 .go-bar .go { margin-top: 0; }
+
+.passed { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--brass); background: #fbf6e8; font-size: 15px; }
+.passed a { font-weight: 600; margin-left: 4px; }

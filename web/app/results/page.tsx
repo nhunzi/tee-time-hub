@@ -4,7 +4,7 @@ import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
-import { addDays, dayLabel, todayIn, windowsLabel } from "@/lib/dates";
+import { addDays, dayLabel, defaultWhen, hourIn, todayIn, WINDOWS, windowsLabel } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
@@ -35,6 +35,10 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const query = filtersToQuery(f);
   const key = googleKey();
   const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
+  // Searching today for a time that's already over (e.g. "Morning" at 10am): say so and offer what's next.
+  const hour = hourIn(f.region.timeZone);
+  const passed = f.date === today && WINDOWS.filter((x) => f.windows.includes(x.key)).every((x) => hour >= x.hours[1] - 0.25);
+  const next = passed ? defaultWhen(today, hour) : null;
 
   return (
     <>
@@ -60,6 +64,14 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </Link>
         ))}
       </nav>
+      {next && (
+        <p className="passed">
+          {w.label} tee times for today have passed.{" "}
+          <Link href={`/results?${filtersToQuery(f, { d: next.date, t: next.window })}`}>
+            Show {next.date === today ? "" : "tomorrow "}{WINDOWS.find((x) => x.key === next.window)!.label.toLowerCase()}{next.date === today ? " today" : ""}
+          </Link>
+        </p>
+      )}
       {f.windows.includes("twilight") && sun && (
         <p className="small muted">Sunset {clockIn(sun.sunset, f.region.timeZone)}, last light {clockIn(sun.lastLight, f.region.timeZone)}.</p>
       )}
