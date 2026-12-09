@@ -4,7 +4,7 @@ import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
-import { dayLabel, getWindow, todayIn } from "@/lib/dates";
+import { addDays, dayLabel, getWindow, todayIn } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
@@ -36,14 +36,31 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <p className="summary">
-        <b>{dayLabel(f.date, today)}</b> · {w.label.toLowerCase()} ({w.text}) · {f.players} player{f.players > 1 ? "s" : ""} · from{" "}
-        {f.origin.label}
-        {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
-        {f.holes ? ` · ${f.holes} holes` : ""}
-        {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
-        {f.window === "twilight" && sun ? ` · sunset ${clockIn(sun.sunset, f.region.timeZone)}, last light ${clockIn(sun.lastLight, f.region.timeZone)}` : ""} · <Link href={`/?${query}`}>Change</Link>
-      </p>
+      {/* The whole search as one tappable bar: tap to change anything. */}
+      <Link href={`/?${query}`} className="searchbar">
+        <span className="searchbar-text">
+          <b>{dayLabel(f.date, today)} · {w.label} <span className="muted">{w.text}</span></b>
+          <span>
+            {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
+            {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
+            {f.holes ? ` · ${f.holes} holes` : ""}
+            {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
+          </span>
+        </span>
+        <span className="searchbar-edit">Edit</span>
+      </Link>
+
+      {/* Switch day or time without going back. */}
+      <nav className="tabs days" aria-label="Day">
+        {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => (
+          <Link key={d} href={`/results?${filtersToQuery(f, { d })}${view === "map" ? "&view=map" : ""}`} aria-current={d === f.date}>
+            {dayLabel(d, today)}
+          </Link>
+        ))}
+      </nav>
+      {f.window === "twilight" && sun && (
+        <p className="small muted">Sunset {clockIn(sun.sunset, f.region.timeZone)}, last light {clockIn(sun.lastLight, f.region.timeZone)}.</p>
+      )}
 
       <div className="bar">
         <nav className="tabs" aria-label="Sort">
@@ -53,7 +70,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             </Link>
           ))}
         </nav>
-        <nav className="tabs" aria-label="View">
+        <nav className="toggle" aria-label="View">
           <Link href={`/results?${query}`} aria-current={view === "list"}>List</Link>
           <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
         </nav>

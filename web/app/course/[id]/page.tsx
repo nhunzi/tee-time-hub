@@ -55,7 +55,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   return (
     <>
       <div className="course-head">
-        <div className="crumbs"><Link href={`/results?${query}`}>← Back to results</Link></div>
+        <div className="crumbs"><Link href={`/results?${query}`}>← All courses · {dayLabel(f.date, today)} {w.label.toLowerCase()}</Link></div>
         <h1>{c.name}</h1>
         <div className="course-sub">
           {c.city}, {c.state} · {layoutLabel(c)} · {c.access} · {drive} min from {f.origin.label}
@@ -76,6 +76,15 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {!open && <div className="notice">Closed for the season on this date. {opensText(c)}. Call the pro shop for season passes, gift cards and opening dates.</div>}
         {c.status === "check" && <div className="notice">This course may be closed or not taking tee times. Call before you drive out.</div>}
       </div>
+
+      {/* Jump to a section; sticks to the top while scrolling. */}
+      <nav className="jump" aria-label="On this page">
+        {samples && <a href="#times">Tee times</a>}
+        <a href="#weather">Weather</a>
+        <a href="#rates">Rates</a>
+        {key && <a href="#reviews">Photos &amp; reviews</a>}
+        <a href="#course">Course</a>
+      </nav>
 
       {samples && (
         <section id="times">
@@ -121,9 +130,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </section>
       )}
 
+      {key && <div id="reviews" className="anchor" />}
       {key && <CoursePlace apiKey={key} placeId={c.placeId} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
-      <h2>Rates</h2>
+      <h2 id="rates">Rates</h2>
       {p.kind ? (
         <table className="card">
           <thead><tr><th>{p.kind === "sample" ? "Sample green fee (not real), per player" : "Green fee, per player"}</th><th className="num">Price</th></tr></thead>
@@ -140,10 +150,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <p className="small muted">
         {p.source && <>Source: {p.sourceUrl ? <a href={p.sourceUrl} target="_blank" rel="noopener">{p.source}</a> : p.source}. </>}
         {p.checked && <>Checked {p.checked}. </>}
-        {now.amount != null && <>For {dayLabel(f.date, today).toLowerCase()} {w.label.toLowerCase()}: ${now.amount} ({now.label.toLowerCase()}).</>}
+        {now.amount != null && <>For {dayLabel(f.date, today)} {w.label.toLowerCase()}: ${now.amount} ({now.label.toLowerCase()}).</>}
       </p>
 
-      <h2>Weather · {longDayLabel(f.date)}</h2>
+      <h2 id="weather">Weather · {longDayLabel(f.date)}</h2>
       {key && <RadarMap apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
       {hours.length ? (
         <div className="hours">
@@ -203,7 +213,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </>
       )}
 
-      <h2>Course</h2>
+      <h2 id="course">Course</h2>
       <dl className="facts">
         <dt>Season</dt><dd>{seasonText(c)}</dd>
         <dt>Holes</dt><dd>{layoutLabel(c)}</dd>
@@ -224,6 +234,19 @@ export default async function CoursePage({ params, searchParams }: Props) {
           )}
         </dd>
       </dl>
+
+      {/* Book stays in thumb reach on phones. */}
+      {book.href && (
+        <div className="bookbar">
+          <span className="bookbar-text">
+            <b>{c.name}</b>
+            <span>{now.amount != null ? `$${now.amount} · ${now.label.toLowerCase()}` : "Rates not posted"}</span>
+          </span>
+          <TrackedLink className="btn" href={book.href} newTab={book.kind !== "call"} tap={tap(book.kind)}>
+            {book.kind === "call" ? "Call" : book.label}
+          </TrackedLink>
+        </div>
+      )}
     </>
   );
 }

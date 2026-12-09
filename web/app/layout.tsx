@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Libre_Franklin } from "next/font/google";
 import Link from "next/link";
+import MastNav from "@/components/MastNav";
 import "./globals.css";
 
 // Two typefaces: Fraunces (a warm serif) for names and headlines, Libre Franklin for everything read quickly.
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="mark">518</span>
               <span className="word">Tee Times</span>
             </Link>
-            <span className="region">Capital Region golf</span>
+            <MastNav />
           </div>
         </header>
         <main>{children}</main>
