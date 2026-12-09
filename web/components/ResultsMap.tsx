@@ -3,7 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { loadGoogleMaps, MAP_ID } from "@/lib/gmaps";
+import { loadGoogleMaps, MAP_ID, onGoogleError } from "@/lib/gmaps";
 
 export type MapPoint = { id: string; name: string; lat: number; lng: number; drive: number; rank: number };
 
@@ -16,6 +16,8 @@ export default function ResultsMap({ apiKey, origin, points, query }: {
   const el = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  useEffect(() => onGoogleError(setGoogleError), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,12 +54,20 @@ export default function ResultsMap({ apiKey, origin, points, query }: {
         }
         map.fitBounds(bounds, 40);
       })
-      .catch(() => setFailed(true));
+      .catch((e) => {
+        setFailed(true);
+        setGoogleError((g) => g ?? (e as Error).message);
+      });
     return () => {
       cancelled = true;
     };
   }, [apiKey, origin, points, query, router]);
 
-  if (failed) return <p className="empty">The map couldn&apos;t load. Try the list.</p>;
-  return <div ref={el} className="gmap" role="region" aria-label="Map of courses" />;
+  if (failed && !googleError) return <p className="empty">The map couldn&apos;t load. Try the list.</p>;
+  return (
+    <>
+      {googleError && <p className="small muted">The map couldn&apos;t load. Google says: <code>{googleError}</code></p>}
+      {!failed && <div ref={el} className="gmap" role="region" aria-label="Map of courses" />}
+    </>
+  );
 }

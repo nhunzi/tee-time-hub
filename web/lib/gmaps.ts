@@ -5,8 +5,36 @@
 
 let loading: Promise<typeof google.maps> | null = null;
 
+// Google reports key problems only in the browser console, which can't be seen on a phone.
+// Keep the last Google error so the page can show it in plain text.
+let lastError: string | null = null;
+const listeners = new Set<(msg: string) => void>();
+
+function report(msg: string) {
+  lastError = msg;
+  listeners.forEach((fn) => fn(msg));
+}
+
+export function onGoogleError(fn: (msg: string) => void): () => void {
+  if (lastError) fn(lastError);
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function watchGoogleErrors() {
+  const original = console.error;
+  console.error = (...args: unknown[]) => {
+    const text = args.map(String).join(" ");
+    if (text.includes("Google Maps JavaScript API") || text.includes("MapsRequestError")) report(text.slice(0, 300));
+    original(...args);
+  };
+  (window as unknown as { gm_authFailure: () => void }).gm_authFailure = () =>
+    report(lastError ?? "Google rejected the API key (gm_authFailure).");
+}
+
 export function loadGoogleMaps(key: string): Promise<typeof google.maps> {
   if (loading) return loading;
+  watchGoogleErrors();
   loading = new Promise((resolve, reject) => {
     const cb = "__ttgmaps";
     (window as unknown as Record<string, () => void>)[cb] = () => resolve(google.maps);

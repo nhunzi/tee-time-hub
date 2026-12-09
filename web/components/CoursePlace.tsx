@@ -4,7 +4,7 @@
 // Loaded live in the browser on every visit. Google's terms don't allow storing it.
 
 import { useEffect, useRef, useState } from "react";
-import { loadGoogleMaps, MAP_ID } from "@/lib/gmaps";
+import { loadGoogleMaps, MAP_ID, onGoogleError } from "@/lib/gmaps";
 
 type Photo = { url: string; credit: string | null; creditUrl: string | null };
 type Review = { author: string; authorUrl: string | null; rating: number | null; when: string | null; text: string };
@@ -21,6 +21,8 @@ export default function CoursePlace({ apiKey, name, city, state, lat, lng }: {
   const mapEl = useRef<HTMLDivElement>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [status, setStatus] = useState<"loading" | "done" | "none" | "error">("loading");
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  useEffect(() => onGoogleError(setGoogleError), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +80,10 @@ export default function CoursePlace({ apiKey, name, city, state, lat, lng }: {
         setStatus("done");
       } catch (e) {
         console.error(e);
-        if (!cancelled) setStatus("error");
+        if (!cancelled) {
+          setStatus("error");
+          setGoogleError((g) => g ?? (e as Error).message);
+        }
       }
     })();
     return () => {
@@ -104,7 +109,9 @@ export default function CoursePlace({ apiKey, name, city, state, lat, lng }: {
         </div>
       )}
       <div ref={mapEl} className="gmap gmap-course" role="region" aria-label={`Satellite map of ${name}`} />
-      {status === "error" && <p className="small muted">Google content couldn&apos;t load.</p>}
+      {(status === "error" || googleError) && (
+        <p className="small muted">Google content couldn&apos;t load.{googleError && <> Google says: <code>{googleError}</code></>}</p>
+      )}
 
       {info && (info.rating != null || info.reviews.length > 0) && (
         <>
