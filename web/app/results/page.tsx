@@ -19,12 +19,34 @@ import { clockIn, sunTimes } from "@/lib/sun";
 
 export const metadata = { title: "Courses · 518 Tee Times" };
 
-const SORTS: { key: Sort; label: string }[] = [
-  { key: "recommended", label: "Recommended" },
-  { key: "price", label: "Cheapest" },
-  { key: "distance", label: "Closest" },
-  { key: "weather", label: "Weather" },
+// Sort menu, grouped like a booking site's "Sort by". `times` = needs tee sheets.
+const SORTS: { group: string; items: { key: Sort; label: string; hint: string; times?: boolean }[] }[] = [
+  { group: "", items: [{ key: "recommended", label: "Recommended", hint: "Best mix of price, drive and weather" }] },
+  {
+    group: "Price and drive",
+    items: [
+      { key: "price", label: "Lowest price", hint: "Cheapest green fee for your time" },
+      { key: "distance", label: "Shortest drive", hint: "Closest to you first" },
+    ],
+  },
+  { group: "Conditions", items: [{ key: "weather", label: "Best weather", hint: "Driest and calmest at your time" }] },
+  {
+    group: "Tee times",
+    items: [
+      { key: "earliest", label: "Earliest tee time", hint: "Get out first", times: true },
+      { key: "latest", label: "Latest tee time", hint: "Play later in the day", times: true },
+      { key: "times", label: "Most times open", hint: "The most choice for your group", times: true },
+    ],
+  },
+  {
+    group: "The course",
+    items: [
+      { key: "easiest", label: "Easiest first", hint: "Lowest slope rating first" },
+      { key: "hardest", label: "Hardest first", hint: "Highest slope rating first" },
+    ],
+  },
 ];
+const SORT_LABEL = Object.fromEntries(SORTS.flatMap((g) => g.items.map((i) => [i.key, i.label]))) as Record<Sort, string>;
 
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -34,6 +56,17 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const today = todayIn(f.region.timeZone);
   const w = windowsLabel(f.windows);
   const query = filtersToQuery(f);
+  const hasSheets = sampleTeeTimesOn();
+  const quick: { label: string; on: boolean; change: Record<string, string | null> }[] = [
+    ...(hasSheets ? [{ label: "Times open", on: f.avail, change: { avail: f.avail ? null : "1" } }] : []),
+    { label: "Dry", on: f.dry, change: { dry: f.dry ? null : "1" } },
+    { label: f.maxPrice ? `Under $${f.maxPrice}` : "Under $40", on: !!f.maxPrice, change: { max: f.maxPrice ? null : "40" } },
+    { label: f.maxDrive ? `Within ${f.maxDrive} min` : "Within 20 min", on: !!f.maxDrive, change: { drive: f.maxDrive ? null : "20" } },
+    { label: "18 holes", on: f.holes === 18, change: { h: f.holes === 18 ? null : "18" } },
+    { label: "9 holes", on: f.holes === 9, change: { h: f.holes === 9 ? null : "9" } },
+    { label: "Beginner-friendly", on: f.level === "easy", change: { lv: f.level === "easy" ? null : "easy" } },
+    { label: "Challenging", on: f.level === "hard", change: { lv: f.level === "hard" ? null : "hard" } },
+  ];
   const key = googleKey();
   const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
   // Searching today for a time that's already over (e.g. "Morning" at 10am): say so and offer what's next.
@@ -53,6 +86,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
             {f.level === "easy" ? " · beginner-friendly" : f.level === "hard" ? " · challenging" : ""}
+            {f.dry ? " · dry" : ""}
+            {f.avail ? " · times open" : ""}
           </span>
         </span>
         <span className="searchbar-edit">Edit</span>
@@ -79,18 +114,45 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       )}
 
       <div className="bar">
-        <nav className="tabs" aria-label="Sort">
-          {SORTS.map((s) => (
-            <Link key={s.key} href={`/results?${filtersToQuery(f, { sort: s.key === "recommended" ? null : s.key })}${view === "map" ? "&view=map" : ""}`} aria-current={f.sort === s.key}>
-              {s.label}
-            </Link>
-          ))}
-        </nav>
+        <details className="sortmenu">
+          <summary>
+            <span className="sortmenu-k">Sort</span> <b>{SORT_LABEL[f.sort]}</b>
+            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+          </summary>
+          <div className="sortmenu-list">
+            {SORTS.map((g) => {
+              const items = g.items.filter((i) => !i.times || hasSheets);
+              if (!items.length) return null;
+              return (
+                <div key={g.group || "top"}>
+                  {g.group && <p className="sortmenu-group">{g.group}</p>}
+                  {items.map((i) => (
+                    <Link key={i.key} href={`/results?${filtersToQuery(f, { sort: i.key === "recommended" ? null : i.key })}${view === "map" ? "&view=map" : ""}`} aria-current={f.sort === i.key}>
+                      <b>{i.label}</b>
+                      <small>{i.hint}</small>
+                    </Link>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </details>
+        <span className="bar-count">{results.length} course{results.length === 1 ? "" : "s"}</span>
         <nav className="toggle" aria-label="View">
           <Link href={`/results?${query}`} aria-current={view === "list"}>List</Link>
           <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
         </nav>
       </div>
+
+      {/* One-tap filters, like a booking site's quick filters. Tap again to remove. */}
+      <nav className="quick" aria-label="Quick filters">
+        {[...quick.filter((q) => q.on), ...quick.filter((q) => !q.on)].map((q) => (
+          <Link key={q.label} href={`/results?${filtersToQuery(f, q.change)}${view === "map" ? "&view=map" : ""}`} aria-pressed={q.on} className="quick-chip">
+            {q.label}
+            {q.on && <span aria-hidden="true"> ×</span>}
+          </Link>
+        ))}
+      </nav>
 
       {view === "list" && strip.length >= 3 && (() => {
         const inW = strip.filter((h) => inWindows(h.hour, f.windows));

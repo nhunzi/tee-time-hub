@@ -8,7 +8,8 @@ import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region
 import { difficulty } from "./difficulty.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
-export type Sort = "recommended" | "price" | "distance" | "weather";
+export type Sort = "recommended" | "price" | "distance" | "weather" | "earliest" | "latest" | "times" | "easiest" | "hardest";
+const SORT_KEYS: Sort[] = ["recommended", "price", "distance", "weather", "earliest", "latest", "times", "easiest", "hardest"];
 
 export type Filters = {
   region: Region;
@@ -21,6 +22,8 @@ export type Filters = {
   holes: 9 | 18 | null;
   maxDrive: number | null;
   level: "easy" | "hard" | null; // beginner-friendly, or challenging and up
+  dry: boolean; // only courses with under 30% rain in the picked hours
+  avail: boolean; // only courses with a tee time open for this group
   sort: Sort;
 };
 
@@ -64,7 +67,9 @@ export function readFilters(p: Params): Filters {
     holes: h === "9" ? 9 : h === "18" ? 18 : null,
     maxDrive: num(one(p, "drive")),
     level: one(p, "lv") === "easy" ? "easy" : one(p, "lv") === "hard" ? "hard" : null,
-    sort: sort === "price" || sort === "distance" || sort === "weather" ? sort : "recommended",
+    dry: one(p, "dry") === "1",
+    avail: one(p, "avail") === "1",
+    sort: SORT_KEYS.includes(sort as Sort) ? (sort as Sort) : "recommended",
   };
 }
 
@@ -81,6 +86,8 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
     h: f.holes ? String(f.holes) : null,
     drive: f.maxDrive ? String(f.maxDrive) : null,
     lv: f.level,
+    dry: f.dry ? "1" : null,
+    avail: f.avail ? "1" : null,
     sort: f.sort === "recommended" ? null : f.sort,
     ...change,
   };
@@ -167,6 +174,8 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     r.weather = weatherFor(fc, f.date, f.windows);
     r.hours = fc?.hours.filter((h) => h.date === f.date) ?? [];
   }
+  if (f.dry) rows = rows.filter((r) => !r.weather || r.weather.rain < 30);
+  if (f.avail) rows = rows.filter((r) => r.times && r.times.length > 0);
   const strip = originForecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
 
   const priced = rows.map((r) => r.price.amount).filter((n): n is number => n != null).sort((a, b) => a - b);
@@ -176,10 +185,24 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || a.drive - b.drive,
     distance: (a, b) => a.drive - b.drive,
     weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
+    earliest: (a, b) => firstTime(a).localeCompare(firstTime(b)) || a.drive - b.drive,
+    latest: (a, b) => lastTime(b).localeCompare(lastTime(a)) || a.drive - b.drive,
+    times: (a, b) => (b.times?.length ?? -1) - (a.times?.length ?? -1) || a.drive - b.drive,
+    easiest: (a, b) => (slopeOf(a) ?? 999) - (slopeOf(b) ?? 999) || a.drive - b.drive,
+    hardest: (a, b) => (slopeOf(b) ?? -1) - (slopeOf(a) ?? -1) || a.drive - b.drive,
   };
   rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);
   return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length, strip };
+}
+
+// Sort helpers: courses with no tee times (or no rating) go last.
+const firstTime = (r: Result) => r.times?.[0]?.start ?? "~";
+const lastTime = (r: Result) => r.times?.at(-1)?.start ?? "";
+function slopeOf(r: Result): number | null {
+  const d = difficulty(r.course);
+  if (!d) return null;
+  return d.tee?.slope ?? (d.level === "beginner" ? 100 : null);
 }
 
 // A short plain reason per row: what stands out about this course against the others.
