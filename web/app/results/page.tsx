@@ -10,7 +10,7 @@ import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
-import { HourlyRow, SkyIcon } from "@/components/WeatherParts";
+import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { weatherText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
@@ -84,17 +84,20 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
         const sky = hs[Math.floor(hs.length / 2)].sky;
         return (
-          <details className="wx">
+          <details className="wx" style={{ borderLeftColor: tempColor(Math.round((lo + hi) / 2)) }}>
             <summary>
               <SkyIcon sky={sky} />
               <span className="wx-line">
-                <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b> · {rain >= 20 ? `${rain}% rain` : "dry"} · {wind >= 13 ? `wind ${wind} mph` : "light wind"}
-                <span className="muted"> near {f.origin.label}</span>
-              </span>
+                <b>{lo}°</b>
+                <span className="wx-range" style={{ background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} />
+                <b>{hi}°</b>
+                <span className={rain >= 20 ? "wx-wet" : "wx-dry"}>{rain >= 20 ? `${rain}% rain` : "Dry"}</span>
+                <span className={wind >= 13 ? "wx-windy" : "wx-calm"}>{wind >= 13 ? `Wind ${wind} mph` : "Light wind"}</span>
+                              </span>
               <span className="wx-more">Hourly</span>
             </summary>
             <HourlyRow hours={strip} windows={f.windows} wind />
-            <p className="small muted">Your tee time is underlined. Blue line under a tee time below: rain likely.</p>
+            <p className="small muted">Near {f.origin.label}. Your tee time is underlined. Blue line under a tee time below: rain likely.</p>
           </details>
         );
       })()}
