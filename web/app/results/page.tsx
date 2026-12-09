@@ -9,6 +9,7 @@ import { filtersToQuery, readFilters, search, type Filters, type Result, type So
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
+import WeatherStrip from "@/components/WeatherStrip";
 import { weatherText } from "@/lib/weather";
 
 export const metadata = { title: "Courses · Tee Time Hub" };
@@ -24,7 +25,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   const f = readFilters(params);
   const view = params.view === "map" ? "map" : "list";
-  const { results, weatherLoaded, openCount } = await search(f);
+  const { results, weatherLoaded, openCount, strip } = await search(f);
   const today = todayIn(f.region.timeZone);
   const w = getWindow(f.window);
   const query = filtersToQuery(f);
@@ -53,6 +54,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
         </nav>
       </div>
+
+      {openCount > 0 && view === "list" && <WeatherStrip hours={strip} window={w.hours} place={f.origin.label} />}
 
       {sampleTeeTimesOn() && <SampleNotice />}
 
@@ -103,7 +106,7 @@ function Row({ r, f, query }: { r: Result; f: Filters; query: string }) {
           <span>{r.drive} min drive</span>
           {r.open && r.weather && <span>{weatherText(r.weather)}</span>}
         </div>
-        {r.times && <TimeChips times={r.times} href={`/course/${c.id}?${query}#times`} />}
+        {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} />}
         {r.open ? r.reason && <div className="row-reason">{r.reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">

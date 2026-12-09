@@ -9,7 +9,8 @@ import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, ope
 import { addDays, dayLabel, getWindow, longDayLabel, todayIn, WINDOWS } from "@/lib/dates";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
-import { clock } from "@/components/TimeChips";
+import { clock, weatherClass, weatherTitle } from "@/components/TimeChips";
+import { rangeText } from "@/lib/weather";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -34,7 +35,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const today = todayIn(region.timeZone);
   const w = getWindow(f.window);
   const forecast = await getForecast(c.lat, c.lng);
-  const hours = forecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
+  const dayHours = forecast?.hours.filter((h) => h.date === f.date) ?? [];
+  const hours = dayHours.filter((h) => h.hour >= 6 && h.hour <= 19);
   const open = openForSamples(c, f.date);
   const samples = sampleTeeTimesOn() && c.bookingMethod === "online" && !!c.bookingUrl && open;
   const sheet = samples ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
@@ -90,14 +92,16 @@ export default async function CoursePage({ params, searchParams }: Props) {
             });
             if (slots.length === 0) return null;
             const openCount = slots.filter((t) => t.players >= f.players).length;
+            const wx = rangeText(dayHours.filter((h) => h.hour >= win.hours[0] && h.hour < win.hours[1]));
             return (
               <div key={win.key} className={`sheet${win.key === f.window ? " in-window" : ""}`}>
                 <div className="sheet-head">
                   <b>{win.label}</b> <span className="muted">{win.text} · {openCount} open for {f.players}</span>
+                  {wx && <span className="sheet-wx">{wx}</span>}
                 </div>
                 <ul className="slots">
                   {slots.map((t) => (
-                    <li key={t.start} className={t.players === 0 ? "full" : t.players < f.players ? "short" : undefined}>
+                    <li key={t.start} className={`${t.players === 0 ? "full" : t.players < f.players ? "short" : ""}${weatherClass(dayHours, t.start)}`} title={weatherTitle(dayHours, t.start)}>
                       <span className="slot-time">{clock(t.start)}</span>
                       <span className="slot-spots">{t.players === 0 ? "Full" : `${t.players} open`}</span>
                     </li>
@@ -109,7 +113,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           {sheet.length === 0 && <p className="muted">No more tee times today.</p>}
           <p className="small muted">
             {now.amount != null ? `$${now.amount} per player (${now.label.toLowerCase()}). ` : "Rates not posted. "}
-            Booking happens on the course&apos;s own site.
+            Booking happens on the course&apos;s own site. Blue: rain likely. Dashed: windy.
           </p>
         </section>
       )}

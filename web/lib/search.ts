@@ -5,7 +5,7 @@ import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
 import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
-import { getForecast, weatherFor, weatherPenalty, type WindowWeather } from "./weather.ts";
+import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
 export type Sort = "recommended" | "price" | "distance" | "weather";
 
@@ -86,6 +86,7 @@ export type Result = {
   drive: number;
   price: ReturnType<typeof priceFor>;
   weather: WindowWeather | null;
+  hours: Hour[]; // forecast hours for the searched day at this course
   times: TeeTime[] | null; // open times in the window for this group; null = no tee sheet to show
   reason: string;
 };
@@ -107,7 +108,7 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): n
   return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status + full;
 }
 
-export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number }> {
+export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[] }> {
   const all = coursesIn(f.region.key).map(withSamplePrice);
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
@@ -121,7 +122,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
       const hour = Number(t.start.slice(11, 13));
       return hour >= from && hour < to && t.players >= f.players;
     }) ?? null;
-    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, times, reason: "" };
+    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, hours: [], times, reason: "" };
   });
   rows = rows.filter(
     (r) =>
@@ -141,8 +142,16 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     }
   }
   const forecasts = new Map<string, Awaited<ReturnType<typeof getForecast>>>();
-  await Promise.all([...cells].map(async ([k, p]) => forecasts.set(k, await p)));
-  for (const r of rows) r.weather = weatherFor(forecasts.get(cellOf(r.course)) ?? null, f.date, f.window);
+  const [originForecast] = await Promise.all([
+    getForecast(f.origin.lat, f.origin.lng),
+    ...[...cells].map(async ([k, p]) => forecasts.set(k, await p)),
+  ]);
+  for (const r of rows) {
+    const fc = forecasts.get(cellOf(r.course)) ?? null;
+    r.weather = weatherFor(fc, f.date, f.window);
+    r.hours = fc?.hours.filter((h) => h.date === f.date) ?? [];
+  }
+  const strip = originForecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
 
   const priced = rows.map((r) => r.price.amount).filter((n): n is number => n != null).sort((a, b) => a - b);
   const typical = priced[Math.floor(priced.length / 2)] ?? 60;
@@ -154,7 +163,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   };
   rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);
-  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length };
+  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length, strip };
 }
 
 // A short plain reason per row: what stands out about this course against the others.

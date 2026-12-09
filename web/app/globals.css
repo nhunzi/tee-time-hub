@@ -182,3 +182,22 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .radar-hours { display: flex; gap: 0; overflow-x: auto; border: 1px solid var(--rule-strong); }
 .radar-hours button { flex: none; border: 0; border-right: 1px solid var(--rule); background: var(--card); padding: 8px 10px; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink); }
 .radar-hours button[aria-pressed="true"] { background: var(--green); color: var(--green-ink); font-weight: 600; }
+
+/* Weather on tee times */
+.strip { margin: 10px 0 4px; }
+.strip-hours { display: flex; overflow-x: auto; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+.strip-hour { flex: 1 0 38px; display: flex; flex-direction: column; align-items: center; padding: 4px 0 3px; font-variant-numeric: tabular-nums; }
+.strip-hour.in { background: var(--card); box-shadow: inset 0 -3px 0 var(--ink); }
+.strip-t { font-size: 13px; }
+.strip-bar { display: flex; align-items: flex-end; height: 26px; width: 10px; margin: 2px 0; }
+.strip-bar i { display: block; width: 100%; background: #b9c7d1; }
+.strip-bar i.wet { background: #2f6f9f; }
+.strip-r { font-size: 11px; color: #2f6f9f; height: 14px; }
+.strip-h { font-size: 11px; color: var(--muted); }
+.strip-hour.in .strip-h { color: var(--ink); font-weight: 600; }
+.times .time.wet { border-bottom: 3px solid #2f6f9f; }
+.times .time.windy { border-bottom: 3px dashed var(--muted); }
+.sheet-wx { float: right; font-size: 13px; color: var(--muted); }
+.slots li.wet { background: #e3edf4; }
+.slots li.wet.full { background: repeating-linear-gradient(135deg, #e3edf4 0 4px, #d5e2eb 4px 5px); }
+.slots li.windy { box-shadow: inset 0 -2px 0 var(--muted); }

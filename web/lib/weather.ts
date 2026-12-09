@@ -119,3 +119,33 @@ export function weatherPenalty(w: WindowWeather | null): number {
 export function weatherText(w: WindowWeather): string {
   return `${w.temp}° · wind ${w.wind} mph · ${w.rain}% rain`;
 }
+
+// When weather is worth flagging on a tee time. Below these, a time shows plain.
+export const RAIN_FLAG = 30; // % chance
+export function isWet(h: Hour | undefined): boolean {
+  return !!h && h.rain >= RAIN_FLAG;
+}
+export function isWindy(h: Hour | undefined): boolean {
+  return !!h && (h.wind >= 18 || (h.gust ?? 0) >= 25);
+}
+
+// The forecast hour for a tee time like "2026-12-12T07:20".
+export function hourAt(hours: Hour[], start: string): Hour | undefined {
+  const date = start.slice(0, 10);
+  const hour = Number(start.slice(11, 13));
+  return hours.find((h) => h.date === date && h.hour === hour);
+}
+
+// One line for a stretch of hours: "48–56° · dry" or "48–56° · 40% rain · wind 20".
+export function rangeText(hours: Hour[]): string | null {
+  if (!hours.length) return null;
+  const temps = hours.map((h) => h.temp);
+  const lo = Math.min(...temps);
+  const hi = Math.max(...temps);
+  const rain = Math.max(...hours.map((h) => h.rain));
+  const wind = Math.max(...hours.map((h) => h.wind));
+  const bits = [lo === hi ? `${lo}°` : `${lo}–${hi}°`];
+  bits.push(rain >= RAIN_FLAG ? `${rain}% rain` : "dry");
+  if (wind >= 13) bits.push(`wind ${wind}`);
+  return bits.join(" · ");
+}
