@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
-import { bookAction, directionsUrl, getCourse, inSeason, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
-import { dayLabel, getWindow, longDayLabel, todayIn } from "@/lib/dates";
+import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
+import { addDays, dayLabel, getWindow, longDayLabel, todayIn, WINDOWS } from "@/lib/dates";
+import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
+import SampleNotice from "@/components/SampleNotice";
+import { clock } from "@/components/TimeChips";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -29,7 +32,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const w = getWindow(f.window);
   const forecast = await getForecast(c.lat, c.lng);
   const hours = forecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
-  const open = inSeason(c, f.date);
+  const open = openForSamples(c, f.date);
+  const samples = sampleTeeTimesOn() && c.bookingMethod === "online" && !!c.bookingUrl && open;
+  const sheet = samples ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
   const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
@@ -62,6 +67,48 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {!open && <div className="notice">Closed for the season on this date. {opensText(c)}. Call the pro shop for season passes, gift cards and opening dates.</div>}
         {c.status === "check" && <div className="notice">This course may be closed or not taking tee times. Call before you drive out.</div>}
       </div>
+
+      {samples && (
+        <section id="times">
+          <h2>Tee times · {longDayLabel(f.date)}</h2>
+          <SampleNotice />
+          <nav className="tabs days" aria-label="Day">
+            {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => (
+              <Link key={d} href={`/course/${c.id}?${filtersToQuery(f, { d })}#times`} aria-current={d === f.date}>
+                {dayLabel(d, today)}
+              </Link>
+            ))}
+          </nav>
+          {WINDOWS.map((win) => {
+            const slots = sheet.filter((t) => {
+              const h = Number(t.start.slice(11, 13));
+              return h >= win.hours[0] && h < win.hours[1];
+            });
+            if (slots.length === 0) return null;
+            const openCount = slots.filter((t) => t.players >= f.players).length;
+            return (
+              <div key={win.key} className={`sheet${win.key === f.window ? " in-window" : ""}`}>
+                <div className="sheet-head">
+                  <b>{win.label}</b> <span className="muted">{win.text} · {openCount} open for {f.players}</span>
+                </div>
+                <ul className="slots">
+                  {slots.map((t) => (
+                    <li key={t.start} className={t.players === 0 ? "full" : t.players < f.players ? "short" : undefined}>
+                      <span className="slot-time">{clock(t.start)}</span>
+                      <span className="slot-spots">{t.players === 0 ? "Full" : `${t.players} open`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+          {sheet.length === 0 && <p className="muted">No more tee times today.</p>}
+          <p className="small muted">
+            {now.amount != null ? `$${now.amount} per player (${now.label.toLowerCase()}). ` : "Rates not posted. "}
+            Booking happens on the course&apos;s own site.
+          </p>
+        </section>
+      )}
 
       {key && <CoursePlace apiKey={key} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 

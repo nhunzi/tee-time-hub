@@ -10,7 +10,7 @@ export type TeeTime = {
   start: string; // ISO date-time, course local
   players: number; // open spots
   holes: 9 | 18;
-  price: number; // per player, USD
+  price: number | null; // per player, USD; null when the course hasn't posted rates
   bookUrl: string;
 };
 

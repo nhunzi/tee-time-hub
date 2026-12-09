@@ -6,6 +6,9 @@ import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
 import { dayLabel, getWindow, todayIn } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
+import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
+import SampleNotice from "@/components/SampleNotice";
+import TimeChips from "@/components/TimeChips";
 import { weatherText } from "@/lib/weather";
 
 export const metadata = { title: "Courses · Tee Time Hub" };
@@ -50,6 +53,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
         </nav>
       </div>
+
+      {sampleTeeTimesOn() && <SampleNotice />}
 
       {results.length > 0 && openCount === 0 && (
         <div className="notice">
@@ -98,6 +103,7 @@ function Row({ r, f, query }: { r: Result; f: Filters; query: string }) {
           <span>{r.drive} min drive</span>
           {r.open && r.weather && <span>{weatherText(r.weather)}</span>}
         </div>
+        {r.times && <TimeChips times={r.times} href={`/course/${c.id}?${query}#times`} />}
         {r.open ? r.reason && <div className="row-reason">{r.reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">
