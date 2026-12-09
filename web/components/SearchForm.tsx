@@ -21,9 +21,7 @@ export type FormState = {
   sort: string;
 };
 
-const PRICES = [null, 40, 60, 80, 100, 150];
 const EXAMPLES = ["Van Patten", "cheap 9 holes Sunday morning", "2 of us after 4, within 20 min"];
-const DRIVES = [null, 15, 30, 45, 60];
 
 export type CourseItem = { id: string; name: string; city: string };
 
@@ -270,26 +268,62 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           </div>
         </div>
 
-        <div className="field">
-          <label htmlFor="max">Max price</label>
-          <select id="max" value={String(f.maxPrice ?? "")} onChange={(e) => set({ maxPrice: Number(e.target.value) || null })}>
-            {PRICES.map((p) => (
-              <option key={String(p)} value={String(p ?? "")}>{p ? `$${p} per player` : "Any price"}</option>
-            ))}
-          </select>
-        </div>
+        <Limit
+          id="max"
+          label="Max price"
+          value={f.maxPrice}
+          min={20}
+          max={150}
+          step={5}
+          show={(v) => `$${v} per player`}
+          anyText="Any price"
+          onChange={(v) => set({ maxPrice: v })}
+        />
 
-        <div className="field">
-          <label htmlFor="drive">Max drive</label>
-          <select id="drive" value={String(f.maxDrive ?? "")} onChange={(e) => set({ maxDrive: Number(e.target.value) || null })}>
-            {DRIVES.map((d) => (
-              <option key={String(d)} value={String(d ?? "")}>{d ? `${d} minutes` : "Any distance"}</option>
-            ))}
-          </select>
-        </div>
+        <Limit
+          id="drive"
+          label="Max drive"
+          value={f.maxDrive}
+          min={5}
+          max={60}
+          step={5}
+          show={(v) => `${v} min`}
+          anyText="Any distance"
+          onChange={(v) => set({ maxDrive: v })}
+        />
 
         <button className="go" type="submit">Show courses</button>
       </form>
     </>
+  );
+}
+
+// A slider for a limit (price, drive). All the way right means no limit.
+function Limit({ id, label, value, min, max, step, show, anyText, onChange }: {
+  id: string; label: string; value: number | null; min: number; max: number; step: number;
+  show: (v: number) => string; anyText: string; onChange: (v: number | null) => void;
+}) {
+  const top = max + step; // one notch past the max = "Any"
+  const pos = value == null ? top : Math.min(Math.max(value, min), max);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="limit">
+        <output htmlFor={id}>{value == null ? anyText : show(pos)}</output>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={top}
+          step={step}
+          value={pos}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            onChange(v >= top ? null : v);
+          }}
+        />
+        <div className="limit-ends"><span>{show(min).replace(" per player", "")}</span><span>Any</span></div>
+      </div>
+    </div>
   );
 }

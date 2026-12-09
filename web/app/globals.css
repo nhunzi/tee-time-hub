@@ -458,3 +458,8 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .ask-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 .ask-try { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
 .ask-try .linkish { font-size: 13px; padding: 0; }
+
+/* Price and drive sliders */
+.limit output { display: block; font-weight: 600; font-size: 16px; margin-bottom: 2px; }
+.limit input[type="range"] { width: 100%; accent-color: var(--ink); height: 28px; margin: 0; }
+.limit-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
