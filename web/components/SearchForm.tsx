@@ -22,6 +22,7 @@ export type FormState = {
 };
 
 const PRICES = [null, 40, 60, 80, 100, 150];
+const EXAMPLES = ["Van Patten", "cheap 9 holes Sunday morning", "2 of us after 4, within 20 min"];
 const DRIVES = [null, 15, 30, 45, 60];
 
 export type CourseItem = { id: string; name: string; city: string };
@@ -156,16 +157,28 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   return (
     <>
       <form onSubmit={read}>
+        <label className="ask-label" htmlFor="ask">Search a course, or say what you want</label>
         <div className="ask">
           <input
+            id="ask"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="A course, or “3 of us after 4 Sat”"
-            aria-label="Find a course or describe your round"
+            placeholder="“4 of us Sat after 2, under $50”"
             enterKeyHint="go"
           />
-          <button type="submit">Fill</button>
+          <button type="submit">Fill in</button>
         </div>
+        {!text && (
+          <p className="ask-try">
+            Try{" "}
+            {EXAMPLES.map((x, i) => (
+              <span key={x}>
+                {i > 0 && " · "}
+                <button type="button" className="linkish" onClick={() => setText(x)}>{x}</button>
+              </span>
+            ))}
+          </p>
+        )}
         {matches.length > 0 && (
           <ul className="finder-hits">
             {matches.map((c) => (

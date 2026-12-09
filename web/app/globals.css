@@ -454,3 +454,7 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .row-rating { display: block; font-size: 14px; min-height: 0; }
 .row-rating b { color: var(--brass-ink, #8a6a1f); font-weight: 600; }
 .row-rating small { color: var(--muted); font-size: 12px; }
+
+.ask-label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.ask-try { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
+.ask-try .linkish { font-size: 13px; padding: 0; }
