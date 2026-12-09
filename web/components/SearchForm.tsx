@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addDays, dayLabel, WINDOWS, type TimeWindow } from "@/lib/dates";
@@ -23,7 +24,12 @@ export type FormState = {
 const PRICES = [null, 40, 60, 80, 100, 150];
 const DRIVES = [null, 15, 30, 45, 60];
 
-export default function SearchForm({ initial, todays }: { initial: FormState; todays: Record<string, string> }) {
+export type CourseItem = { id: string; name: string; city: string };
+
+// Lowercase, no punctuation, so "van patten" finds "Van Patten Golf Club".
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+export default function SearchForm({ initial, todays, courses = [] }: { initial: FormState; todays: Record<string, string>; courses?: CourseItem[] }) {
   const router = useRouter();
   const [f, setF] = useState<FormState>(initial);
   const [text, setText] = useState("");
@@ -123,8 +129,13 @@ export default function SearchForm({ initial, todays }: { initial: FormState; to
     );
   }
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
+  // One box does both: course names match as you type; anything else is read as a sentence.
+  const words = norm(text).split(" ").filter((w) => w.length > 1);
+  const matches = words.length
+    ? courses.filter((c) => words.every((w) => norm(`${c.name} ${c.city}`).includes(w))).slice(0, 5)
+    : [];
+
+  function query(): string {
     const q = new URLSearchParams({ r: f.region, d: f.date, t: f.windows.join(","), p: String(f.players) });
     if (f.origin === "here" && f.lat != null && f.lng != null) {
       q.set("lat", f.lat.toFixed(3));
@@ -134,7 +145,12 @@ export default function SearchForm({ initial, todays }: { initial: FormState; to
     if (f.holes) q.set("h", String(f.holes));
     if (f.maxDrive) q.set("drive", String(f.maxDrive));
     if (f.sort && f.sort !== "recommended") q.set("sort", f.sort);
-    router.push("/results?" + q.toString());
+    return q.toString();
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    router.push("/results?" + query());
   }
 
   return (
@@ -144,12 +160,23 @@ export default function SearchForm({ initial, todays }: { initial: FormState; to
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="cheap but nice, 3 of us, after 4 Saturday"
-            aria-label="Describe your round"
+            placeholder="A course, or “3 of us after 4 Sat”"
+            aria-label="Find a course or describe your round"
             enterKeyHint="go"
           />
           <button type="submit">Fill</button>
         </div>
+        {matches.length > 0 && (
+          <ul className="finder-hits">
+            {matches.map((c) => (
+              <li key={c.id}>
+                <Link href={`/course/${c.id}?${query()}`}>
+                  <b>{c.name}</b> <span>{c.city}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="ask-note" aria-live="polite">{note}</p>
         {understood.length > 0 && (
           <div className="chips">

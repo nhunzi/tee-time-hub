@@ -1,9 +1,8 @@
 import SearchForm, { type FormState } from "@/components/SearchForm";
-import CourseFinder from "@/components/CourseFinder";
 import { coursesIn } from "@/lib/courses";
 import { todayIn } from "@/lib/dates";
 import { REGIONS } from "@/lib/regions";
-import { filtersToQuery, readFilters } from "@/lib/search";
+import { readFilters } from "@/lib/search";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const f = readFilters(await searchParams);
@@ -25,12 +24,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <>
       <h1>Where should we play?</h1>
       <p className="lede">Every public course in the Capital Region, with price, drive and weather for your tee time.</p>
-      <CourseFinder
+      <SearchForm
+        initial={initial}
+        todays={todays}
         courses={coursesIn(f.region.key).map((c) => ({ id: c.id, name: c.name, city: c.city })).sort((a, b) => a.name.localeCompare(b.name))}
-        query={filtersToQuery(f)}
       />
-      <p className="finder-or">Or find the right course for your round</p>
-      <SearchForm initial={initial} todays={todays} />
     </>
   );
 }
