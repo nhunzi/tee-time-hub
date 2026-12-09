@@ -1,4 +1,4 @@
-export const metadata = { title: "About · Tee Time Hub" };
+export const metadata = { title: "About · 518 Tee Times" };
 
 export default function About() {
   const email = process.env.CONTACT_EMAIL; // set in Vercel; kept out of the public repo
@@ -6,7 +6,7 @@ export default function About() {
     <div className="prose">
       <h1>About</h1>
       <p>
-        Tee Time Hub is built by Nick, a golfer in Glenville, because finding where to play shouldn&apos;t mean checking ten course
+        518 Tee Times is built by Nick, a golfer in Glenville, because finding where to play shouldn&apos;t mean checking ten course
         websites in the group chat. It covers every public course in New York&apos;s Capital Region, from the big names to the
         phone-only nines.
       </p>

@@ -1,11 +1,11 @@
-export const metadata = { title: "Privacy Policy · Tee Time Hub" };
+export const metadata = { title: "Privacy Policy · 518 Tee Times" };
 
 export default function Privacy() {
   return (
     <div className="prose">
       <h1>Privacy Policy</h1>
       <p className="muted">Last updated December 5, 2026</p>
-      <p>There are no accounts on Tee Time Hub, and we don&apos;t ask for your name, email or payment details.</p>
+      <p>There are no accounts on 518 Tee Times, and we don&apos;t ask for your name, email or payment details.</p>
       <h2>What we use</h2>
       <ul>
         <li>Your search (day, time, players, price, starting point) is in the page address so results can load. We don&apos;t keep a history of searches.</li>

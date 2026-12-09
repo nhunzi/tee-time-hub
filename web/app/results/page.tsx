@@ -12,13 +12,13 @@ import TimeChips from "@/components/TimeChips";
 import WeatherStrip from "@/components/WeatherStrip";
 import { weatherText } from "@/lib/weather";
 
-export const metadata = { title: "Courses · Tee Time Hub" };
+export const metadata = { title: "Courses · 518 Tee Times" };
 
 const SORTS: { key: Sort; label: string }[] = [
   { key: "recommended", label: "Recommended" },
   { key: "price", label: "Cheapest" },
   { key: "distance", label: "Closest" },
-  { key: "weather", label: "Best weather" },
+  { key: "weather", label: "Weather" },
 ];
 
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

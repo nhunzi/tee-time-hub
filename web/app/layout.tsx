@@ -1,34 +1,46 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Fraunces, Libre_Franklin } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_Condensed({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font" });
+// Two typefaces: Fraunces (a warm serif) for names and headlines, Libre Franklin for everything read quickly.
+const serif = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--serif" });
+const sans = Libre_Franklin({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font" });
 
 export const metadata: Metadata = {
-  title: "Tee Time Hub",
-  description: "Every public golf course in New York's Capital Region: price, drive time and weather for your tee time, then book with the course.",
+  title: "518 Tee Times",
+  description: "Every public golf course in New York's Capital Region: price, tee times, drive and weather, then book with the course.",
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };
 
-export const viewport: Viewport = { themeColor: "#f4f1e8" };
+export const viewport: Viewport = { themeColor: "#10302a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={plex.variable}>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <header className="masthead">
-          <Link href="/" className="wordmark">Tee Time Hub</Link>
+          <div className="masthead-in">
+            <Link href="/" className="wordmark" aria-label="518 Tee Times, home">
+              <span className="mark">518</span>
+              <span className="word">Tee Times</span>
+            </Link>
+            <span className="region">Capital Region golf</span>
+          </div>
         </header>
         <main>{children}</main>
         <footer className="foot">
-          Rates from each course&apos;s own website. Weather from the National Weather Service. Book opens the course&apos;s own
-          booking page; we never add fees.
-          <nav>
-            <Link href="/about">About</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/privacy">Privacy</Link>
-          </nav>
+          <div className="foot-in">
+            <p>
+              Rates from each course&apos;s own website. Weather from the National Weather Service. Book opens the course&apos;s own
+              booking page; we never add fees.
+            </p>
+            <nav>
+              <Link href="/about">About</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/privacy">Privacy</Link>
+            </nav>
+          </div>
         </footer>
       </body>
     </html>

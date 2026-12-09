@@ -22,7 +22,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const c = getCourse((await params).id);
-  return { title: c ? `${c.name} · Tee Time Hub` : "Course not found" };
+  return { title: c ? `${c.name} · 518 Tee Times` : "Course not found" };
 }
 
 export default async function CoursePage({ params, searchParams }: Props) {
@@ -113,7 +113,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           {sheet.length === 0 && <p className="muted">No more tee times today.</p>}
           <p className="small muted">
             {now.amount != null ? `$${now.amount} per player (${now.label.toLowerCase()}). ` : "Rates not posted. "}
-            Booking happens on the course&apos;s own site. Blue: rain likely. Dashed: windy.
+            Booking happens on the course&apos;s own site. Blue: rain likely.
           </p>
         </section>
       )}

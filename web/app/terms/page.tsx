@@ -1,4 +1,4 @@
-export const metadata = { title: "Terms of Use · Tee Time Hub" };
+export const metadata = { title: "Terms of Use · 518 Tee Times" };
 
 export default function Terms() {
   return (
@@ -6,7 +6,7 @@ export default function Terms() {
       <h1>Terms of Use</h1>
       <p className="muted">Last updated December 5, 2026</p>
       <p>
-        Tee Time Hub helps you find golf courses and sends you to each course&apos;s own booking page or phone number.
+        518 Tee Times helps you find golf courses and sends you to each course&apos;s own booking page or phone number.
         We don&apos;t sell tee times and aren&apos;t part of any booking you make. Your booking is with the course or its booking provider, on their terms.
       </p>
       <h2>Information on this site</h2>

@@ -14,7 +14,7 @@ export default function WeatherStrip({ hours, window, place }: { hours: Hour[]; 
           <div key={h.hour} className={`strip-hour${h.hour >= window[0] && h.hour < window[1] ? " in" : ""}`}>
             <span className="strip-t">{h.temp}°</span>
             <span className="strip-bar" title={`${h.rain}% chance of rain`}>
-              <i style={{ height: `${Math.max(h.rain, 2)}%` }} className={h.rain >= RAIN_FLAG ? "wet" : undefined} />
+              <i style={{ height: `${h.rain < 10 ? 0 : h.rain}%` }} className={h.rain >= RAIN_FLAG ? "wet" : undefined} />
             </span>
             <span className="strip-r">{h.rain >= 10 ? `${h.rain}%` : ""}</span>
             <span className="strip-h">{label(h.hour)}</span>
@@ -22,7 +22,7 @@ export default function WeatherStrip({ hours, window, place }: { hours: Hour[]; 
         ))}
       </div>
       <figcaption className="small muted">
-        Chance of rain by hour near {place}. Tee times underlined in blue: rain likely ({RAIN_FLAG}%+). Dashed: windy.
+        Rain chance by hour near {place}. Blue line under a tee time: rain likely.
       </figcaption>
     </figure>
   );
