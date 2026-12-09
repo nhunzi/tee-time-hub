@@ -269,9 +269,14 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 
 /* ---------- Weather (hourly row, rain chart, 7 days) ---------- */
 .sky { display: block; color: var(--ink); }
-.sky .ic-rain { stroke: #2f6f9f; }
-.sky .ic-snow { stroke: #2f6f9f; stroke-width: 2.4; }
-.sky .ic-bolt { stroke: var(--brass-ink); }
+.sky .ic-sun { fill: #f2c14e; stroke: #c98a1a; }
+.sky .ic-rays { stroke: #c98a1a; }
+.sky .ic-moon { fill: #ece2bf; stroke: #8a7a4a; }
+.sky .ic-cloud { fill: #e6ebee; stroke: #6d7f8c; }
+.sky .ic-rain { stroke: #2f7fc1; stroke-width: 1.8; }
+.sky .ic-snow { stroke: #5b9bd0; stroke-width: 2.6; }
+.sky .ic-bolt { stroke: #d99a12; fill: none; stroke-width: 1.8; }
+.sky .ic-fog { stroke: #8c9aa3; }
 
 .wx { margin: 12px 0 4px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
 .wx summary { display: flex; align-items: center; gap: 10px; padding: 9px 0; cursor: pointer; list-style: none; font-size: 15px; }
@@ -291,8 +296,11 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .hr-time { font-size: 12px; color: var(--muted); }
 .hr.in .hr-time { color: var(--ink); font-weight: 600; }
 .hr-temp { font-size: 17px; font-weight: 600; }
-.hr-rain { font-size: 12px; height: 14px; color: #6b8fab; font-weight: 600; }
-.hr-rain.wet { color: #2f6f9f; }
+.hr-heat { align-self: stretch; height: 4px; margin: 0 -1px; }
+.hr:first-child .hr-heat { border-radius: 2px 0 0 2px; }
+.hr:last-child .hr-heat { border-radius: 0 2px 2px 0; }
+.hr-rain { font-size: 12px; height: 14px; color: #5b9bd0; font-weight: 600; }
+.hr-rain.wet { color: #1f6fb0; }
 .hr-wind { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
 .wind-arrow { color: var(--ink); }
 
@@ -300,21 +308,21 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 .rain-chart { margin: 6px 0 0; }
 .rain-chart svg { width: 100%; height: 80px; display: block; overflow: visible; }
 .rain-chart text { font-size: 10px; fill: var(--muted); font-family: var(--font), sans-serif; }
-.rc-window { fill: #efe3c4; }
+.rc-window { fill: #f0e2bd; }
 .rc-grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
-.rc-area { fill: rgba(47, 111, 159, 0.18); }
-.rc-line { fill: none; stroke: #2f6f9f; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rc-area { fill: rgba(47, 127, 193, 0.28); }
+.rc-line { fill: none; stroke: #2f7fc1; stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 h3.sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin: 18px 0 2px; color: var(--muted); }
 ol.days { list-style: none; margin: 0; padding: 0; }
 ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; font-size: 15px; }
 .d-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d-rain { font-size: 12px; font-weight: 600; color: #6b8fab; }
-.d-rain.wet { color: #2f6f9f; }
+.d-rain { font-size: 12px; font-weight: 600; color: #5b9bd0; }
+.d-rain.wet { color: #1f6fb0; }
 .d-lo { color: var(--muted); text-align: right; }
 .d-hi { font-weight: 600; }
 .d-bar { position: relative; height: 5px; background: var(--rule); border-radius: 3px; }
-.d-bar i { position: absolute; top: 0; bottom: 0; background: var(--green); border-radius: 3px; }
+.d-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 
 .radar-toggle { margin: 14px 0 4px; }
 .fold { font: inherit; font-size: 14px; font-weight: 600; color: var(--green); background: transparent; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 7px 14px; cursor: pointer; }

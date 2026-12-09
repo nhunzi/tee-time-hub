@@ -4,6 +4,28 @@ import type { Day, Hour } from "@/lib/weather";
 import { RAIN_FLAG } from "@/lib/weather";
 import { inWindows, type TimeWindow } from "@/lib/dates";
 
+// Temperature to colour, cold blue through mild green to hot orange-red (°F).
+const STOPS: [number, [number, number, number]][] = [
+  [10, [74, 111, 165]],
+  [32, [111, 168, 201]],
+  [50, [127, 176, 140]],
+  [65, [217, 180, 74]],
+  [80, [223, 138, 61]],
+  [95, [196, 85, 58]],
+];
+export function tempColor(t: number): string {
+  if (t <= STOPS[0][0]) return `rgb(${STOPS[0][1]})`;
+  for (let i = 1; i < STOPS.length; i++) {
+    const [t1, c1] = STOPS[i];
+    const [t0, c0] = STOPS[i - 1];
+    if (t <= t1) {
+      const f = (t - t0) / (t1 - t0);
+      return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * f)).join(",")})`;
+    }
+  }
+  return `rgb(${STOPS[STOPS.length - 1][1]})`;
+}
+
 export const hourLabel = (h: number) => (h === 0 ? "12a" : h === 12 ? "12p" : h > 12 ? `${h - 12}p` : `${h}a`);
 
 type Sky = "clear" | "partly" | "cloudy" | "rain" | "snow" | "storm" | "fog";
@@ -24,35 +46,35 @@ export function skyKind(sky: string): Sky {
 export function SkyIcon({ sky, night = false, size = 22 }: { sky: string; night?: boolean; size?: number }) {
   const k = skyKind(sky);
   const sun = night ? (
-    <path d="M14.5 4.5a6 6 0 1 0 5 8.6 5 5 0 0 1-5-8.6z" />
+    <path d="M14.5 4.5a6 6 0 1 0 5 8.6 5 5 0 0 1-5-8.6z" className="ic-moon" />
   ) : (
     <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+      <circle cx="12" cy="12" r="4" className="ic-sun" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" className="ic-rays" />
     </>
   );
-  const cloud = <path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z" />;
-  const small = <path d="M8 15h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 8.4 8.6 3.2 3.2 0 0 0 8 15z" />;
+  const cloud = <path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z" className="ic-cloud" />;
+  const small = <path d="M8 15h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 8.4 8.6 3.2 3.2 0 0 0 8 15z" className="ic-cloud" />;
   let body;
   if (k === "clear") body = sun;
   else if (k === "partly")
     body = night ? (
       <>
-        <path d="M15 3.5a4.5 4.5 0 1 0 4 6.5 3.8 3.8 0 0 1-4-6.5z" />
-        <path d="M6 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 6.3 13 3.5 3.5 0 0 0 6 20z" />
+        <path d="M15 3.5a4.5 4.5 0 1 0 4 6.5 3.8 3.8 0 0 1-4-6.5z" className="ic-moon" />
+        <path d="M6 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 6.3 13 3.5 3.5 0 0 0 6 20z" className="ic-cloud" />
       </>
     ) : (
       <>
-        <circle cx="9" cy="8.5" r="3" />
-        <path d="M9 2.5v1.3M3 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9" />
-        <path d="M8 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 8.3 13 3.5 3.5 0 0 0 8 20z" />
+        <circle cx="9" cy="8.5" r="3" className="ic-sun" />
+        <path d="M9 2.5v1.3M3 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9" className="ic-rays" />
+        <path d="M8 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 8.3 13 3.5 3.5 0 0 0 8 20z" className="ic-cloud" />
       </>
     );
   else if (k === "cloudy") body = cloud;
   else if (k === "rain") body = <>{small}<path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" className="ic-rain" /></>;
   else if (k === "snow") body = <>{small}<path d="M9 19h.01M13 20h.01M17 19h.01M11 22h.01M15 22h.01" className="ic-snow" /></>;
   else if (k === "storm") body = <>{small}<path d="M12.5 16l-2 3.5h3l-2 3.5" className="ic-bolt" /></>;
-  else body = <path d="M4 9h16M3 13h18M5 17h14" />;
+  else body = <path d="M4 9h16M3 13h18M5 17h14" className="ic-fog" />;
   return (
     <svg className="sky" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-label={sky} role="img">
       {body}
@@ -81,6 +103,7 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
+          <span className="hr-heat" style={{ background: tempColor(h.temp) }} />
           <span className={`hr-rain${h.rain >= RAIN_FLAG ? " wet" : ""}`}>{h.rain >= 20 ? `${h.rain}%` : ""}</span>
           {wind && (
             <span className="hr-wind">
@@ -136,7 +159,7 @@ export function DayList({ days, todayLabel }: { days: Day[]; todayLabel: (d: str
             <SkyIcon sky={d.sky} size={20} />
             <span className={`d-rain${d.rain >= RAIN_FLAG ? " wet" : ""}`}>{d.rain >= 20 ? `${d.rain}%` : ""}</span>
             <span className="d-lo">{lo}°</span>
-            <span className="d-bar"><i style={{ left: `${((lo - min) / span) * 100}%`, right: `${((max - hi) / span) * 100}%` }} /></span>
+            <span className="d-bar"><i style={{ left: `${((lo - min) / span) * 100}%`, right: `${((max - hi) / span) * 100}%`, background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} /></span>
             <span className="d-hi">{hi}°</span>
           </li>
         );
