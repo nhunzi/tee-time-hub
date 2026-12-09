@@ -47,7 +47,21 @@ export function getWindow(key: string | undefined) {
 export function readWindows(v: string | undefined): TimeWindow[] {
   const keys = (v ?? "").split(",");
   const picked = WINDOWS.filter((w) => keys.includes(w.key)).map((w) => w.key);
-  return picked.length ? picked : ["morning"];
+  return picked;
+}
+
+// Hour of the day (0-23.99) in a time zone.
+export function hourIn(timeZone: string, now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value ?? 0);
+  return get("hour") + get("minute") / 60;
+}
+
+// When nobody picks: the next window with at least an hour left today,
+// or tomorrow morning once the day is done.
+export function defaultWhen(today: string, hour: number): { date: string; window: TimeWindow } {
+  const w = WINDOWS.find((x) => hour <= x.hours[1] - 1);
+  return w ? { date: today, window: w.key } : { date: addDays(today, 1), window: "morning" };
 }
 
 export function inWindows(hour: number, windows: TimeWindow[]): boolean {

@@ -463,3 +463,14 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .limit output { display: block; font-weight: 600; font-size: 16px; margin-bottom: 2px; }
 .limit input[type="range"] { width: 100%; accent-color: var(--ink); height: 28px; margin: 0; }
 .limit-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+/* Optional filters folded; the search button stays in reach */
+.more-filters { border-bottom: 1px solid var(--rule); }
+.more-filters > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.more-filters > summary::-webkit-details-marker { display: none; }
+.more-filters > summary span { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); text-align: right; }
+.more-filters > summary::after { content: "⌄"; letter-spacing: 0; }
+.more-filters[open] > summary::after { content: "⌃"; }
+.more-filters .field:last-child { border-bottom: 0; }
+.go-bar { position: sticky; bottom: 0; padding: 10px 0 12px; background: linear-gradient(to bottom, transparent, var(--paper) 30%); z-index: 5; }
+.go-bar .go { margin-top: 0; }

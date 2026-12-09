@@ -3,7 +3,7 @@
 import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
 import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
-import { addDays, inWindows, readWindows, todayIn, type TimeWindow } from "./dates.ts";
+import { addDays, inWindows, readWindows, todayIn, type TimeWindow, defaultWhen, hourIn } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
@@ -44,10 +44,13 @@ export function readFilters(p: Params): Filters {
       : region.origins.find((o) => o.key === one(p, "o")) ?? region.origins[0];
   const today = todayIn(region.timeZone);
   const d = one(p, "d");
-  const date = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && d <= addDays(today, 13) ? d : today;
+  const auto = defaultWhen(today, hourIn(region.timeZone));
+  const validD = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && d <= addDays(today, 13) ? d : null;
+  const date = validD ?? auto.date;
   const h = one(p, "h");
   const sort = one(p, "sort");
-  const windows = readWindows(one(p, "t"));
+  const picked = readWindows(one(p, "t"));
+  const windows = picked.length ? picked : [validD && validD !== today ? "morning" as const : auto.window];
   return {
     region,
     origin,

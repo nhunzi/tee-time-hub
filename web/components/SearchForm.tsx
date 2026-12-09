@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays, dayLabel, WINDOWS, type TimeWindow } from "@/lib/dates";
 import { nearestRegion, REGIONS } from "@/lib/regions";
 import type { Parsed } from "@/lib/parse";
@@ -35,6 +35,21 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
   const [note, setNote] = useState("");
   const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
+
+  // Remember town and group size on this phone only (nothing is sent anywhere),
+  // unless the page was opened with a search already in the address.
+  useEffect(() => {
+    if (window.location.search) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("518-search") ?? "null");
+      if (!saved) return;
+      const region = REGIONS.find((r) => r.key === saved.region);
+      const change: Partial<FormState> = {};
+      if (region?.origins.some((o) => o.key === saved.origin)) change.origin = saved.origin;
+      if ([1, 2, 3, 4].includes(saved.players)) change.players = saved.players;
+      if (Object.keys(change).length) setF((s) => ({ ...s, ...change }));
+    } catch {}
+  }, []);
 
   const region = REGIONS.find((r) => r.key === f.region)!;
   const today = todays[f.region];
@@ -149,6 +164,9 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    try {
+      localStorage.setItem("518-search", JSON.stringify({ region: f.region, origin: f.origin === "here" ? null : f.origin, players: f.players }));
+    } catch {}
     router.push("/results?" + query());
   }
 
@@ -259,6 +277,10 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           </div>
         </div>
 
+        <details className="more-filters" open={f.holes != null || f.maxPrice != null || f.maxDrive != null}>
+          <summary>
+            More filters <span>{[f.holes ? `${f.holes} holes` : "Any holes", f.maxPrice ? `under $${f.maxPrice}` : "any price", f.maxDrive ? `within ${f.maxDrive} min` : "any drive"].join(" · ")}</span>
+          </summary>
         <div className="field">
           <span className="label">Holes</span>
           <div className="seg">
@@ -292,7 +314,11 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           onChange={(v) => set({ maxDrive: v })}
         />
 
-        <button className="go" type="submit">Show courses</button>
+        </details>
+
+        <div className="go-bar">
+          <button className="go" type="submit">Show courses</button>
+        </div>
       </form>
     </>
   );
