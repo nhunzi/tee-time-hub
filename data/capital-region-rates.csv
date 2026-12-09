@@ -1,42 +1,42 @@
 id,course,website,weekday,weekend,twilight,cart_included,source_url,checked,season_opens,season_closes,notes
-airway-meadows,Airway Meadows,https://www.airwaymeadowsgolf.com,,,,,,,,,
-amsterdam-municipal,Amsterdam Municipal,https://www.golfamsterdammuni.com,,,,,,,,,
-battenkill-country-club,Battenkill Country Club,https://battenkillcc.com/,,,,,,,,,
-bay-meadows-golf-club,Bay Meadows Golf Club,https://baymeadows.golf/,,,,,,,,,
-briar-creek,Briar Creek,https://briarcreekgolfclub.com/,,,,,,,,,
-brookhaven-golf-course,Brookhaven Golf Course,https://brookhavengolfcourse.com/,,,,,,,,,
-burden-lake-country-club,Burden Lake Country Club,https://www.burdenlakecountryclub.com,,,,,,,,,
-capital-hills-at-albany,Capital Hills at Albany,https://www.caphills.com/,,,,,,,,,
-cobleskill-golf-cc,Cobleskill Golf & CC,https://golfcobleskill.com/,,,,,,,,,
-dutchaven-golf-course,Dutchaven Golf Course,https://www.facebook.com/dutchavengolfcourse/,,,,,,,,,
-eagle-crest-golf-club,Eagle Crest Golf Club,https://eaglecrestgolf.com/,,,,,,,,,
-fairways-of-halfmoon,Fairways of Halfmoon,https://fairwaysofhalfmoon.com/,,,,,,,,,
-fox-run-golf-club,Fox Run Golf Club,https://www.foxrungolf.club,,,,,,,,,
-frear-park,Frear Park,https://troyny.gov/1411/Golf-Course,,,,,,,,,
-galway-golf-course,Galway Golf Course,https://galwaygolfcourse.com/,,,,,,,,,
-hales-mills-country-club,Hales Mills Country Club,https://www.halesmillscountryclub.com,,,,,,,,,
-hiland-park-country-club,Hiland Park Country Club,https://www.hilandparkcc.com,,,,,,,,,
-holland-meadows,Holland Meadows,https://www.hollandmeadowsgolfcourse.com,,,,,,,,,
-iron-works-golf-course,Iron Works Golf Course,,,,,,,,,,
-kingsboro-golf-club,Kingsboro Golf Club,https://www.kingsborogolfclub.com,,,,,,,,,
-mechanicville-golf-club,Mechanicville Golf Club,https://www.mechanicvillegolfclub.com/,,,,,,,,,
-mill-road-acres,Mill Road Acres,https://www.millroadacres.com,,,,,,,,,
-mohawk-river-country-club,Mohawk River Country Club,https://www.mohawkrivercc.com,,,,,,,,,
-olde-post-road,Olde Post Road,https://oprgolf.com/,,,,,,,,,
-ondawa-greens,Ondawa Greens,,,,,,,,,,
-orchard-creek,Orchard Creek,https://www.orchardcreek.com/,,,,,,,,,
-pheasant-hollow,Pheasant Hollow,https://www.facebook.com/PheasantHollowGolfCourse/,,,,,,,,,
-pioneer-hills,Pioneer Hills,https://www.pioneerhillsgolf.com/,,,,,,,,,
-sacandaga-golf-club,Sacandaga Golf Club,https://sacandagagolfcourse.com/,,,,,,,,,
-saratoga-lake-golf-club,Saratoga Lake Golf Club,https://saratogalakegolf.com/,,,,,,,,,
-saratoga-national,Saratoga National,https://www.golfsaratoga.com/,,,,,,,,,
-saratoga-spa-state-park-championship-par-29,Saratoga Spa State Park (Championship + Par 29),https://www.saratogaspagolf.com/,,,,,,,,,
-schenectady-municipal,Schenectady Municipal,https://smgc.golf/,,,,,,,,,
-stadium-golf-club,Stadium Golf Club,https://stadiumgolfclub.com/,,,,,,,,,
-sycamore-country-club,Sycamore Country Club,https://thesycamorecountryclub.com/,,,,,,,,,
-town-of-colonie-golf-course,Town of Colonie Golf Course,https://colonie.org/departments/parksandrec/golfcourse/,,,,,,,,,
-van-patten-golf-club,Van Patten Golf Club,https://www.vanpattengolf.com/,,,,,,,,,
-wedgewood-golf-club,Wedgewood Golf Club,,,,,,,,,,
-western-turnpike,Western Turnpike,https://westernturnpike.com/,,,,,,,,,
-whispering-pines,Whispering Pines,,,,,,,,,,
-windy-hills-golf-course,Windy Hills Golf Course,https://windyhillsgolf.com/,,,,,,,,,
+airway-meadows,Airway Meadows,https://www.airwaymeadowsgolf.com,42,42,35,no,https://www.airwaymeadowsgolf.com/rates/,2026-12-09,,,2026 rates; twilight after 2pm; peak 7/3-9/7 Fri-Sun $45 Mon-Thu $36
+amsterdam-municipal,Amsterdam Municipal,https://www.golfamsterdammuni.com,45,45,32,yes,https://www.golfamsterdammuni.com/rates-pricing,2026-12-09,,,2026 rates; Standard rate; Prime Time is $50 weekday $62 weekend; cart included in all rates
+battenkill-country-club,Battenkill Country Club,https://battenkillcc.com/,,,,,,,,,site not reachable from this environment
+bay-meadows-golf-club,Bay Meadows Golf Club,https://baymeadows.golf/,,,,,https://baymeadows.golf/,2026-12-09,,,call for rates
+briar-creek,Briar Creek,https://briarcreekgolfclub.com/,33,35,,no,https://briarcreekgolfclub.com/daily-rates/,2026-12-09,,,rates year not stated; cart extra
+brookhaven-golf-course,Brookhaven Golf Course,https://brookhavengolfcourse.com/,,,,,,,,,site not reachable from this environment
+burden-lake-country-club,Burden Lake Country Club,https://www.burdenlakecountryclub.com,38,42,,no,https://www.burdenlakecountryclub.com/golf-rates-weekly-specials,2026-12-09,,,2026 rates; weekend twilight after 2pm $30; weekday twilight not posted
+capital-hills-at-albany,Capital Hills at Albany,https://www.caphills.com/,,,,,https://www.caphills.com/course/rates,2026-12-09,,,rates by residency only (18 holes $32 resident $41 non-resident) with no weekday/weekend split; year not stated; not entered
+cobleskill-golf-cc,Cobleskill Golf & CC,https://golfcobleskill.com/,35,35,,no,https://golfcobleskill.com/rates/,2026-12-09,,,2026 rates; walking rate any day
+dutchaven-golf-course,Dutchaven Golf Course,https://www.facebook.com/dutchavengolfcourse/,,,,,,,,,no website listed; rates not found
+eagle-crest-golf-club,Eagle Crest Golf Club,https://eaglecrestgolf.com/,,,,,https://eaglecrestgolf.com/course-rates/,2026-12-09,,,page says 2026 rates coming soon
+fairways-of-halfmoon,Fairways of Halfmoon,https://fairwaysofhalfmoon.com/,,,,,,,,,site not reachable from this environment
+fox-run-golf-club,Fox Run Golf Club,https://www.foxrungolf.club,45,60,,yes,https://www.foxrungolf.club/golf,2026-12-09,,,18 holes with cart; no walking rate posted; year not stated
+frear-park,Frear Park,https://troyny.gov/1411/Golf-Course,40,40,,no,https://troyny.gov/1411/Frear-Park-Golf-Course,2026-12-09,,,2026 daily rates; one rate for all days; cart extra
+galway-golf-course,Galway Golf Course,https://galwaygolfcourse.com/,,,,,,,,,site not reachable from this environment
+hales-mills-country-club,Hales Mills Country Club,https://www.halesmillscountryclub.com,31,38,,no,https://www.halesmillscountryclub.com/golf/,2026-12-09,,,walking rates; weekend is before 12PM ($33 after 12PM); twilight after 4PM $35 unclear if cart; year not stated
+hiland-park-country-club,Hiland Park Country Club,https://www.hilandparkcc.com,,,,,https://www.hilandparkcc.com/rates-and-fees,2026-12-09,,,rates vary by season and time of day; page has 2026 and 2025 tabs; not entered
+holland-meadows,Holland Meadows,https://www.hollandmeadowsgolfcourse.com,24,27,,no,https://www.hollandmeadowsgolfcourse.com/rates/,2026-12-09,,,2026 rates; walking rate
+iron-works-golf-course,Iron Works Golf Course,,,,,,,,,,no website listed; rates not found
+kingsboro-golf-club,Kingsboro Golf Club,https://www.kingsborogolfclub.com,,,,,,,,,site not reachable from this environment
+mechanicville-golf-club,Mechanicville Golf Club,https://www.mechanicvillegolfclub.com/,29,30,,no,https://www.mechanicvillegolfclub.com/rates,2026-12-09,,,2026 rates; cart extra
+mill-road-acres,Mill Road Acres,https://www.millroadacres.com,32,37,,no,https://www.millroadacres.com/golf,2026-12-09,,,2026 rates; executive 18-hole course
+mohawk-river-country-club,Mohawk River Country Club,https://www.mohawkrivercc.com,45,55,,no,https://www.mohawkrivercc.com/rates--steph,2026-12-09,,,2026 rates; weekday is Mon-Thu and weekend is Fri-Sun
+olde-post-road,Olde Post Road,https://oprgolf.com/,,,,,,,,,site refused automated access (406)
+ondawa-greens,Ondawa Greens,,,,,,,,,,no website listed; rates not found
+orchard-creek,Orchard Creek,https://www.orchardcreek.com/,,,,,,,,,site refused automated access (403)
+pheasant-hollow,Pheasant Hollow,https://www.facebook.com/PheasantHollowGolfCourse/,,,,,,,,,no website listed; rates not found
+pioneer-hills,Pioneer Hills,https://www.pioneerhillsgolf.com/,40,40,,no,https://www.pioneerhillsgolf.com/rates,2026-12-09,,,2026 rates; walking rate any day; walking after 5pm $25 but holes not stated
+sacandaga-golf-club,Sacandaga Golf Club,https://sacandagagolfcourse.com/,,,,,,,,,site not reachable from this environment
+saratoga-lake-golf-club,Saratoga Lake Golf Club,https://saratogalakegolf.com/,,,,,,,,,site refused automated access (403)
+saratoga-national,Saratoga National,https://www.golfsaratoga.com/,,,,,https://www.golfsaratoga.com/golf-services-1,2026-12-09,,,2027 season rates by peak/off-peak time not weekday/weekend; not entered
+saratoga-spa-state-park-championship-par-29,Saratoga Spa State Park (Championship + Par 29),https://www.saratogaspagolf.com/,,,,,https://www.saratogaspagolf.com/golf/championship-rates,2026-12-09,,,NYS resident rates tiered by season (18 holes weekday $36-$50 weekend $43-$60); not entered
+schenectady-municipal,Schenectady Municipal,https://smgc.golf/,,,,,,,,,site refused automated access (403)
+stadium-golf-club,Stadium Golf Club,https://stadiumgolfclub.com/,35,37,,no,https://stadiumgolfclub.com/golf-course/rates/,2026-12-09,,,2025 rates; page not updated for 2026; walking rate
+sycamore-country-club,Sycamore Country Club,https://thesycamorecountryclub.com/,,,,,https://thesycamorecountryclub.com/golf/,2026-12-09,,,no rates on golf page
+town-of-colonie-golf-course,Town of Colonie Golf Course,https://colonie.org/departments/parksandrec/golfcourse/,,,,,,,,,site refused automated access (403)
+van-patten-golf-club,Van Patten Golf Club,https://www.vanpattengolf.com/,,,,,https://www.vanpattengolf.com/golf,2026-12-09,,,only fall rates with cart posted
+wedgewood-golf-club,Wedgewood Golf Club,,,,,,,,,,no website listed; rates not found
+western-turnpike,Western Turnpike,https://westernturnpike.com/,,,,,,,,,site not reachable from this environment
+whispering-pines,Whispering Pines,,,,,,,,,,no website listed; rates not found
+windy-hills-golf-course,Windy Hills Golf Course,https://windyhillsgolf.com/,,,,,,,,,site refused automated access (406)
