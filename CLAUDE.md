@@ -21,6 +21,7 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 - **Don't look like AI.** No purple gradients, emoji icons, generic rounded-card grids or vague copy. Real course photography and satellite maps lead. Borrow golf's own design language (yardage book, scorecard): dense, useful, restrained. One distinctive typeface. Short, specific copy.
 - **Region-agnostic code, one region served.** Nothing hard-coded to one city, but v1 serves only the Capital Region of New York.
 - **Accurate data or say so. No estimates.** Prices come only from a course's own published rates, with source and date checked. A course without them shows "Rates not posted". Closed-for-season courses say so.
+- **Sample tee times are for testing only.** `web/lib/sampleTeeTimes.ts` makes up a week of tee times when `SAMPLE_TEE_TIMES=1` (Vercel Preview only, never Production). Every screen showing them says they are samples.
 - **Rankings are never for sale.** Paid features are labeled and shown apart from the list; they never change the Recommended order.
 
 ## Stack

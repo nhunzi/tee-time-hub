@@ -1,6 +1,8 @@
 // Search: read filters from the URL, filter courses, attach drive time, price and
 // weather, then order them. No score is ever shown; Recommended is just an order.
-import { bookAction, coursesIn, inSeason, priceFor, type Course } from "./courses.ts";
+import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
+import type { TeeTime } from "./providers.ts";
+import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn } from "./sampleTeeTimes.ts";
 import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { getForecast, weatherFor, weatherPenalty, type WindowWeather } from "./weather.ts";
@@ -84,6 +86,7 @@ export type Result = {
   drive: number;
   price: ReturnType<typeof priceFor>;
   weather: WindowWeather | null;
+  times: TeeTime[] | null; // open times in the window for this group; null = no tee sheet to show
   reason: string;
 };
 
@@ -100,14 +103,25 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): n
   const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;
   const short = !wantsNine && (r.course.holes < 18 || r.course.layout !== "regulation") ? 45 : 0;
   const status = r.course.status === "check" ? 60 : 0;
-  return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status;
+  const full = r.times && r.times.length === 0 ? 80 : 0; // a sheet with nothing open for this group
+  return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status + full;
 }
 
 export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number }> {
   const all = coursesIn(f.region.key);
+  const today = todayIn(f.region.timeZone);
+  const nowMinute = nowMinuteIn(f.region.timeZone);
+  const [from, to] = getWindow(f.window).hours;
+  const samples = sampleTeeTimesOn();
   let rows: Result[] = all.map((course) => {
     const miles = milesBetween(f.origin.lat, f.origin.lng, course.lat, course.lng);
-    return { course, open: inSeason(course, f.date), miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, reason: "" };
+    const open = openForSamples(course, f.date);
+    const sheet = samples && open && course.bookingMethod === "online" && course.bookingUrl ? sampleSheet(course, f.date, today, nowMinute) : null;
+    const times = sheet?.filter((t) => {
+      const hour = Number(t.start.slice(11, 13));
+      return hour >= from && hour < to && t.players >= f.players;
+    }) ?? null;
+    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, times, reason: "" };
   });
   rows = rows.filter(
     (r) =>
@@ -158,6 +172,7 @@ function addReasons(rows: Result[]) {
     if (r.weather && weatherPenalty(r.weather) === 0 && r.weather.wind <= 8) bits.push("Calm and dry");
     else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);
     else if (r.weather && r.weather.wind >= 20) bits.push("Windy");
+    if (r.times && r.times.length > 0 && r.times.length <= 3) bits.unshift(`Only ${r.times.length} time${r.times.length > 1 ? "s" : ""} left`);
     if (r.course.status === "check") bits.push("May be closed, call first");
     r.reason = bits.slice(0, 2).join(" · ");
   }

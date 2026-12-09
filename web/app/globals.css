@@ -152,3 +152,21 @@ dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em
 /* ---------- Season ---------- */
 .row.closed .row-name, .row.closed .row-facts { color: var(--muted); }
 .row-closed { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+/* Tee times (samples for now) */
+.notice.sample { border-left-color: var(--sun); }
+.times { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.times .time { font-size: 13px; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--ink); border: 1px solid var(--rule-strong); padding: 2px 6px; }
+.times .more { font-size: 13px; padding: 2px 4px; color: var(--muted); }
+.times.none { font-size: 13px; color: var(--muted); }
+.tabs.days { flex-wrap: nowrap; overflow-x: auto; border-bottom: 2px solid var(--rule); margin: 8px 0 10px; }
+.tabs.days a { white-space: nowrap; }
+.sheet { margin: 10px 0; }
+.sheet-head { font-size: 14px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 3px; margin-bottom: 4px; }
+.sheet.in-window .sheet-head b { color: var(--green); }
+.slots { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0; border-left: 1px solid var(--rule); }
+.slots li { white-space: nowrap; display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 13px; font-variant-numeric: tabular-nums; }
+.slots .slot-spots { color: var(--green); font-weight: 600; }
+.slots li.short .slot-spots { color: var(--muted); font-weight: 400; }
+.slots li.full { color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(29,35,31,.05) 4px 5px); }
+.slots li.full .slot-spots { color: var(--muted); font-weight: 400; }
