@@ -2,7 +2,7 @@
 // weather, then order them. No score is ever shown; Recommended is just an order.
 import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
 import type { TeeTime } from "./providers.ts";
-import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn } from "./sampleTeeTimes.ts";
+import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
 import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { getForecast, weatherFor, weatherPenalty, type WindowWeather } from "./weather.ts";
@@ -108,7 +108,7 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): n
 }
 
 export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number }> {
-  const all = coursesIn(f.region.key);
+  const all = coursesIn(f.region.key).map(withSamplePrice);
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
   const [from, to] = getWindow(f.window).hours;
@@ -167,7 +167,7 @@ function addReasons(rows: Result[]) {
     if (!r.open) continue;
     const bits: string[] = [];
     if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price here");
-    else if (r.price.kind === "posted" && r.price.label === "Twilight rate") bits.push("Twilight rate applies");
+    else if (r.price.label.endsWith("twilight rate")) bits.push("Twilight rate applies");
     if (r.drive === minDrive) bits.push("Closest");
     if (r.weather && weatherPenalty(r.weather) === 0 && r.weather.wind <= 8) bits.push("Calm and dry");
     else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);

@@ -9,7 +9,7 @@
 //   chance a slot is taken = course demand + weekend + time of day + how soon + noise
 // so busy courses, weekends, prime mornings and the next day or two fill up first.
 // The numbers are fixed by course, date and time (seeded), so a reload shows the same sheet.
-import { inSeason, type Course } from "./courses.ts";
+import { inSeason, type Course, type Price } from "./courses.ts";
 import { isWeekend } from "./dates.ts";
 import type { TeeTime } from "./providers.ts";
 
@@ -97,7 +97,7 @@ export function sampleSheet(c: Course, date: string, today: string, nowMinute: n
     const r = rand(`${c.id}|${date}|${m}|n`);
     const booked = r < taken * 0.75 ? 4 : r < taken ? 1 + Math.floor(rand(`${c.id}|${date}|${m}|k`) * 3) : 0;
     const twilight = m >= 15 * 60 && p.twilight != null;
-    const price = p.kind === "posted" ? (twilight ? p.twilight : isWeekend(date) ? p.weekend : p.weekday) ?? p.low : null;
+    const price = p.kind ? (twilight ? p.twilight : isWeekend(date) ? p.weekend : p.weekday) ?? p.low : null;
     out.push({ start: `${date}T${hhmm(m)}`, players: 4 - booked, holes: nine ? 9 : 18, price, bookUrl: c.bookingUrl });
   }
   return out;
@@ -111,4 +111,23 @@ export function nowMinuteIn(timeZone: string, now = new Date()): number {
 // Samples pretend every course is open (it's winter upstate), so the screens can be tested.
 export function openForSamples(c: Course, date: string): boolean {
   return sampleTeeTimesOn() ? c.status === "open" : inSeason(c, date);
+}
+
+// A made-up price for courses that haven't posted rates, so the Preview looks complete.
+// Busier courses cost more; executive and 9-hole courses less; weekends a little more,
+// twilight about 30% off. Courses with posted rates keep their real prices.
+export function samplePrice(c: Course): Price {
+  const demand = DEMAND[c.id] ?? 0.35;
+  let weekday = 22 + demand * 65;
+  if (c.layout !== "regulation") weekday *= 0.65;
+  if (c.holes < 18) weekday *= 0.6;
+  weekday = Math.round(weekday);
+  const weekend = weekday + (demand >= 0.6 ? 10 : 6);
+  const twilight = Math.round(weekday * 0.7);
+  return { kind: "sample", low: twilight, high: weekend, weekday, weekend, twilight, source: null, sourceUrl: null, checked: null };
+}
+
+// The course with a sample price filled in, when samples are on and it has no posted rates.
+export function withSamplePrice(c: Course): Course {
+  return sampleTeeTimesOn() && c.price.kind !== "posted" ? { ...c, price: samplePrice(c) } : c;
 }

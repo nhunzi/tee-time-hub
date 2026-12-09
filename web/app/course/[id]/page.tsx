@@ -5,7 +5,7 @@ import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
 import { addDays, dayLabel, getWindow, longDayLabel, todayIn, WINDOWS } from "@/lib/dates";
-import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
+import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import { clock } from "@/components/TimeChips";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
@@ -23,8 +23,9 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function CoursePage({ params, searchParams }: Props) {
-  const c = getCourse((await params).id);
-  if (!c) notFound();
+  const found = getCourse((await params).id);
+  if (!found) notFound();
+  const c = withSamplePrice(found);
   const sp = await searchParams;
   const f = readFilters({ ...sp, r: c.region });
   const region = getRegion(c.region);
@@ -113,9 +114,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
       {key && <CoursePlace apiKey={key} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
       <h2>Rates</h2>
-      {p.kind === "posted" ? (
+      {p.kind ? (
         <table className="card">
-          <thead><tr><th>Green fee, per player</th><th className="num">Price</th></tr></thead>
+          <thead><tr><th>{p.kind === "sample" ? "Sample green fee (not real), per player" : "Green fee, per player"}</th><th className="num">Price</th></tr></thead>
           <tbody>
             {p.weekday != null && <tr><td>Weekday</td><td className="num">${p.weekday}</td></tr>}
             {p.weekend != null && <tr><td>Weekend</td><td className="num">${p.weekend}</td></tr>}

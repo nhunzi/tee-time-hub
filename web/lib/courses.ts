@@ -3,7 +3,7 @@ import data from "@/data/courses.json";
 import { isWeekend, type TimeWindow } from "./dates.ts";
 
 export type Price = {
-  kind: "posted" | null; // posted = from the course's own published rates; null = not collected
+  kind: "posted" | "sample" | null; // posted = the course's own published rates; sample = made up for Preview; null = not collected
   low: number | null;
   high: number | null;
   weekday: number | null;
@@ -58,10 +58,11 @@ export function coursesIn(region: string): Course[] {
 // The green fee that applies on a given day and time, as precisely as the data allows.
 export function priceFor(c: Course, date: string, window: TimeWindow): { amount: number | null; kind: Price["kind"]; label: string } {
   const p = c.price;
-  if (p.kind === "posted") {
-    if (window === "twilight" && p.twilight) return { amount: p.twilight, kind: "posted", label: "Twilight rate" };
+  if (p.kind) {
+    const pre = p.kind === "sample" ? "Sample " : "";
+    if (window === "twilight" && p.twilight) return { amount: p.twilight, kind: p.kind, label: `${pre}twilight rate` };
     const amount = (isWeekend(date) ? p.weekend : p.weekday) ?? p.low;
-    return { amount, kind: "posted", label: isWeekend(date) ? "Weekend rate" : "Weekday rate" };
+    return { amount, kind: p.kind, label: `${pre}${isWeekend(date) ? "weekend" : "weekday"} rate` };
   }
   return { amount: null, kind: null, label: "Rates not posted" };
 }

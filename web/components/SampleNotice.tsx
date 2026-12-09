@@ -2,7 +2,7 @@
 export default function SampleNotice() {
   return (
     <div className="notice sample">
-      <b>Sample tee times.</b> These are made up for testing and courses are shown as open. Real tee times aren&apos;t connected yet.
+      <b>Sample tee times and prices.</b> Made up for testing, and courses are shown as open. Prices marked &ldquo;sample&rdquo; aren&apos;t real; the rest come from the course&apos;s own website.
     </div>
   );
 }
