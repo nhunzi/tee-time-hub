@@ -4,7 +4,7 @@ import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
-import { addDays, dayLabel, getWindow, todayIn } from "@/lib/dates";
+import { addDays, dayLabel, todayIn, windowsLabel } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
@@ -29,7 +29,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const view = params.view === "map" ? "map" : "list";
   const { results, weatherLoaded, openCount, strip } = await search(f);
   const today = todayIn(f.region.timeZone);
-  const w = getWindow(f.window);
+  const w = windowsLabel(f.windows);
   const query = filtersToQuery(f);
   const key = googleKey();
   const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
@@ -39,9 +39,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       {/* The whole search as one tappable bar: tap to change anything. */}
       <Link href={`/?${query}`} className="searchbar">
         <span className="searchbar-text">
-          <b>{dayLabel(f.date, today)} · {w.label} <span className="muted">{w.text}</span></b>
+          <b>{dayLabel(f.date, today)} · {w.label}</b>
           <span>
-            {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
+            {w.text} · {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
@@ -58,7 +58,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </Link>
         ))}
       </nav>
-      {f.window === "twilight" && sun && (
+      {f.windows.includes("twilight") && sun && (
         <p className="small muted">Sunset {clockIn(sun.sunset, f.region.timeZone)}, last light {clockIn(sun.lastLight, f.region.timeZone)}.</p>
       )}
 
@@ -76,7 +76,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </nav>
       </div>
 
-      {openCount > 0 && view === "list" && <WeatherStrip hours={strip} window={w.hours} place={f.origin.label} />}
+      {openCount > 0 && view === "list" && <WeatherStrip hours={strip} windows={f.windows} place={f.origin.label} />}
 
       {sampleTeeTimesOn() && <SampleNotice />}
 

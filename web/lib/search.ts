@@ -3,7 +3,7 @@
 import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
 import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
-import { addDays, getWindow, todayIn, type TimeWindow } from "./dates.ts";
+import { addDays, inWindows, readWindows, todayIn, type TimeWindow } from "./dates.ts";
 import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
@@ -13,7 +13,8 @@ export type Filters = {
   region: Region;
   origin: Origin;
   date: string;
-  window: TimeWindow;
+  window: TimeWindow; // the first picked window (for tap counts)
+  windows: TimeWindow[];
   players: number;
   maxPrice: number | null;
   holes: 9 | 18 | null;
@@ -46,11 +47,13 @@ export function readFilters(p: Params): Filters {
   const date = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && d <= addDays(today, 13) ? d : today;
   const h = one(p, "h");
   const sort = one(p, "sort");
+  const windows = readWindows(one(p, "t"));
   return {
     region,
     origin,
     date,
-    window: getWindow(one(p, "t")).key,
+    window: windows[0],
+    windows,
     players: Math.min(Math.max(num(one(p, "p")) ?? 2, 1), 4),
     maxPrice: num(one(p, "max")),
     holes: h === "9" ? 9 : h === "18" ? 18 : null,
@@ -66,7 +69,7 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
     lat: f.origin.key === "here" ? f.origin.lat.toFixed(3) : null,
     lng: f.origin.key === "here" ? f.origin.lng.toFixed(3) : null,
     d: f.date,
-    t: f.window,
+    t: f.windows.join(","),
     p: String(f.players),
     max: f.maxPrice ? String(f.maxPrice) : null,
     h: f.holes ? String(f.holes) : null,
@@ -112,7 +115,6 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   const all = coursesIn(f.region.key).map(withSamplePrice);
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
-  const [from, to] = getWindow(f.window).hours;
   const samples = sampleTeeTimesOn();
   let rows: Result[] = all.map((course) => {
     const miles = milesBetween(f.origin.lat, f.origin.lng, course.lat, course.lng);
@@ -120,9 +122,9 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
     const sheet = samples && open && course.bookingMethod === "online" && course.bookingUrl ? sampleSheet(course, f.date, today, nowMinute) : null;
     const times = sheet?.filter((t) => {
       const hour = Number(t.start.slice(11, 13));
-      return hour >= from && hour < to && t.players >= f.players;
+      return inWindows(hour, f.windows) && t.players >= f.players;
     }) ?? null;
-    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.window), weather: null, hours: [], times, reason: "" };
+    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.windows), weather: null, hours: [], times, reason: "" };
   });
   rows = rows.filter(
     (r) =>
@@ -148,7 +150,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   ]);
   for (const r of rows) {
     const fc = forecasts.get(cellOf(r.course)) ?? null;
-    r.weather = weatherFor(fc, f.date, f.window);
+    r.weather = weatherFor(fc, f.date, f.windows);
     r.hours = fc?.hours.filter((h) => h.date === f.date) ?? [];
   }
   const strip = originForecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];

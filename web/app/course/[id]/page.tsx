@@ -6,7 +6,7 @@ import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
-import { addDays, dayLabel, getWindow, longDayLabel, todayIn, WINDOWS } from "@/lib/dates";
+import { addDays, dayLabel, inWindows, longDayLabel, todayIn, WINDOWS, windowsLabel } from "@/lib/dates";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import { clock, weatherClass, weatherTitle } from "@/components/TimeChips";
@@ -34,7 +34,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const f = readFilters({ ...sp, r: c.region });
   const region = getRegion(c.region);
   const today = todayIn(region.timeZone);
-  const w = getWindow(f.window);
+  const w = windowsLabel(f.windows);
   const forecast = await getForecast(c.lat, c.lng);
   const dayHours = forecast?.hours.filter((h) => h.date === f.date) ?? [];
   const hours = dayHours.filter((h) => h.hour >= 6 && h.hour <= 19);
@@ -44,7 +44,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
   const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
-  const now = priceFor(c, f.date, f.window);
+  const now = priceFor(c, f.date, f.windows);
   const p = c.price;
   const query = filtersToQuery(f);
   const key = googleKey();
@@ -106,7 +106,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             const openCount = slots.filter((t) => t.players >= f.players).length;
             const wx = rangeText(dayHours.filter((h) => h.hour >= win.hours[0] && h.hour < win.hours[1]));
             return (
-              <div key={win.key} className={`sheet${win.key === f.window ? " in-window" : ""}`}>
+              <div key={win.key} className={`sheet${f.windows.includes(win.key) ? " in-window" : ""}`}>
                 <div className="sheet-head">
                   <b>{win.label}</b> <span className="muted">{win.text} · {openCount} open for {f.players}</span>
                   {wx && <span className="sheet-wx">{wx}{win.key === "twilight" && sun ? ` · sunset ${at(sun.sunset)}` : ""}</span>}
@@ -162,7 +162,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <tr>
                 <th>Time</th>
                 {hours.map((h) => (
-                  <th key={h.hour} className={h.hour >= w.hours[0] && h.hour < w.hours[1] ? "in-window" : undefined}>
+                  <th key={h.hour} className={inWindows(h.hour, f.windows) ? "in-window" : undefined}>
                     {h.hour === 12 ? "12p" : h.hour > 12 ? `${h.hour - 12}p` : `${h.hour}a`}
                   </th>
                 ))}

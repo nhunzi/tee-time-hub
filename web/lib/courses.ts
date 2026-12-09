@@ -56,7 +56,13 @@ export function coursesIn(region: string): Course[] {
 }
 
 // The green fee that applies on a given day and time, as precisely as the data allows.
-export function priceFor(c: Course, date: string, window: TimeWindow): { amount: number | null; kind: Price["kind"]; label: string } {
+// Several windows: the cheapest rate that applies to any of them ("from $X").
+export function priceFor(c: Course, date: string, windows: TimeWindow | TimeWindow[]): { amount: number | null; kind: Price["kind"]; label: string } {
+  if (Array.isArray(windows)) {
+    const all = windows.map((w) => priceFor(c, date, w));
+    return all.reduce((a, b) => (b.amount != null && (a.amount == null || b.amount < a.amount) ? b : a));
+  }
+  const window = windows;
   const p = c.price;
   if (p.kind) {
     const pre = p.kind === "sample" ? "Sample " : "";

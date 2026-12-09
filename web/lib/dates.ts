@@ -41,3 +41,29 @@ export const WINDOWS: { key: TimeWindow; label: string; hours: [number, number];
 export function getWindow(key: string | undefined) {
   return WINDOWS.find((w) => w.key === key) ?? WINDOWS[0];
 }
+
+// Several time windows can be picked at once ("morning + twilight").
+// In the URL they're a comma list: t=morning,twilight.
+export function readWindows(v: string | undefined): TimeWindow[] {
+  const keys = (v ?? "").split(",");
+  const picked = WINDOWS.filter((w) => keys.includes(w.key)).map((w) => w.key);
+  return picked.length ? picked : ["morning"];
+}
+
+export function inWindows(hour: number, windows: TimeWindow[]): boolean {
+  return WINDOWS.some((w) => windows.includes(w.key) && hour >= w.hours[0] && hour < w.hours[1]);
+}
+
+// "Morning", "Morning + Twilight", "Any time"; text is the hours ("6am–1pm" when they join up).
+export function windowsLabel(windows: TimeWindow[]): { label: string; text: string } {
+  const ws = WINDOWS.filter((w) => windows.includes(w.key));
+  if (ws.length === WINDOWS.length) return { label: "Any time", text: "all day" };
+  if (ws.length === 1) return { label: ws[0].label, text: ws[0].text };
+  const i = WINDOWS.indexOf(ws[0]);
+  const joined = ws.every((w, k) => WINDOWS[i + k] === w);
+  const fmt = (h: number) => (h === 12 ? "noon" : h > 12 ? `${h - 12}pm` : `${h}am`);
+  return {
+    label: ws.map((w) => w.label).join(" + "),
+    text: joined ? (ws[ws.length - 1].key === "twilight" ? `after ${fmt(ws[0].hours[0])}` : `${fmt(ws[0].hours[0])}–${fmt(ws[ws.length - 1].hours[1])}`) : ws.map((w) => w.text).join(", "),
+  };
+}
