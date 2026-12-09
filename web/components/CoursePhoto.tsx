@@ -2,7 +2,7 @@
 // A course's first Google photo, for the top results. Loaded live by place ID
 // (Google doesn't allow storing its photos) and credited to the photographer.
 import { useEffect, useState } from "react";
-import { loadGoogleMaps } from "@/lib/gmaps";
+import { getPlace } from "@/lib/placeCache";
 
 type Shot = { url: string; credit: string | null; creditUrl: string | null };
 
@@ -14,10 +14,7 @@ export default function CoursePhoto({ apiKey, placeId, name, href }: { apiKey: s
     let cancelled = false;
     (async () => {
       try {
-        const maps = await loadGoogleMaps(apiKey);
-        const { Place } = (await maps.importLibrary("places")) as google.maps.PlacesLibrary;
-        const place = new Place({ id: placeId });
-        await place.fetchFields({ fields: ["photos"] });
+        const place = await getPlace(apiKey, placeId, true);
         const ph = place.photos?.[0];
         if (cancelled) return;
         if (!ph) return setFailed(true);

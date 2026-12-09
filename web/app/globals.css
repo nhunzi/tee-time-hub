@@ -450,3 +450,7 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .more-times summary::after { content: " ▾"; }
 .more-times[open] summary::after { content: " ▴"; }
 .more-times .teecards { margin-top: 2px; }
+
+.row-rating { display: block; font-size: 14px; min-height: 0; }
+.row-rating b { color: var(--brass-ink, #8a6a1f); font-weight: 600; }
+.row-rating small { color: var(--muted); font-size: 12px; }

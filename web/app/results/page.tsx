@@ -10,6 +10,7 @@ import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
+import CourseRating from "@/components/CourseRating";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { weatherText } from "@/lib/weather";
@@ -124,7 +125,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       ) : (
         <ol className="rows">
           {results.map((r, i) => (
-            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 ? key : null} />
+            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 ? key : null} ratingKey={key} />
           ))}
         </ol>
       )}
@@ -137,8 +138,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   );
 }
 
-// The top five courses get a photo (Google charges per photo, so not every row).
-function Row({ r, f, query, photoKey }: { r: Result; f: Filters; query: string; photoKey: string | null }) {
+// The top five courses get a photo (Google charges per photo, so not every row);
+// every course gets its Google rating, loaded as the card scrolls into view.
+function Row({ r, f, query, photoKey, ratingKey }: { r: Result; f: Filters; query: string; photoKey: string | null; ratingKey: string | null }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
@@ -148,6 +150,7 @@ function Row({ r, f, query, photoKey }: { r: Result; f: Filters; query: string; 
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
+        {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos={!!photoKey} />}
         <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
