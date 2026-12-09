@@ -100,7 +100,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       ) : (
         <ol className="rows">
           {results.map((r, i) => (
-            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 && r.open ? key : null} />
+            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 ? key : null} />
           ))}
         </ol>
       )}
@@ -113,7 +113,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   );
 }
 
-// The top five open courses get a photo (Google charges per photo, so not every row).
+// The top five courses get a photo (Google charges per photo, so not every row).
 function Row({ r, f, query, photoKey }: { r: Result; f: Filters; query: string; photoKey: string | null }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
