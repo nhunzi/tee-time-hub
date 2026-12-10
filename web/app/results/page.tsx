@@ -100,9 +100,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </Link>
         </p>
       )}
-      {f.range.to > 16 && sun && (
-        <p className="small muted">Sunset {clockIn(sun.sunset, f.region.timeZone)}, last light {clockIn(sun.lastLight, f.region.timeZone)}.</p>
-      )}
 
       <div className="bar">
         <details className="sortmenu" data-dismiss>
@@ -159,7 +156,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <span className="wx-more">Hourly</span>
             </summary>
             <HourlyRow hours={strip} windows={f.range} wind />
-            <p className="wx-place">Near {f.origin.label}</p>
+            <p className="wx-place">Near {f.origin.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
           </details>
         );
       })()}
