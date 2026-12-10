@@ -24,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <h1>Where should we play?</h1>
-      <p className="lede">Every public course in the Capital Region, with price, drive and weather for your tee time.</p>
+      <p className="lede">Price, drive and weather for every public course nearby.</p>
       <SearchForm
         initial={initial}
         todays={todays}

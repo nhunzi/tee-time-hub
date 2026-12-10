@@ -22,7 +22,6 @@ export type FormState = {
   sort: string;
 };
 
-const EXAMPLES = ["Van Patten", "cheap 9 holes Sunday morning", "2 of us after 4, within 20 min"];
 
 export type CourseItem = { id: string; name: string; city: string };
 
@@ -175,28 +174,17 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   return (
     <>
       <form onSubmit={read}>
-        <label className="ask-label" htmlFor="ask">Search a course, or say what you want</label>
         <div className="ask">
           <input
             id="ask"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="“4 of us Sat after 2, under $50”"
+            placeholder="A course, or “4 of us Sat after 2”"
+            aria-label="Search a course, or say what you want"
             enterKeyHint="go"
           />
           <button type="submit">Fill in</button>
         </div>
-        {!text && (
-          <p className="ask-try">
-            Try{" "}
-            {EXAMPLES.map((x, i) => (
-              <span key={x}>
-                {i > 0 && " · "}
-                <button type="button" className="linkish" onClick={() => setText(x)}>{x}</button>
-              </span>
-            ))}
-          </p>
-        )}
         {matches.length > 0 && (
           <ul className="finder-hits">
             {matches.map((c) => (
@@ -220,7 +208,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
         )}
       </form>
 
-      <form onSubmit={submit} style={{ marginTop: 14 }}>
+      <form onSubmit={submit} className="home-form">
         <div className="field">
           <label htmlFor="from">From</label>
           <div className="loc">
@@ -259,7 +247,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
         </div>
 
         <div className="field">
-          <span className="label">Time <small>pick any</small></span>
+          <span className="label">Time</span>
           <div className="seg">
             {WINDOWS.map((w) => (
               <button type="button" key={w.key} aria-pressed={f.windows.includes(w.key)} onClick={() => toggleWindow(w.key)}>

@@ -551,3 +551,16 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .fold-row > summary::after { content: "⌄"; color: var(--muted); font-size: 14px; }
 .fold-row[open] > summary::after { content: "⌃"; }
 .fold-row[open] { padding-bottom: 10px; }
+
+/* ---------- Home search, decluttered: labels above, one-row day and time pickers ---------- */
+.home-form { margin-top: 18px; }
+.home-form .field { display: block; border-bottom: 0; padding: 0; margin: 0 0 16px; }
+.home-form .field > label, .home-form .field > .label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; }
+.home-form .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.home-form .seg::-webkit-scrollbar { display: none; }
+.home-form .seg button { flex: 1 0 auto; padding-left: 10px; padding-right: 10px; }
+.home-form .loc { flex-wrap: nowrap; justify-content: space-between; }
+.home-form .loc select { flex: 1; min-width: 0; }
+.home-form .more-filters { border-top: 1px solid var(--rule); }
+.home-form .more-filters[open] .field { margin-top: 6px; }
+.ask-note:empty { display: none; }
