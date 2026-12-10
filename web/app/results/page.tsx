@@ -58,16 +58,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const w = windowsLabel(f.windows);
   const query = filtersToQuery(f);
   const hasSheets = sampleTeeTimesOn();
-  const quick: { label: string; on: boolean; change: Record<string, string | null> }[] = [
-    ...(hasSheets ? [{ label: "Times open", on: f.avail, change: { avail: f.avail ? null : "1" } }] : []),
-    { label: "Dry", on: f.dry, change: { dry: f.dry ? null : "1" } },
-    { label: f.maxPrice ? `Under $${f.maxPrice}` : "Under $40", on: !!f.maxPrice, change: { max: f.maxPrice ? null : "40" } },
-    { label: f.maxDrive ? `Within ${f.maxDrive} min` : "Within 20 min", on: !!f.maxDrive, change: { drive: f.maxDrive ? null : "20" } },
-    { label: "18 holes", on: f.holes === 18, change: { h: f.holes === 18 ? null : "18" } },
-    { label: "9 holes", on: f.holes === 9, change: { h: f.holes === 9 ? null : "9" } },
-    { label: "Beginner-friendly", on: f.level === "easy", change: { lv: f.level === "easy" ? null : "easy" } },
-    { label: "Challenging", on: f.level === "hard", change: { lv: f.level === "hard" ? null : "hard" } },
-  ];
   const key = googleKey();
   const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
   // Searching today for a time that's already over (e.g. "Morning" at 10am): say so and offer what's next.
@@ -139,22 +129,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </div>
         </details>
         <CloseOnOutside />
-        <span className="bar-count">{results.length} course{results.length === 1 ? "" : "s"}</span>
         <nav className="toggle" aria-label="View">
           <Link href={`/results?${query}`} aria-current={view === "list"}>List</Link>
           <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
         </nav>
       </div>
-
-      {/* One-tap filters, like a booking site's quick filters. Tap again to remove. */}
-      <nav className="quick" aria-label="Quick filters">
-        {[...quick.filter((q) => q.on), ...quick.filter((q) => !q.on)].map((q) => (
-          <Link key={q.label} href={`/results?${filtersToQuery(f, q.change)}${view === "map" ? "&view=map" : ""}`} aria-pressed={q.on} className="quick-chip">
-            {q.label}
-            {q.on && <span aria-hidden="true"> ×</span>}
-          </Link>
-        ))}
-      </nav>
 
       {view === "list" && strip.length >= 3 && (() => {
         const inW = strip.filter((h) => inWindows(h.hour, f.windows));

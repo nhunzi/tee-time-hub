@@ -498,7 +498,7 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .sc-holes { margin-top: 6px; }
 
 /* ---------- Sort menu and quick filters (results) ---------- */
-.bar { align-items: center; padding-bottom: 8px; }
+.bar { align-items: center; padding-bottom: 8px; margin-bottom: 10px; }
 .bar .toggle { margin-bottom: 0; }
 .bar-count { align-self: center; }
 .sortmenu { position: relative; flex: none; }
