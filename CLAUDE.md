@@ -24,6 +24,10 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 - **Sample tee times are for demos only.** `web/lib/sampleTeeTimes.ts` makes up a week of tee times when `SAMPLE_TEE_TIMES=1`. Every screen showing them says they are samples. While Nick is showing the site to people (Dec 2026), they are on in Production too, by his decision; turn them off in Production (Vercel env var) before any real launch or promotion.
 - **Rankings are never for sale.** Paid features are labeled and shown apart from the list; they never change the Recommended order.
 
+## Known problems to fix before launch
+
+- **Google cost per search is unacceptable (Nick, Dec 2026).** Results cards load a Google photo and rating for every card shown (10 at a time, more on "Show more"). At Google's list prices that is about 2.7 cents a card (rating = Place Details Enterprise, $20 per 1,000; photo = $7 per 1,000), so about 25-30 cents per search once the free 1,000 a month runs out. Nowhere near realistic. Accepted only while the site is in friends-testing. Before any launch or promotion, cut it to a few cents per search or less: no Google ratings on result cards, Google photos on the top few cards at most, and course-supplied photos (free to store) as the real fix. Google content stays on the course page.
+
 ## Stack
 
 - Next.js (App Router, TypeScript) on Vercel. Server routes hold API keys, the weather cache and future tee time feeds. React so the app can move to React Native for iOS later.
