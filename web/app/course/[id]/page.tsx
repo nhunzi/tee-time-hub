@@ -60,6 +60,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const at = (d: Date) => clockIn(d, region.timeZone);
   const localHour = (d: Date) =>
     Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: region.timeZone }).format(d));
+  // Last full hour you can start golf in daylight (the hour before last light).
+  const playUntil = sun ? Math.min(18, localHour(sun.lastLight) - 1) : 18;
   const localDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: region.timeZone }).format(d);
   // Each radar hour carries the forecast rain chance at the course, so an empty map reads as "dry", not "broken".
   const frames = (key ? await radarFrames(region.timeZone) : []).map((fr) => {
@@ -258,14 +260,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </div>
         {hours.length ? (
           <>
-            {verdict(hours) && <p className="verdict">{verdict(hours)}</p>}
+            {verdict(hours, playUntil) && <p className="verdict">{verdict(hours, playUntil)}</p>}
             <HourlyRow
               hours={hours}
               windows={f.range}
               wind
               night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
             />
-            {Math.max(...hours.map((h) => h.rain)) >= 20 && <RainChart hours={hours} windows={f.range} />}
+            {Math.max(...hours.filter((h) => h.hour >= 7 && h.hour <= 18).map((h) => h.rain)) >= 30 && <RainChart hours={hours} windows={f.range} />}
           </>
         ) : (
           <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
@@ -285,7 +287,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <DayList days={forecast.days.filter((d) => d.date >= today)} todayLabel={(d) => dayLabel(d, today)} />
           </section>
         )}
-        {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
+        {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} otherDay={f.date !== today} />}
         <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
       </section>
 

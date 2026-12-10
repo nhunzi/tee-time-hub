@@ -43,8 +43,10 @@ export function skyKind(sky: string): Sky {
 }
 
 // Thin-line icons drawn for this site (not emoji, not a stock set).
-export function SkyIcon({ sky, night = false, size = 22 }: { sky: string; night?: boolean; size?: number }) {
-  const k = skyKind(sky);
+export function SkyIcon({ sky, night = false, size = 22, rain }: { sky: string; night?: boolean; size?: number; rain?: number }) {
+  const raw = skyKind(sky);
+  // Under a 20% chance, rain or snow isn't likely: draw the clouds, not the drops.
+  const k = rain != null && rain < 20 && (raw === "rain" || raw === "snow" || raw === "storm") ? "cloudy" : raw;
   const sun = night ? (
     <path d="M14.5 4.5a6 6 0 1 0 5 8.6 5 5 0 0 1-5-8.6z" className="ic-moon" />
   ) : (
@@ -107,7 +109,7 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
       {hours.map((h) => (
         <div key={h.hour} role="listitem" className={`hr${inWindows(h.hour, windows) ? " in" : ""}`}>
           <span className="hr-time">{hourLabel(h.hour)}</span>
-          <SkyIcon sky={h.sky} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
+          <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
           <span className="hr-heat" style={{ background: tempColor(h.temp) }} />
           <span className={`hr-rain${h.rain >= RAIN_FLAG ? " wet" : ""}`}>{h.rain >= 20 ? `${h.rain}%` : ""}</span>
@@ -162,7 +164,7 @@ export function DayList({ days, todayLabel }: { days: Day[]; todayLabel: (d: str
         return (
           <li key={d.date}>
             <span className="d-name">{todayLabel(d.date)}</span>
-            <SkyIcon sky={d.sky} size={20} />
+            <SkyIcon sky={d.sky} rain={d.rain} size={20} />
             <span className={`d-rain${d.rain >= RAIN_FLAG ? " wet" : ""}`}>{d.rain >= 20 ? `${d.rain}%` : ""}</span>
             <span className="d-lo">{lo}°</span>
             <span className="d-bar"><i style={{ left: `${((lo - min) / span) * 100}%`, right: `${((max - hi) / span) * 100}%`, background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} /></span>
@@ -175,18 +177,14 @@ export function DayList({ days, todayLabel }: { days: Day[]; todayLabel: (d: str
 }
 
 // One plain line: when is it best to be out there today.
-export function verdict(hours: Hour[]): string | null {
-  const hs = hours.filter((h) => h.hour >= 7 && h.hour <= 18);
+export function verdict(hours: Hour[], lastHour = 18): string | null {
+  const hs = hours.filter((h) => h.hour >= 7 && h.hour <= lastHour);
   if (hs.length < 3) return null;
   const maxRain = Math.max(...hs.map((h) => h.rain));
   const hi = Math.max(...hs.map((h) => h.temp));
   const windy = Math.max(...hs.map((h) => h.wind));
   const windText = windy >= 18 ? `windy, up to ${windy} mph` : windy >= 10 ? `wind up to ${windy} mph` : "calm";
-  if (maxRain < 20) {
-    const wet = hs.map((h) => skyKind(h.sky)).find((k) => k === "snow" || k === "rain" || k === "storm");
-    if (!wet) return `Dry all day · high ${hi}° · ${windText}.`;
-    return `Small chance of ${wet === "snow" ? "flurries" : "a shower"} (under 20%) · high ${hi}° · ${windText}.`;
-  }
+  if (maxRain < 20) return `Dry all day · high ${hi}° · ${windText}.`;
   // Driest 3-hour stretch (fewest rain chances, then least wind).
   let best = 0, bestCost = Infinity;
   for (let i = 0; i + 3 <= hs.length; i++) {

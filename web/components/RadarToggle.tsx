@@ -4,7 +4,7 @@
 import { useState } from "react";
 import RadarMap from "./RadarMap";
 
-type Props = React.ComponentProps<typeof RadarMap>;
+type Props = React.ComponentProps<typeof RadarMap> & { otherDay?: boolean };
 
 // "No rain near the course in the next 18 hours", or when it starts.
 export function radarGist(frames: Props["frames"]): string {
@@ -21,14 +21,14 @@ export default function RadarToggle(props: Props) {
   return (
     <section className="radar-sec">
       <h3 className="mini-head">Rain radar</h3>
-      <p className="radar-gist">{radarGist(props.frames)}</p>
+      <p className="radar-gist">{props.otherDay ? "Radar covers today and tonight only." : radarGist(props.frames)}</p>
       {!open ? (
         <button type="button" className="radar-open" onClick={() => setOpen(true)}>
           <b>Open radar map</b>
         </button>
       ) : (
         <>
-          <RadarMap {...props} />
+          <RadarMap apiKey={props.apiKey} lat={props.lat} lng={props.lng} name={props.name} frames={props.frames} />
           <button type="button" className="fold" onClick={() => setOpen(false)}>
             Hide radar
           </button>

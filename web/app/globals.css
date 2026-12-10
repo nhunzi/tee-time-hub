@@ -714,3 +714,10 @@ select { border-radius: var(--radius); }
 .hr.hr-label + .hr .hr-heat { border-radius: 2px 0 0 2px; }
 .wx-place { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .wx > p.wx-place { margin: 2px 0 8px; }
+
+/* Searched hours: a soft tint on the whole column, not a bar under the wind numbers. */
+.hr.in::after { display: none; }
+.hr.in { background: #e6f2e9; }
+.hr.in:first-of-type, .hr-label + .hr.in { border-radius: 8px 0 0 8px; }
+/* 7-day list: on a wide screen the temperature bar stays a sensible length. */
+ol.days { max-width: 560px; }
