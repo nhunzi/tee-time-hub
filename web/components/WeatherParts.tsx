@@ -106,12 +106,20 @@ export function markedHours(hours: Hour[], windows: TimeWindow[] | Range): Set<n
 // Hour by hour: time, sky, temperature, rain chance when it matters, and (optionally) wind.
 export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[] | Range; wind?: boolean; night?: (h: number) => boolean }) {
   const marked = markedHours(hours, windows);
+  // Show "feels like" only when it differs from the thermometer somewhere in the row.
+  const feels = hours.some((h) => Math.abs(h.feels - h.temp) >= 3);
   return (
     <div className="hourly" role="list">
-      {/* With wind shown, a label column says what the arrows and numbers are. */}
-      {wind && (
+      {/* A label column says what the smaller rows are. */}
+      {(wind || feels) && (
         <div className="hr hr-label" aria-hidden>
-          <span className="hr-wind">Wind<br />mph</span>
+          <span className="hr-time ghost">0a</span>
+          <span className="ghost-icon" />
+          <span className="hr-temp ghost">0°</span>
+          {feels && <span className="hr-feels">Feels</span>}
+          <span className="hr-heat ghost" />
+          <span className="hr-rain" />
+          {wind && <span className="hr-wind">Wind</span>}
         </div>
       )}
       {hours.map((h) => (
@@ -119,6 +127,7 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
+          {feels && <span className={`hr-feels${Math.abs(h.feels - h.temp) >= 3 ? " diff" : ""}`}>{h.feels}°</span>}
           <span className="hr-heat" style={{ background: tempColor(h.temp) }} />
           <span className={`hr-rain${h.rain >= RAIN_FLAG ? " wet" : ""}`}>{h.rain >= 20 ? `${h.rain}%` : ""}</span>
           {wind && (
@@ -190,10 +199,11 @@ export function verdict(hours: Hour[], lastHour = 18): string | null {
   const hs = hours.filter((h) => h.hour >= 7 && h.hour <= lastHour);
   if (hs.length < 3) return null;
   const maxRain = Math.max(...hs.map((h) => h.rain));
-  const hi = Math.max(...hs.map((h) => h.temp));
+  const hottest = hs.reduce((a, b) => (b.temp > a.temp ? b : a));
+  const hi = Math.abs(hottest.feels - hottest.temp) >= 3 ? `${hottest.temp}° (feels ${hottest.feels}°)` : `${hottest.temp}°`;
   const windy = Math.max(...hs.map((h) => h.wind));
   const windText = windy >= 18 ? `windy, up to ${windy} mph` : windy >= 10 ? `wind up to ${windy} mph` : "calm";
-  if (maxRain < 20) return `Dry all day · high ${hi}° · ${windText}.`;
+  if (maxRain < 20) return `Dry all day · high ${hi} · ${windText}.`;
   // Driest 3-hour stretch (fewest rain chances, then least wind).
   let best = 0, bestCost = Infinity;
   for (let i = 0; i + 3 <= hs.length; i++) {
@@ -203,7 +213,7 @@ export function verdict(hours: Hour[], lastHour = 18): string | null {
   }
   const run = hs.slice(best, best + 3);
   const minRain = Math.min(...hs.map((h) => h.rain));
-  if (minRain >= 50) return `Wet day: ${minRain}–${maxRain}% chance of rain all day · high ${hi}° · ${windText}.`;
+  if (minRain >= 50) return `Wet day: ${minRain}–${maxRain}% chance of rain all day · high ${hi} · ${windText}.`;
   const r = Math.max(...run.map((h) => h.rain));
   const t = Math.round(run.reduce((s, h) => s + h.temp, 0) / run.length);
   const w = Math.max(...run.map((h) => h.wind));

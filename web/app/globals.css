@@ -727,3 +727,13 @@ ol.days { max-width: 560px; }
 .field-pair .field { min-width: 0; }
 .field-pair .seg { display: flex; }
 .field-pair .seg button { flex: 1; min-width: 0; padding-left: 0; padding-right: 0; }
+
+/* Feels like: a smaller line under each hour's temperature. */
+.hr-feels { font-size: 12px; color: var(--muted); height: 14px; line-height: 14px; }
+.hr-feels.diff { color: #2f6fb3; font-weight: 600; }
+.hr.hr-label { justify-content: flex-start; padding-bottom: 6px; }
+.hr-label .ghost { visibility: hidden; }
+.hr-label .ghost-icon { display: block; width: 22px; height: 22px; }
+.hr-label .hr-feels, .hr.hr-label .hr-wind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); line-height: 14px; }
+.hr.hr-label .hr-wind { min-height: 14px; }
+.wx-feels { font-size: 12px; color: var(--muted); white-space: nowrap; }

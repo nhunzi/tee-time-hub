@@ -135,6 +135,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         const inW = strip.filter((h) => inWindows(h.hour, f.range));
         const hs = inW.length ? inW : strip;
         const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
+        const fLo = Math.min(...hs.map((h) => h.feels)), fHi = Math.max(...hs.map((h) => h.feels));
+        const feelsDiff = Math.abs(fLo - lo) >= 3 || Math.abs(fHi - hi) >= 3;
         const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
         const sky = hs[Math.floor(hs.length / 2)].sky;
         return (
@@ -142,15 +144,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             <summary>
               <SkyIcon sky={sky} />
               <span className="wx-line">
-                {lo === hi ? (
-                  <b>{hi}°</b>
-                ) : (
-                  <>
-                    <b>{lo}°</b>
-                    <span className="wx-range" style={{ background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} />
-                    <b>{hi}°</b>
-                  </>
-                )}
+                <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b>
+                {/* One "feels" number: the coldest it feels in the cold, the hottest in the heat. */}
+                {feelsDiff && <span className="wx-feels">feels {fHi > hi ? fHi : fLo}°</span>}
                 {/* One tag: rain if likely, else wind if strong, else dry. The hourly row has the rest. */}
                 {rain >= 20 ? (
                   <span className="wx-wet">{rain}% rain</span>
@@ -160,7 +156,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                   <span className="wx-dry">Dry</span>
                 )}
                               </span>
-              <span className="wx-more">Hourly forecast</span>
+              <span className="wx-more">Hourly</span>
             </summary>
             <HourlyRow hours={strip} windows={f.range} wind />
             <p className="wx-place">Near {f.origin.label}</p>

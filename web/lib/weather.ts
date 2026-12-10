@@ -9,6 +9,7 @@ export type Hour = {
   date: string; // local YYYY-MM-DD
   hour: number; // local 0-23
   temp: number; // °F
+  feels: number; // °F, what it feels like: NWS wind chill when cold and windy, heat index when hot
   wind: number; // mph, upper end of NWS range
   gust: number | null;
   rain: number; // % chance
@@ -45,7 +46,30 @@ type NwsPeriod = {
   windDirection?: string;
   shortForecast: string;
   probabilityOfPrecipitation?: { value: number | null };
+  relativeHumidity?: { value: number | null };
 };
+
+// "Feels like", with the National Weather Service's own formulas
+// (the same ones behind its apparent temperature).
+// Wind chill: at or below 50°F with wind of 3 mph or more.
+// Heat index: at 80°F and above (Rothfusz regression with NWS adjustments).
+// Otherwise it feels like the temperature.
+export function feelsLike(t: number, windMph: number, rh: number | null): number {
+  if (t <= 50 && windMph >= 3) {
+    const v = Math.pow(windMph, 0.16);
+    return Math.round(35.74 + 0.6215 * t - 35.75 * v + 0.4275 * t * v);
+  }
+  if (t >= 80 && rh != null) {
+    const simple = 0.5 * (t + 61 + (t - 68) * 1.2 + rh * 0.094);
+    if (simple < 80) return Math.round(simple);
+    let hi = -42.379 + 2.04901523 * t + 10.14333127 * rh - 0.22475541 * t * rh - 0.00683783 * t * t
+      - 0.05481717 * rh * rh + 0.00122874 * t * t * rh + 0.00085282 * t * rh * rh - 0.00000199 * t * t * rh * rh;
+    if (rh < 13 && t <= 112) hi -= ((13 - rh) / 4) * Math.sqrt((17 - Math.abs(t - 95)) / 17);
+    else if (rh > 85 && t <= 87) hi += ((rh - 85) / 10) * ((87 - t) / 5);
+    return Math.round(hi);
+  }
+  return t;
+}
 
 export async function getForecast(lat: number, lng: number): Promise<Forecast | null> {
   try {
@@ -58,6 +82,7 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
       date: p.startTime.slice(0, 10),
       hour: Number(p.startTime.slice(11, 13)),
       temp: p.temperature,
+      feels: feelsLike(p.temperature, mph(p.windSpeed), p.relativeHumidity?.value ?? null),
       wind: mph(p.windSpeed),
       gust: p.windGust ? mph(p.windGust) : null,
       rain: p.probabilityOfPrecipitation?.value ?? 0,
@@ -86,7 +111,7 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
   }
 }
 
-export type WindowWeather = { temp: number; wind: number; rain: number; sky: string };
+export type WindowWeather = { temp: number; feels: number; wind: number; rain: number; sky: string };
 
 // Weather summary for a date and time window: average temperature, worst wind and rain chance.
 export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow[] | Range): WindowWeather | null {
@@ -97,6 +122,7 @@ export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow
   const sky = skies.sort((a, b) => skies.filter((s) => s === b).length - skies.filter((s) => s === a).length)[0];
   return {
     temp: Math.round(hrs.reduce((s, h) => s + h.temp, 0) / hrs.length),
+    feels: Math.round(hrs.reduce((s, h) => s + h.feels, 0) / hrs.length),
     wind: Math.max(...hrs.map((h) => h.wind)),
     rain: Math.max(...hrs.map((h) => h.rain)),
     sky,
@@ -112,7 +138,7 @@ export function weatherPenalty(w: WindowWeather | null): number {
   if (!w) return 40; // no forecast: below any course we know is fine
   let p = w.rain * 0.6;
   p += Math.max(0, w.wind - 6) * 1.5;
-  p += Math.abs(w.temp - 72) * 0.6;
+  p += Math.abs(w.feels - 72) * 0.6; // what it feels like, not the thermometer
   const sky = w.sky.toLowerCase();
   if (/thunder|snow|sleet|freezing/.test(sky)) p += 25;
   else if (/rain|shower|drizzle/.test(sky)) p += 8;
