@@ -674,3 +674,4 @@ select { border-radius: var(--radius); }
 .notice.sample { border-color: #e9d9a8; }
 .toggle { border-radius: var(--radius); overflow: hidden; border-color: var(--green); }
 .toggle a[aria-current="true"] { background: var(--green); color: #fff; }
+.ask input::placeholder { font-size: 15px; color: #6b776e; }

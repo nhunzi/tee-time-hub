@@ -172,7 +172,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
             id="ask"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="A course, or “4 of us Sat after 2”"
+            placeholder="Course name or “4 of us Sat 2pm”"
             aria-label="Search a course, or say what you want"
             enterKeyHint="go"
           />

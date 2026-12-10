@@ -43,6 +43,7 @@ export function parseQuery(text: string, today: string, origins: Origin[] = []):
   else if (/\bnoon\b|\blunch\b|\bmidday\b|\blate morning\b/.test(t)) out.window = "midday";
   else if (/\bafternoon\b/.test(t)) out.window = "afternoon";
   const before = t.match(/\b(?:before|by|until)\s+(\d{1,2})(?::\d\d)?\s*(am|pm)?/);
+  const bare = !after && !before ? t.match(/\b(\d{1,2})(?::\d\d)?\s*(am|pm)\b/) : null;
   if (after && !/\btwilight\b|\bevening\b|\bsunset\b|after work/.test(t)) {
     let h = Number(after[1]);
     if (after[2] === "pm" || (!after[2] && h < 7)) h += 12;
@@ -51,6 +52,14 @@ export function parseQuery(text: string, today: string, origins: Origin[] = []):
     let h = Number(before[1]);
     if (before[2] === "pm" || (!before[2] && h < 7)) h += 12;
     out.range = { from: DAY_START, to: Math.max(DAY_START + 1, Math.min(h, DAY_END)) };
+  } else if (bare) {
+    // A bare time ("Sat 2pm", "at 9:30am") means about then: that hour and the two after.
+    let h = Number(bare[1]);
+    if (bare[2] === "pm" && h < 12) h += 12;
+    if (bare[2] === "am" && h === 12) h = 0;
+    const from = Math.max(DAY_START, Math.min(h, DAY_END - 1));
+    out.range = { from, to: Math.min(DAY_END, from + 2) };
+    if (!out.window) out.window = from >= 16 ? "twilight" : from >= 13 ? "afternoon" : from >= 10 ? "midday" : "morning";
   } else if (out.window) {
     const w = WINDOWS.find((x) => x.key === out.window)!;
     out.range = { from: w.hours[0], to: w.hours[1] };
