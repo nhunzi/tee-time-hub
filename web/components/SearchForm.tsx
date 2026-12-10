@@ -101,9 +101,18 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
       const names = { recommended: "Recommended first", price: "Cheapest first", distance: "Closest first", weather: "Best weather first" };
       chips.push({ key: "sort", label: names[p.sort] });
     }
+    if (chips.length) {
+      setNote("Searching…");
+      router.push("/results?" + query({ ...f, ...change }));
+      return;
+    }
+    if (matches.length === 1) {
+      router.push(`/course/${matches[0].id}?${query()}`);
+      return;
+    }
     set(change);
     setUnderstood(chips);
-    setNote(chips.length ? "Here's what I understood. Tap one to undo it." : "Couldn't pick out a day, time or group size. Use the fields below.");
+    setNote("Couldn't read a day, time or group size. Pick them below.");
   }
 
   function undo(key: keyof Parsed) {
@@ -142,7 +151,8 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     ? courses.filter((c) => words.every((w) => norm(`${c.name} ${c.city}`).includes(w))).slice(0, 5)
     : [];
 
-  function query(): string {
+  function query(s: FormState = f): string {
+    const f = s;
     const q = new URLSearchParams({ r: f.region, d: f.date, t: `${f.range.from}-${f.range.to}`, p: String(f.players) });
     if (f.origin === "here" && f.lat != null && f.lng != null) {
       q.set("lat", f.lat.toFixed(3));
@@ -176,7 +186,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
             aria-label="Search a course, or say what you want"
             enterKeyHint="go"
           />
-          <button type="submit">Fill in</button>
+          <button type="submit">Search</button>
         </div>
         {matches.length > 0 && (
           <ul className="finder-hits">
