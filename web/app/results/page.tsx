@@ -209,7 +209,7 @@ function Row({ r, f, query, photoKey, ratingKey }: { r: Result; f: Filters; quer
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
         {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos={!!photoKey} />}
-        <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}{lv && lv !== "average" && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
+        <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
           {r.open && r.weather && <span>{weatherText(r.weather)}</span>}

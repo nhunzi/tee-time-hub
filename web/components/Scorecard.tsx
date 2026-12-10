@@ -85,7 +85,7 @@ export default function Scorecard({ c }: { c: Course }) {
         );
       })}
       <p className="fine">
-        Scorecard from <a href="https://opengolfapi.org" target="_blank" rel="noopener">OpenGolfAPI</a>, community data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), checked {sc.checked}. Confirm with the course.
+        Data: <a href="https://opengolfapi.org" target="_blank" rel="noopener">OpenGolfAPI</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
       </p>
     </>
   );
