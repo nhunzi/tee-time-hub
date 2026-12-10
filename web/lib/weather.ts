@@ -1,7 +1,7 @@
 // Weather from the National Weather Service (api.weather.gov): free, public domain, US only.
 // Two calls per location: /points gives the forecast URLs for that spot, then the forecast itself.
 // Responses are cached by Next.js: points for 30 days, forecasts for an hour.
-import { type TimeWindow, inWindows } from "./dates.ts";
+import { type Range, type TimeWindow, inWindows } from "./dates.ts";
 
 const UA = "TeeTimeHub (https://github.com/nhunzi/tee-time-hub)";
 
@@ -89,7 +89,7 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
 export type WindowWeather = { temp: number; wind: number; rain: number; sky: string };
 
 // Weather summary for a date and time window: average temperature, worst wind and rain chance.
-export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow[]): WindowWeather | null {
+export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow[] | Range): WindowWeather | null {
   if (!f) return null;
   const hrs = f.hours.filter((h) => h.date === date && inWindows(h.hour, windows));
   if (!hrs.length) return null;

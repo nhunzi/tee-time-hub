@@ -4,7 +4,7 @@ import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
-import { addDays, dayLabel, defaultWhen, hourIn, todayIn, WINDOWS, windowsLabel } from "@/lib/dates";
+import { addDays, autoWhen, dayLabel, hourIn, rangeLabel, todayIn } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import CloseOnOutside from "@/components/CloseOnOutside";
@@ -58,15 +58,15 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const view = params.view === "map" ? "map" : "list";
   const { results, weatherLoaded, openCount, strip } = await search(f);
   const today = todayIn(f.region.timeZone);
-  const w = windowsLabel(f.windows);
+  const w = rangeLabel(f.range);
   const query = filtersToQuery(f);
   const hasSheets = sampleTeeTimesOn();
   const key = googleKey();
   const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
   // Searching today for a time that's already over (e.g. "Morning" at 10am): say so and offer what's next.
   const hour = hourIn(f.region.timeZone);
-  const passed = f.date === today && WINDOWS.filter((x) => f.windows.includes(x.key)).every((x) => hour >= x.hours[1] - 0.25);
-  const next = passed ? defaultWhen(today, hour) : null;
+  const passed = f.date === today && hour >= f.range.to - 0.25;
+  const next = passed ? autoWhen(today, hour) : null;
 
   return (
     <>
@@ -75,7 +75,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <span className="searchbar-text">
           <b>{dayLabel(f.date, today)} · {w.label}</b>
           <span>
-            {w.text} · {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
+            {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
@@ -97,13 +97,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       </nav>
       {next && (
         <p className="passed">
-          {w.label} tee times for today have passed.{" "}
-          <Link href={`/results?${filtersToQuery(f, { d: next.date, t: next.window })}`}>
-            Show {next.date === today ? "" : "tomorrow "}{WINDOWS.find((x) => x.key === next.window)!.label.toLowerCase()}{next.date === today ? " today" : ""}
+          Tee times for today in those hours have passed.{" "}
+          <Link href={`/results?${filtersToQuery(f, { d: next.date, t: `${next.range.from}-${next.range.to}` })}`}>
+            {next.date === today ? "Show the rest of today" : "Show tomorrow"}
           </Link>
         </p>
       )}
-      {f.windows.includes("twilight") && sun && (
+      {f.range.to > 16 && sun && (
         <p className="small muted">Sunset {clockIn(sun.sunset, f.region.timeZone)}, last light {clockIn(sun.lastLight, f.region.timeZone)}.</p>
       )}
 
@@ -139,7 +139,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       </div>
 
       {view === "list" && strip.length >= 3 && (() => {
-        const inW = strip.filter((h) => inWindows(h.hour, f.windows));
+        const inW = strip.filter((h) => inWindows(h.hour, f.range));
         const hs = inW.length ? inW : strip;
         const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
         const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
@@ -157,7 +157,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                               </span>
               <span className="wx-more">Hourly</span>
             </summary>
-            <HourlyRow hours={strip} windows={f.windows} wind />
+            <HourlyRow hours={strip} windows={f.range} wind />
             <p className="small muted">Near {f.origin.label}. Your tee time is underlined. Blue line under a tee time below: rain likely.</p>
           </details>
         );

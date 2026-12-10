@@ -2,7 +2,7 @@
 // with temperature range bars, and a one-line verdict. Server components, no JS.
 import type { Day, Hour } from "@/lib/weather";
 import { RAIN_FLAG } from "@/lib/weather";
-import { inWindows, type TimeWindow } from "@/lib/dates";
+import { inWindows, type Range, type TimeWindow } from "@/lib/dates";
 
 // Temperature to colour, cold blue through mild green to hot orange-red (°F).
 const STOPS: [number, [number, number, number]][] = [
@@ -95,7 +95,7 @@ export function WindArrow({ dir }: { dir: string }) {
 }
 
 // Hour by hour: time, sky, temperature, rain chance when it matters, and (optionally) wind.
-export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[]; wind?: boolean; night?: (h: number) => boolean }) {
+export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[] | Range; wind?: boolean; night?: (h: number) => boolean }) {
   return (
     <div className="hourly" role="list">
       {hours.map((h) => (
@@ -118,7 +118,7 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
 }
 
 // Chance of rain through the day as a small area chart, with the searched hours shaded.
-export function RainChart({ hours, windows }: { hours: Hour[]; windows: TimeWindow[] }) {
+export function RainChart({ hours, windows }: { hours: Hour[]; windows: TimeWindow[] | Range }) {
   if (hours.length < 3) return null;
   const W = 340, H = 70, top = 6, bottom = 18;
   const x = (i: number) => (i / (hours.length - 1)) * W;

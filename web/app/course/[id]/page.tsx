@@ -11,6 +11,7 @@ import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
 import { addDays, dayLabel, todayIn, WINDOWS } from "@/lib/dates";
+import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
@@ -61,7 +62,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
   // Short previews for the "Jump to" links.
-  const openCount = sheet.filter((t) => t.players >= f.players).length;
+  const openCount = sheet.filter((t) => t.players >= f.players && Number(t.start.slice(11, 13)) >= f.range.from && Number(t.start.slice(11, 13)) < f.range.to).length;
   const jumpWeather = hours.length
     ? `${Math.min(...hours.map((h) => h.temp))}–${Math.max(...hours.map((h) => h.temp))}° · ${
         Math.max(...hours.map((h) => h.rain)) >= 30 ? `${Math.max(...hours.map((h) => h.rain))}% rain` : "dry"
@@ -215,25 +216,13 @@ export default async function CoursePage({ params, searchParams }: Props) {
                 </Link>
               ))}
             </nav>
-            <nav className="seg-links wins" aria-label="Time of day">
-              {WINDOWS.map((win) => {
-                const on = f.windows.includes(win.key);
-                const next = on ? f.windows.filter((k) => k !== win.key) : [...f.windows, win.key];
-                const t = WINDOWS.map((w) => w.key)
-                  .filter((k) => next.includes(k))
-                  .join(",");
-                return (
-                  <Link key={win.key} href={`/course/${c.id}?${filtersToQuery(f, { t: t || win.key })}#times`} aria-current={on}>
-                    {win.label} <small>{roomFor(win.hours[0], win.hours[1]).length}</small>
-                  </Link>
-                );
-              })}
-            </nav>
+            <TimeRangeNav path={`/course/${c.id}`} query={query} value={f.range} />
           </div>
 
           {WINDOWS.filter((win) => f.windows.includes(win.key)).map((win) => {
-            const slots = roomFor(win.hours[0], win.hours[1]);
-            const wx = rangeText(dayHours.filter((h) => h.hour >= win.hours[0] && h.hour < win.hours[1]));
+            const lo = Math.max(win.hours[0], f.range.from), hi = Math.min(win.hours[1], f.range.to);
+            const slots = roomFor(lo, hi);
+            const wx = rangeText(dayHours.filter((h) => h.hour >= lo && h.hour < hi));
             return (
               <div key={win.key} className="teeblock">
                 <div className="teeblock-head">
@@ -279,11 +268,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
             {verdict(hours) && <p className="verdict">{verdict(hours)}</p>}
             <HourlyRow
               hours={hours}
-              windows={f.windows}
+              windows={f.range}
               wind
               night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
             />
-            {Math.max(...hours.map((h) => h.rain)) >= 20 && <RainChart hours={hours} windows={f.windows} />}
+            {Math.max(...hours.map((h) => h.rain)) >= 20 && <RainChart hours={hours} windows={f.range} />}
           </>
         ) : (
           <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>

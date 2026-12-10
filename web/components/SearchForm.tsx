@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { addDays, dayLabel, WINDOWS, type TimeWindow } from "@/lib/dates";
+import { addDays, dayLabel, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
+import RangeSlider from "./RangeSlider";
 import { nearestRegion, REGIONS } from "@/lib/regions";
 import type { Parsed } from "@/lib/parse";
 
@@ -13,7 +14,7 @@ export type FormState = {
   lat: number | null;
   lng: number | null;
   date: string;
-  windows: TimeWindow[];
+  range: Range;
   players: number;
   maxPrice: number | null;
   holes: 9 | 18 | null;
@@ -75,9 +76,9 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
       change.date = p.date;
       chips.push({ key: "date", label: dayLabel(p.date, today) });
     }
-    if (p.window) {
-      change.windows = [p.window];
-      chips.push({ key: "window", label: WINDOWS.find((w) => w.key === p.window)!.label });
+    if (p.range) {
+      change.range = p.range;
+      chips.push({ key: "range", label: rangeLabel(p.range).label });
     }
     if (p.players) {
       change.players = p.players;
@@ -105,26 +106,18 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     setNote(chips.length ? "Here's what I understood. Tap one to undo it." : "Couldn't pick out a day, time or group size. Use the fields below.");
   }
 
-  // Time is multi-select: tap to add or remove a window, but always keep one.
-  function toggleWindow(k: TimeWindow) {
-    const has = f.windows.includes(k);
-    if (has && f.windows.length === 1) return;
-    const next = has ? f.windows.filter((x) => x !== k) : [...f.windows, k];
-    set({ windows: WINDOWS.map((w) => w.key).filter((x) => next.includes(x)) });
-  }
-
   function undo(key: keyof Parsed) {
     const defaults: Partial<FormState> = {
       origin: initial.origin,
       date: today,
-      windows: ["morning"],
+      range: ANY_TIME,
       players: 2,
       maxPrice: null,
       holes: null,
       maxDrive: null,
       sort: "recommended",
     };
-    const field = (key === "window" ? "windows" : key) as keyof FormState;
+    const field = (key === "window" ? "range" : key) as keyof FormState;
     set({ [field]: defaults[field] } as Partial<FormState>);
     setUnderstood((u) => u.filter((c) => c.key !== key));
   }
@@ -150,7 +143,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     : [];
 
   function query(): string {
-    const q = new URLSearchParams({ r: f.region, d: f.date, t: f.windows.join(","), p: String(f.players) });
+    const q = new URLSearchParams({ r: f.region, d: f.date, t: `${f.range.from}-${f.range.to}`, p: String(f.players) });
     if (f.origin === "here" && f.lat != null && f.lng != null) {
       q.set("lat", f.lat.toFixed(3));
       q.set("lng", f.lng.toFixed(3));
@@ -247,15 +240,8 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
         </div>
 
         <div className="field">
-          <span className="label">Time</span>
-          <div className="seg">
-            {WINDOWS.map((w) => (
-              <button type="button" key={w.key} aria-pressed={f.windows.includes(w.key)} onClick={() => toggleWindow(w.key)}>
-                {w.label}
-                <small>{w.text}</small>
-              </button>
-            ))}
-          </div>
+          <span className="label">Tee time</span>
+          <RangeSlider value={f.range} onCommit={(r) => set({ range: r })} />
         </div>
 
         <div className="field">

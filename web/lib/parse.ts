@@ -1,12 +1,13 @@
 // Rule-based reader for plain-English searches ("cheap but nice, 3 of us, after 4 Saturday").
 // Fills the same fields as the search form. An LLM parser can replace this on the
 // server later; this stays as the fallback.
-import { addDays, weekday, type TimeWindow } from "./dates.ts";
+import { addDays, weekday, WINDOWS, DAY_END, DAY_START, type Range, type TimeWindow } from "./dates.ts";
 import type { Origin } from "./regions.ts";
 
 export type Parsed = {
   date?: string;
   window?: TimeWindow;
+  range?: Range; // tee time hours; set whenever a time is understood
   players?: number;
   maxPrice?: number;
   holes?: 9 | 18;
@@ -41,6 +42,19 @@ export function parseQuery(text: string, today: string, origins: Origin[] = []):
   } else if (/\bmorning\b|\bearly\b|\bdawn\b|first tee/.test(t)) out.window = "morning";
   else if (/\bnoon\b|\blunch\b|\bmidday\b|\blate morning\b/.test(t)) out.window = "midday";
   else if (/\bafternoon\b/.test(t)) out.window = "afternoon";
+  const before = t.match(/\b(?:before|by|until)\s+(\d{1,2})(?::\d\d)?\s*(am|pm)?/);
+  if (after && !/\btwilight\b|\bevening\b|\bsunset\b|after work/.test(t)) {
+    let h = Number(after[1]);
+    if (after[2] === "pm" || (!after[2] && h < 7)) h += 12;
+    out.range = { from: Math.max(DAY_START, Math.min(h, DAY_END - 1)), to: DAY_END };
+  } else if (before) {
+    let h = Number(before[1]);
+    if (before[2] === "pm" || (!before[2] && h < 7)) h += 12;
+    out.range = { from: DAY_START, to: Math.max(DAY_START + 1, Math.min(h, DAY_END)) };
+  } else if (out.window) {
+    const w = WINDOWS.find((x) => x.key === out.window)!;
+    out.range = { from: w.hours[0], to: w.hours[1] };
+  }
 
   // Players
   const group = t.match(/\b(\d|one|two|three|four)\s+(?:of us|players?|people|guys|golfers|ppl)\b/);

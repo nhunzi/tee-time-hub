@@ -35,7 +35,7 @@ export const WINDOWS: { key: TimeWindow; label: string; hours: [number, number];
   { key: "morning", label: "Morning", hours: [6, 10], text: "6–10am" },
   { key: "midday", label: "Midday", hours: [10, 13], text: "10am–1pm" },
   { key: "afternoon", label: "Afternoon", hours: [13, 16], text: "1–4pm" },
-  { key: "twilight", label: "Twilight", hours: [16, 19], text: "after 4pm" },
+  { key: "twilight", label: "Twilight", hours: [16, 20], text: "after 4pm" },
 ];
 
 export function getWindow(key: string | undefined) {
@@ -64,7 +64,51 @@ export function defaultWhen(today: string, hour: number): { date: string; window
   return w ? { date: today, window: w.key } : { date: addDays(today, 1), window: "morning" };
 }
 
-export function inWindows(hour: number, windows: TimeWindow[]): boolean {
+// A tee time range in whole hours: from 2pm (14) up to 6pm (18), "to" not included.
+// The search uses a range; the four windows above stay for prices (twilight rate),
+// tee sheet groupings and tap counts.
+export type Range = { from: number; to: number };
+export const DAY_START = 6;
+export const DAY_END = 20;
+export const ANY_TIME: Range = { from: DAY_START, to: DAY_END };
+
+// URL form t=14-18. Older links with window names (t=morning,twilight) still work.
+export function readRange(v: string | undefined): Range | null {
+  const m = (v ?? "").match(/^(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    const from = Math.max(DAY_START, Math.min(Number(m[1]), DAY_END - 1));
+    const to = Math.min(DAY_END, Math.max(Number(m[2]), from + 1));
+    return { from, to };
+  }
+  const ws = WINDOWS.filter((w) => readWindows(v).includes(w.key));
+  return ws.length ? { from: ws[0].hours[0], to: ws[ws.length - 1].hours[1] } : null;
+}
+
+export function rangeWindows(r: Range): TimeWindow[] {
+  return WINDOWS.filter((w) => w.hours[0] < r.to && w.hours[1] > r.from).map((w) => w.key);
+}
+
+const ampm = (h: number) => (h === 12 ? "noon" : h === 24 ? "midnight" : h > 12 ? `${h - 12}pm` : `${h}am`);
+
+// "Any time", "After 4pm", "Before 10am", "2–6pm", "9am–1pm".
+export function rangeLabel(r: Range): { label: string; text: string } {
+  if (r.from <= DAY_START && r.to >= DAY_END) return { label: "Any time", text: "" };
+  if (r.to >= DAY_END) return { label: `After ${ampm(r.from)}`, text: "" };
+  if (r.from <= DAY_START) return { label: `Before ${ampm(r.to)}`, text: "" };
+  const a = ampm(r.from), b = ampm(r.to);
+  const same = (r.from < 12 && r.to < 12) || (r.from > 12 && r.to > 12);
+  return { label: same ? `${a.replace(/am|pm/, "")}–${b}` : `${a}–${b}`, text: "" };
+}
+
+// When nobody picks: the rest of today, from the next whole hour; once it's
+// past 6pm, all of tomorrow.
+export function autoWhen(today: string, hour: number): { date: string; range: Range } {
+  const from = Math.max(DAY_START, Math.ceil(hour));
+  return from <= DAY_END - 2 ? { date: today, range: { from, to: DAY_END } } : { date: addDays(today, 1), range: ANY_TIME };
+}
+
+export function inWindows(hour: number, windows: TimeWindow[] | Range): boolean {
+  if (!Array.isArray(windows)) return hour >= windows.from && hour < windows.to;
   return WINDOWS.some((w) => windows.includes(w.key) && hour >= w.hours[0] && hour < w.hours[1]);
 }
 

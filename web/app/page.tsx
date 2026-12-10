@@ -13,7 +13,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     lat: f.origin.key === "here" ? f.origin.lat : null,
     lng: f.origin.key === "here" ? f.origin.lng : null,
     date: f.date,
-    windows: f.windows,
+    range: f.range,
     players: f.players,
     maxPrice: f.maxPrice,
     holes: f.holes,
