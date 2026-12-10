@@ -223,7 +223,11 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
         {p.amount != null ? (
           <>
             <div className="price"><small>from </small>${p.amount}</div>
-            <div className="price-note">{p.label.toLowerCase().replace(/ rate$/, "")}</div>
+            {/* "Sample twilight rate" reads badly as one phrase: the kind of rate in words, "sample" as its own tag. */}
+            <div className="price-note">
+              {/^sample /i.test(p.label) && <span className="tag-sample-sm">Sample</span>}
+              {p.label.replace(/^sample /i, "").toLowerCase()}
+            </div>
           </>
         ) : (
           <div className="price-note">Rates not posted</div>

@@ -681,3 +681,5 @@ select { border-radius: var(--radius); }
 .row-head .row-name { display: block; }
 .row-wet { color: #2f6fb3; font-weight: 600; }
 .row-windy { color: var(--sun); font-weight: 600; }
+
+.tag-sample-sm { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px; background: #fdf3d8; color: var(--sun); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: 1px; }
