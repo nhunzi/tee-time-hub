@@ -530,3 +530,24 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
   max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .row-photo figcaption a, .photos figcaption a { color: inherit; text-decoration: none; }
+
+/* ---------- Course page as tabs (one section at a time) ---------- */
+.course[data-tab] .panel[id] { display: none; }
+.course[data-tab="times"] #times, .course[data-tab="weather"] #weather,
+.course[data-tab="course"] #course, .course[data-tab="reviews"] #reviews { display: block; }
+.course[data-tab="course"] .daypick, .course[data-tab="reviews"] .daypick { display: none; }
+.course .jump { margin-bottom: 0; }
+.course .jump a { flex: 1 1 0; min-width: 0; align-items: center; text-align: center; }
+.course .jump a small { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.course .jump a[aria-selected="true"] b { color: var(--green, var(--ink)); }
+.jump-lead { display: none; }
+
+/* One-line folds: label on the left, the gist on the right, details on tap. */
+.fold-row { border-top: 1px solid var(--rule); margin-top: 12px; }
+.fold-row > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 11px 0; }
+.fold-row > summary::-webkit-details-marker { display: none; }
+.fold-row > summary span { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); flex: none; }
+.fold-row > summary b { flex: 1; text-align: right; font-weight: 600; font-size: 14px; }
+.fold-row > summary::after { content: "⌄"; color: var(--muted); font-size: 14px; }
+.fold-row[open] > summary::after { content: "⌃"; }
+.fold-row[open] { padding-bottom: 10px; }

@@ -9,7 +9,7 @@ import { DayList, HourlyRow, RainChart, verdict } from "@/components/WeatherPart
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
-import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor, seasonText } from "@/lib/courses";
+import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
 import { addDays, dayLabel, todayIn, WINDOWS } from "@/lib/dates";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
@@ -104,7 +104,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   };
 
   return (
-    <div className="course">
+    <div className="course" data-tab={hasSheet ? "times" : "weather"}>
       <Link className="back" href={`/results?${query}`}>
         ← All courses
       </Link>
@@ -180,9 +180,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
             ? [{ id: "times", label: "Tee times", hint: openCount ? `${openCount} open for ${f.players}` : `None open for ${f.players}` }]
             : []),
           { id: "weather", label: "Weather", hint: jumpWeather },
-          { id: "course", label: "Course", hint: "Rates · scorecard · map" },
+          { id: "course", label: "Course", hint: [now.amount != null ? `$${now.amount}` : null, c.scorecard?.layouts[0]?.par ? `par ${c.scorecard.layouts[0].par}` : null].filter(Boolean).join(" · ") || "Rates · scorecard" },
           ...(key ? [{ id: "reviews", label: "Reviews", hint: "What golfers say" }] : []),
         ]}
+        initial={hasSheet ? "times" : "weather"}
       />
 
       {/* Day picker shared by tee times and weather. */}
@@ -289,7 +290,13 @@ export default async function CoursePage({ params, searchParams }: Props) {
         )}
 
         {sun && (
-          <div className="daylight-box">
+          <details className="fold-row">
+            <summary>
+              <span>Daylight</span>
+              <b>
+                Sunset {at(sun.sunset)} · tee off by {at(latestStart(sun, 18))} for 18
+              </b>
+            </summary>
             <ol className="daylight">
               <li>
                 <b>{at(sun.firstLight)}</b>
@@ -313,20 +320,25 @@ export default async function CoursePage({ params, searchParams }: Props) {
               </li>
             </ol>
             <p className="fine">
-              To finish before last light, tee off by <b>{at(latestStart(sun, 18))}</b> for 18 or <b>{at(latestStart(sun, 9))}</b> for 9.
-              First light: you can see a ball off the tee. Last light: the last time you can follow one in the air.
+              Tee off by <b>{at(latestStart(sun, 18))}</b> for 18 or <b>{at(latestStart(sun, 9))}</b> for 9 to finish before last light, the
+              last time you can follow a ball in the air.
             </p>
-          </div>
+          </details>
         )}
 
         {forecast && forecast.days.length > 0 && (
-          <>
-            <h3 className="sub">Next 7 days</h3>
+          <details className="fold-row">
+            <summary>
+              <span>Next 7 days</span>
+              <b>
+                {weekGist(forecast.days)}
+              </b>
+            </summary>
             <DayList days={forecast.days} todayLabel={(d) => dayLabel(d, today)} />
-          </>
+          </details>
         )}
         {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
-        <p className="fine">National Weather Service forecast. Radar from NOAA via Iowa State.</p>
+        <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
       </section>
 
       <section id="course" className="panel">
@@ -393,12 +405,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <h3 className="sub">Scorecard</h3>
         <Scorecard c={c} />
 
-        <h3 className="sub">Details</h3>
+        <h3 className="sub">Contact &amp; location</h3>
         <dl className="facts">
-          <dt>Holes</dt>
-          <dd>{layoutLabel(c)}</dd>
-          <dt>Season</dt>
-          <dd>{seasonText(c)}</dd>
           <dt>Booking</dt>
           <dd>
             {c.bookingMethod === "phone" ? "By phone" : c.bookingMethod === "walk-on" ? "Walk-on" : "Online"}
@@ -459,4 +467,12 @@ export default async function CoursePage({ params, searchParams }: Props) {
       )}
     </div>
   );
+}
+
+// One line for the folded 7-day forecast: the temperature range, and the wet days.
+function weekGist(days: { name: string; high: number | null; low: number | null; rain: number }[]): string {
+  const temps = days.flatMap((d) => [d.high, d.low]).filter((t): t is number => t != null);
+  const wet = days.filter((d) => d.rain >= 50).map((d) => d.name.slice(0, 3));
+  const range = temps.length ? `${Math.min(...temps)}–${Math.max(...temps)}°` : "";
+  return [range, wet.length ? `rain ${wet.join(", ")}` : "mostly dry"].filter(Boolean).join(" · ");
 }
