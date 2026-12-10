@@ -707,3 +707,10 @@ select { border-radius: var(--radius); }
 .wx-key .k-hours { display: inline-block; width: 22px; height: 3px; background: var(--brass); border-radius: 2px; }
 .wx-key .wind-arrow { transform: none !important; width: 22px; }
 .wx-key .k-wet { font-size: 11px; font-weight: 600; color: var(--ink); padding: 1px 5px; border: 1px solid var(--rule); border-radius: 6px; box-shadow: inset 0 -3px 0 #5b9bd0; }
+
+/* Label column at the start of an hourly row with wind. */
+.hr.hr-label { flex: 0 0 40px; justify-content: flex-end; padding-bottom: 6px; }
+.hr.hr-label .hr-wind { display: block; font-size: 10px; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); text-align: left; }
+.hr.hr-label + .hr .hr-heat { border-radius: 2px 0 0 2px; }
+.wx-place { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.wx > p.wx-place { margin: 2px 0 8px; }

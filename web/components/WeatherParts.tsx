@@ -98,6 +98,12 @@ export function WindArrow({ dir }: { dir: string }) {
 export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[] | Range; wind?: boolean; night?: (h: number) => boolean }) {
   return (
     <div className="hourly" role="list">
+      {/* With wind shown, a label column says what the arrows and numbers are. */}
+      {wind && (
+        <div className="hr hr-label" aria-hidden>
+          <span className="hr-wind">Wind<br />mph</span>
+        </div>
+      )}
       {hours.map((h) => (
         <div key={h.hour} role="listitem" className={`hr${inWindows(h.hour, windows) ? " in" : ""}`}>
           <span className="hr-time">{hourLabel(h.hour)}</span>

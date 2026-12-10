@@ -6,7 +6,7 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, HourlyRow, RainChart, verdict, WindArrow } from "@/components/WeatherParts";
+import { DayList, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -265,9 +265,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
               wind
               night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
             />
-            <p className="wind-key">
-              <WindArrow dir="N" /> Wind in mph. The arrow points the way it blows.
-            </p>
             {Math.max(...hours.map((h) => h.rain)) >= 20 && <RainChart hours={hours} windows={f.range} />}
           </>
         ) : (
