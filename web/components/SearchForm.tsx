@@ -236,7 +236,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
 
         <div className="field">
           <span className="label">Day</span>
-          <div className="seg">
+          <div className="seg days">
             {days.map((d) => (
               <button type="button" key={d} aria-pressed={f.date === d} onClick={() => set({ date: d })}>
                 {d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}

@@ -564,3 +564,8 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .home-form .more-filters { border-top: 1px solid var(--rule); }
 .home-form .more-filters[open] .field { margin-top: 6px; }
 .ask-note:empty { display: none; }
+/* Rows fit the screen exactly: nothing to drag sideways. */
+.home-form .seg { overflow: visible; }
+.home-form .seg button { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
+.home-form .seg.days button { font-size: 14px; }
+.home-form .seg.days button small { font-size: 11px; }
