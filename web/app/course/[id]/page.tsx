@@ -197,10 +197,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </nav>
 
       {hasSheet && (
-        <section id="times" className="panel">
-          <div className="panel-head">
-            <h2>Tee times</h2>
-          </div>
+        <section id="times" className="panel" aria-label="Tee times">
 
           <div className="filters">
             <nav className="seg-links" aria-label="Players">
