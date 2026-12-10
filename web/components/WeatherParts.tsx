@@ -110,30 +110,21 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
   const feels = hours.some((h) => Math.abs(h.feels - h.temp) >= 3);
   return (
     <div className="hourly" role="list">
-      {/* A label column says what the smaller rows are. */}
-      {(wind || feels) && (
-        <div className="hr hr-label" aria-hidden>
-          <span className="hr-time ghost">0a</span>
-          <span className="ghost-icon" />
-          <span className="hr-temp ghost">0°</span>
-          {feels && <span className="hr-feels">Feels</span>}
-          <span className="hr-heat ghost" />
-          <span className="hr-rain" />
-          {wind && <span className="hr-wind">Wind</span>}
-        </div>
-      )}
-      {hours.map((h) => (
+      {/* The first hour names its small rows ("feels 25°", "3 mph"); the rest show numbers only.
+          (A separate label column left an empty block at the left of the row.) */}
+      {hours.map((h, i) => (
         <div key={h.hour} role="listitem" className={`hr${marked.has(h.hour) ? " in" : ""}`}>
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
-          {feels && <span className={`hr-feels${Math.abs(h.feels - h.temp) >= 3 ? " diff" : ""}`}>{h.feels}°</span>}
+          {feels && <span className={`hr-feels${Math.abs(h.feels - h.temp) >= 3 ? " diff" : ""}`}>{i === 0 && <small>feels </small>}{h.feels}°</span>}
           <span className="hr-heat" style={{ background: tempColor(h.temp) }} />
           <span className={`hr-rain${h.rain >= RAIN_FLAG ? " wet" : ""}`}>{h.rain >= 20 ? `${h.rain}%` : ""}</span>
           {wind && (
             <span className="hr-wind">
               <WindArrow dir={h.dir} />
               {h.wind}
+              {i === 0 && <small> mph</small>}
             </span>
           )}
         </div>

@@ -737,3 +737,7 @@ ol.days { max-width: 560px; }
 .hr-label .hr-feels, .hr.hr-label .hr-wind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); line-height: 14px; }
 .hr.hr-label .hr-wind { min-height: 14px; }
 .wx-feels { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* First hour carries the units, so it's a little wider. */
+.hourly .hr:first-child { flex-basis: 64px; }
+.hr-feels small, .hr-wind small { font-size: 10px; font-weight: 400; color: var(--muted); }

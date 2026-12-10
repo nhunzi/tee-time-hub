@@ -145,8 +145,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <SkyIcon sky={sky} />
               <span className="wx-line">
                 <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b>
-                {/* One "feels" number: the coldest it feels in the cold, the hottest in the heat. */}
-                {feelsDiff && <span className="wx-feels">feels {fHi > hi ? fHi : fLo}°</span>}
+                {/* Feels-like range, beside the thermometer range, when wind chill or heat changes it. */}
+                {feelsDiff && <span className="wx-feels">feels {fLo === fHi ? `${fHi}°` : `${fLo}–${fHi}°`}</span>}
                 {/* One tag: rain if likely, else wind if strong, else dry. The hourly row has the rest. */}
                 {rain >= 20 ? (
                   <span className="wx-wet">{rain}% rain</span>
