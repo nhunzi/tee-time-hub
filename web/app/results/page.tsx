@@ -1,4 +1,5 @@
 import HidePast from "@/components/HidePast";
+import ScrollHours from "@/components/ScrollHours";
 import Link from "next/link";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -15,6 +16,9 @@ import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import { clockIn, sunTimes } from "@/lib/sun";
+
+// Local hour (0-23) of a moment, for drawing the moon after sunset.
+const sunHour = (d: Date, timeZone: string) => Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(d));
 
 const FIRST = 10; // courses shown before "Show more"
 
@@ -67,6 +71,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   return (
     <>
       <HidePast timeZone={f.region.timeZone} />
+      <ScrollHours />
       {/* The whole search as one tappable bar: tap to change anything. */}
       <Link href={`/?${query}`} className="searchbar">
         <span className="searchbar-text">
@@ -155,7 +160,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                               </span>
               <span className="wx-more">Hourly</span>
             </summary>
-            <HourlyRow hours={strip} windows={f.range} wind />
+            <HourlyRow
+              hours={strip}
+              windows={f.range}
+              wind
+              night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
+            />
             <p className="wx-place">Near {f.origin.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
           </details>
         );
