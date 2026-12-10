@@ -700,3 +700,10 @@ select { border-radius: var(--radius); }
 /* Scorecard folded to one line. */
 .sc-fold > summary { font-weight: 600; }
 .sc-fold .sc-more { font-weight: 400; color: var(--green); }
+
+/* Key under the results hourly row: one short line per symbol. */
+.wx-key { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.wx-key li { display: flex; align-items: center; gap: 8px; }
+.wx-key .k-hours { display: inline-block; width: 22px; height: 3px; background: var(--brass); border-radius: 2px; }
+.wx-key .wind-arrow { transform: none !important; width: 22px; }
+.wx-key .k-wet { font-size: 11px; font-weight: 600; color: var(--ink); padding: 1px 5px; border: 1px solid var(--rule); border-radius: 6px; box-shadow: inset 0 -3px 0 #5b9bd0; }

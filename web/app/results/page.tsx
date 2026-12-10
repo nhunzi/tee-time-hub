@@ -11,7 +11,7 @@ import ShowMoreRows from "@/components/ShowMoreRows";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
 import CourseRating from "@/components/CourseRating";
-import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
+import { HourlyRow, SkyIcon, tempColor, WindArrow } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import { clockIn, sunTimes } from "@/lib/sun";
@@ -151,7 +151,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <span className="wx-more">Hourly</span>
             </summary>
             <HourlyRow hours={strip} windows={f.range} wind />
-            <p className="small muted">Near {f.origin.label}. Your tee time is underlined. Blue line under a tee time below: rain likely.</p>
+            <ul className="wx-key">
+              <li>Forecast for {f.origin.label}, where you're starting from.</li>
+              <li><span className="k-hours" /> The hours you searched.</li>
+              <li><WindArrow dir="N" /> Wind in mph, pointing the way it blows.</li>
+              <li><span className="k-wet">2:10p</span> Rain likely at that tee time.</li>
+            </ul>
           </details>
         );
       })()}
