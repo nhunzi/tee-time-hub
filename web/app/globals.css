@@ -686,3 +686,17 @@ select { border-radius: var(--radius); }
 
 /* Twilight rate under the day rate on a results card. */
 .price-twi { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--green); white-space: nowrap; }
+
+/* Course header facts in one line (replaces the three stat boxes). */
+.c-facts { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+.c-facts b { font: 700 22px var(--serif), sans-serif; color: var(--ink); }
+.c-facts .dot { margin: 0 8px; }
+.c-facts .c-closed { font-weight: 600; color: var(--flag); }
+.course #cp-hero .photos img { height: 160px; }
+/* Wind unit and key. */
+.hr-wind small { font-size: 10px; margin-left: 1px; }
+.wind-key { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.wind-key .wind-arrow { transform: none !important; }
+/* Scorecard folded to one line. */
+.sc-fold > summary { font-weight: 600; }
+.sc-fold .sc-more { font-weight: 400; color: var(--green); }

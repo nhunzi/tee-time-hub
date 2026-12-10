@@ -21,14 +21,7 @@ export default function Scorecard({ c }: { c: Course }) {
     <>
       {d && (
         <p className="level-line">
-          <b className={`level lv-${d.level}`}>{LEVELS[d.level].label}</b> {LEVELS[d.level].plain}
-          {d.tee ? (
-            <>
-              : from the {d.tee.name} tees ({yds(d.tee.yards)} yds), course rating {d.tee.rating}, slope {d.tee.slope}. An average course has a slope of 113.
-            </>
-          ) : (
-            "."
-          )}
+          <b className={`level lv-${d.level}`}>{LEVELS[d.level].label}</b> {LEVELS[d.level].plain}.
         </p>
       )}
       {sc.layouts.map((l, i) => {
@@ -42,6 +35,10 @@ export default function Scorecard({ c }: { c: Course }) {
           <div className="sc-layout" key={l.ogId}>
             {sc.layouts.length > 1 && <h4>{l.name || (i === 0 ? "Main course" : `Course ${i + 1}`)}</h4>}
             {l.tees.length > 0 ? (
+              <details className="fold sc-fold">
+                <summary>
+                  {ref ? `${ref.name} tees · ${yds(ref.yards)} yds · par ${ref.par ?? l.par ?? "–"}${ref.slope ? ` · slope ${ref.slope}` : ""}` : `${l.tees.length} tees`}
+                </summary>
               <table className="sc-tees">
                 <thead>
                   <tr><th>Tee</th><th>Yards</th><th>Par</th><th>Rating</th><th>Slope</th></tr>
@@ -58,6 +55,8 @@ export default function Scorecard({ c }: { c: Course }) {
                   ))}
                 </tbody>
               </table>
+              <p className="fine">Slope: 113 is an average course; higher plays harder.</p>
+              </details>
             ) : (
               <p className="fine">No tee details{l.par ? `; par ${l.par}` : ""}.</p>
             )}

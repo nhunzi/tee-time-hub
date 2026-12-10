@@ -6,7 +6,7 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
+import { DayList, HourlyRow, RainChart, verdict, WindArrow } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -125,39 +125,24 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <header className="c-head">
         <h1>{c.name}</h1>
         <p className="c-sub">
-          {c.city} · {layoutLabel(c)} · {c.access}
+          {c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}
           {lv && <> · <a href="#course" className={`level lv-${lv}`}>{LEVELS[lv].label}</a></>}
           <span id="cp-rating" />
         </p>
 
-        <dl className="c-stats">
-          <div>
-            <dt>Green fee</dt>
-            <dd>
-              {now.amount != null ? (
-                <>
-                  ${now.amount}
-                  <small> / player</small>
-                </>
-              ) : (
-                <small>Not posted</small>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Drive</dt>
-            <dd>
-              {drive}
-              <small> min</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Season</dt>
-            <dd className={open ? "ok" : "off"}>
-              <small>{open ? "Open" : "Closed now"}</small>
-            </dd>
-          </div>
-        </dl>
+        <p className="c-facts">
+          <b>{now.amount != null ? `$${now.amount}` : "Rates not posted"}</b>
+          {now.amount != null && <small> / player</small>}
+          <span className="dot">·</span>
+          <b>{drive}</b>
+          <small> min drive</small>
+          {!open && (
+            <>
+              <span className="dot">·</span>
+              <span className="c-closed">Closed now</span>
+            </>
+          )}
+        </p>
 
         <div className="c-actions">
           {book.href ? (
@@ -280,6 +265,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
               wind
               night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
             />
+            <p className="wind-key">
+              <WindArrow dir="N" /> Wind in mph. The arrow points the way it blows.
+            </p>
             {Math.max(...hours.map((h) => h.rain)) >= 20 && <RainChart hours={hours} windows={f.range} />}
           </>
         ) : (
