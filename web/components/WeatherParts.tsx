@@ -96,8 +96,16 @@ export function WindArrow({ dir }: { dir: string }) {
   );
 }
 
+// Mark the searched hours only when they're a real slice of the day. With no time picked
+// (or most of the day picked) every column would be tinted, which marks nothing.
+export function markedHours(hours: Hour[], windows: TimeWindow[] | Range): Set<number> {
+  const on = hours.filter((h) => inWindows(h.hour, windows)).map((h) => h.hour);
+  return on.length > 0 && on.length <= hours.length * 0.6 ? new Set(on) : new Set();
+}
+
 // Hour by hour: time, sky, temperature, rain chance when it matters, and (optionally) wind.
 export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[] | Range; wind?: boolean; night?: (h: number) => boolean }) {
+  const marked = markedHours(hours, windows);
   return (
     <div className="hourly" role="list">
       {/* With wind shown, a label column says what the arrows and numbers are. */}
@@ -107,7 +115,7 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
         </div>
       )}
       {hours.map((h) => (
-        <div key={h.hour} role="listitem" className={`hr${inWindows(h.hour, windows) ? " in" : ""}`}>
+        <div key={h.hour} role="listitem" className={`hr${marked.has(h.hour) ? " in" : ""}`}>
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
@@ -133,7 +141,8 @@ export function RainChart({ hours, windows }: { hours: Hour[]; windows: TimeWind
   const y = (r: number) => top + (1 - r / 100) * (H - top - bottom);
   const line = hours.map((h, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(h.rain).toFixed(1)}`).join("");
   const area = `${line}L${W},${H - bottom}L0,${H - bottom}Z`;
-  const shaded = hours.map((h, i) => ({ i, on: inWindows(h.hour, windows) })).filter((s) => s.on);
+  const marked = markedHours(hours, windows);
+  const shaded = hours.map((h, i) => ({ i, on: marked.has(h.hour) })).filter((s) => s.on);
   const step = W / (hours.length - 1);
   return (
     <figure className="rain-chart">
@@ -146,7 +155,7 @@ export function RainChart({ hours, windows }: { hours: Hour[]; windows: TimeWind
         <path d={line} className="rc-line" />
         {hours.map((h, i) => (i % 3 === 0 ? <text key={h.hour} x={x(i)} y={H - 4} textAnchor={i === 0 ? "start" : "middle"}>{hourLabel(h.hour)}</text> : null))}
       </svg>
-      <figcaption className="small muted">Chance of rain by hour. Shaded: your tee time.</figcaption>
+      <figcaption className="small muted">Chance of rain by hour.{shaded.length > 0 && " Shaded: your tee time."}</figcaption>
     </figure>
   );
 }
