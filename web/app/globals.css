@@ -606,3 +606,13 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .radar-now em { font-style: normal; font-weight: 500; }
 .radar-now em.dry { color: var(--green); }
 .radar-now em.wet { color: #2f6fb3; }
+
+/* Daylight icons row */
+.suntimes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.suntimes li { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--muted); }
+.suntimes li svg { color: var(--rule-strong); opacity: 0.6; margin-bottom: 2px; }
+.suntimes b { font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.suntimes span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.suntimes li.first b, .suntimes li.last b { font-weight: 500; color: var(--muted); }
+.week-sec { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.daylight-sec { padding-top: 14px; border-top: 1px solid var(--rule); }

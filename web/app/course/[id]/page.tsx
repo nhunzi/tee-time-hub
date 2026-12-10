@@ -59,7 +59,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const at = (d: Date) => clockIn(d, region.timeZone);
   const localHour = (d: Date) =>
     Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: region.timeZone }).format(d));
-  const hourOf = (d: Date) => localHour(d) + d.getUTCMinutes() / 60;
   const localDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: region.timeZone }).format(d);
   // Each radar hour carries the forecast rain chance at the course, so an empty map reads as "dry", not "broken".
   const frames = (key ? await radarFrames(region.timeZone) : []).map((fr) => {
@@ -289,20 +288,15 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {sun && (
           <section className="daylight-sec">
             <h3 className="mini-head">Daylight</h3>
-            <SunBand sun={sun} at={at} hourOf={hourOf} now={f.date === today ? hourOf(new Date()) : undefined} />
+            <SunBand sun={sun} at={at} />
           </section>
         )}
 
         {forecast && forecast.days.length > 0 && (
-          <details className="fold-row">
-            <summary>
-              <span>Next 7 days</span>
-              <b>
-                {weekGist(forecast.days)}
-              </b>
-            </summary>
+          <section className="week-sec">
+            <h3 className="mini-head">Next 7 days</h3>
             <DayList days={forecast.days} todayLabel={(d) => dayLabel(d, today)} />
-          </details>
+          </section>
         )}
         {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
         <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
@@ -434,12 +428,4 @@ export default async function CoursePage({ params, searchParams }: Props) {
       )}
     </div>
   );
-}
-
-// One line for the folded 7-day forecast: the temperature range, and the wet days.
-function weekGist(days: { name: string; high: number | null; low: number | null; rain: number }[]): string {
-  const temps = days.flatMap((d) => [d.high, d.low]).filter((t): t is number => t != null);
-  const wet = days.filter((d) => d.rain >= 50).map((d) => d.name.slice(0, 3));
-  const range = temps.length ? `${Math.min(...temps)}–${Math.max(...temps)}°` : "";
-  return [range, wet.length ? `rain ${wet.join(", ")}` : "mostly dry"].filter(Boolean).join(" · ");
 }
