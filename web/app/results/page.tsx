@@ -7,6 +7,7 @@ import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/cours
 import { addDays, dayLabel, defaultWhen, hourIn, todayIn, WINDOWS, windowsLabel } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
+import CloseOnOutside from "@/components/CloseOnOutside";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
@@ -114,7 +115,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       )}
 
       <div className="bar">
-        <details className="sortmenu">
+        <details className="sortmenu" data-dismiss>
           <summary>
             <span className="sortmenu-k">Sort</span> <b>{SORT_LABEL[f.sort]}</b>
             <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
@@ -137,6 +138,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             })}
           </div>
         </details>
+        <CloseOnOutside />
         <span className="bar-count">{results.length} course{results.length === 1 ? "" : "s"}</span>
         <nav className="toggle" aria-label="View">
           <Link href={`/results?${query}`} aria-current={view === "list"}>List</Link>
