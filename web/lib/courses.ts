@@ -76,7 +76,7 @@ export function priceFor(c: Course, date: string, windows: TimeWindow | TimeWind
   const list = Array.isArray(windows) ? windows : [windows];
   const p = c.price;
   if (!p.kind) return { amount: null, kind: null, label: "Rates not posted", twilight: null, best: null };
-  const pre = p.kind === "sample" ? "Sample " : "";
+  const pre = "";
   const weekend = isWeekend(date);
   const standard = (weekend ? p.weekend : p.weekday) ?? p.low ?? null;
   const twilight = list.includes("twilight") && p.twilight && (standard == null || p.twilight < standard) ? p.twilight : null;

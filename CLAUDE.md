@@ -22,7 +22,7 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 - **Look: "Fairway" (Dec 2026).** Light page (#f6f8f4), dark green ink (#13261a), one fairway green (#1f7a3e) for everything tappable, 10px corners. Bricolage Grotesque for names and headlines, Public Sans for the rest. Tokens live at the top of `web/app/globals.css`.
 - **Region-agnostic code, one region served.** Nothing hard-coded to one city, but v1 serves only the Capital Region of New York.
 - **Accurate data or say so. No estimates.** Prices come only from a course's own published rates, with source and date checked. A course without them shows "Rates not posted". Closed-for-season courses say so.
-- **Sample tee times are for demos only.** `web/lib/sampleTeeTimes.ts` makes up a week of tee times when `SAMPLE_TEE_TIMES=1`. Every screen showing them says they are samples. While Nick is showing the site to people (Dec 2026), they are on in Production too, by his decision; turn them off in Production (Vercel env var) before any real launch or promotion.
+- **Sample tee times are for demos only.** `web/lib/sampleTeeTimes.ts` makes up a week of tee times when `SAMPLE_TEE_TIMES=1`. Sample tee times and prices are not labeled on screen (Nick, Dec 2026: the site is not public yet). Turning samples off removes all of them, so nothing made up reaches a real launch. While Nick is showing the site to people (Dec 2026), they are on in Production too, by his decision; turn them off in Production (Vercel env var) before any real launch or promotion.
 - **Rankings are never for sale.** Paid features are labeled and shown apart from the list; they never change the Recommended order.
 
 ## Known problems to fix before launch

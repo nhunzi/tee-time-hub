@@ -132,7 +132,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
         <dl className="c-stats">
           <div>
-            <dt>{now.kind === "sample" ? "Sample price" : "Green fee"}</dt>
+            <dt>Green fee</dt>
             <dd>
               {now.amount != null ? (
                 <>
@@ -213,7 +213,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <section id="times" className="panel">
           <div className="panel-head">
             <h2>Tee times</h2>
-            <span className="tag-sample">Sample times</span>
           </div>
 
           <div className="filters">
@@ -310,7 +309,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           <h2>The course</h2>
         </div>
 
-        <h3 className="sub">Green fees{p.kind === "sample" ? " (sample, not real)" : ""}</h3>
+        <h3 className="sub">Green fees</h3>
         {p.kind ? (
           <>
             <ul className="rates">

@@ -8,7 +8,6 @@ import { filtersToQuery, readFilters, search, type Filters, type Result, type So
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import CloseOnOutside from "@/components/CloseOnOutside";
 import ShowMoreRows from "@/components/ShowMoreRows";
-import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
 import CourseRating from "@/components/CourseRating";
@@ -157,7 +156,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         );
       })()}
 
-      {sampleTeeTimesOn() && <SampleNotice />}
 
       {results.length > 0 && openCount === 0 && (
         <div className="notice">
@@ -223,11 +221,7 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
         {p.amount != null ? (
           <>
             <div className="price">${p.amount}</div>
-            {/* The kind of rate in words; "sample" as its own tag. */}
-            <div className="price-note">
-              {/^sample /i.test(p.label) && <span className="tag-sample-sm">Sample</span>}
-              {p.label.replace(/^sample /i, "").toLowerCase()}
-            </div>
+            <div className="price-note">{p.label.toLowerCase()}</div>
             {p.twilight != null && <div className="price-twi">${p.twilight} after 4pm</div>}
           </>
         ) : (
