@@ -723,7 +723,7 @@ select { border-radius: var(--radius); }
 ol.days { max-width: 560px; }
 
 /* Players and Holes side by side on the home page. */
-.field-pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.field-pair { display: grid; grid-template-columns: 1fr; gap: 0; }
 .field-pair .field { min-width: 0; }
 .field-pair .seg { display: flex; }
 .field-pair .seg button { flex: 1; min-width: 0; padding-left: 0; padding-right: 0; }

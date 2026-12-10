@@ -244,7 +244,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           <RangeSlider value={f.range} onCommit={(r) => set({ range: r })} />
         </div>
 
-        {/* Players and holes share a row: both are quick taps. */}
+        {/* Players, then holes, each on its own row. */}
         <div className="field-pair">
           <div className="field">
             <span className="label">Players</span>
