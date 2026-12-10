@@ -675,3 +675,9 @@ select { border-radius: var(--radius); }
 .toggle { border-radius: var(--radius); overflow: hidden; border-color: var(--green); }
 .toggle a[aria-current="true"] { background: var(--green); color: #fff; }
 .ask input::placeholder { font-size: 15px; color: #6b776e; }
+
+/* Results cards, decluttered */
+.row-head { grid-column: 1 / -1; }
+.row-head .row-name { display: block; }
+.row-wet { color: #2f6fb3; font-weight: 600; }
+.row-windy { color: var(--sun); font-weight: 600; }

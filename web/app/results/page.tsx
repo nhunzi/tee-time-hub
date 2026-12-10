@@ -14,7 +14,6 @@ import CoursePhoto from "@/components/CoursePhoto";
 import CourseRating from "@/components/CourseRating";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
-import { weatherText } from "@/lib/weather";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import { clockIn, sunTimes } from "@/lib/sun";
 
@@ -195,28 +194,36 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
   const p = r.price;
   const players = f.players;
   const lv = difficulty(c)?.level;
+  // The reason line skips what the card already shows: the twilight rate (under the price) and the weather (beside the drive).
+  const reason = r.reason
+    ?.split(" · ")
+    .filter((part) => !/twilight rate|rain|wind|calm|dry/i.test(part))
+    .join(" · ");
   return (
     <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
-      <div>
+      {/* The name gets the full width, so it rarely wraps. */}
+      <div className="row-head">
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
         {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos />}
-        <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
+      </div>
+      <div>
+        {/* Every listed course is public, so access is only said when it isn't plain "Public". */}
+        <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
-          {r.open && r.weather && <span>{weatherText(r.weather)}</span>}
+          {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}
+          {r.open && r.weather && r.weather.rain >= 30 && <span className="row-wet">{r.weather.rain}% rain</span>}
+          {r.open && r.weather && r.weather.wind >= 13 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
         {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} />}
-        {r.open ? r.reason && <div className="row-reason">{r.reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
+        {r.open ? reason && <div className="row-reason">{reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">
         {p.amount != null ? (
           <>
             <div className="price"><small>from </small>${p.amount}</div>
-            <div className="price-note">
-              {p.label.toLowerCase()}
-              {players > 1 ? ` · $${p.amount * players} for ${players}` : ""}
-            </div>
+            <div className="price-note">{p.label.toLowerCase().replace(/ rate$/, "")}</div>
           </>
         ) : (
           <div className="price-note">Rates not posted</div>
