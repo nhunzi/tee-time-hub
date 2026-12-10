@@ -142,13 +142,25 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             <summary>
               <SkyIcon sky={sky} />
               <span className="wx-line">
-                <b>{lo}°</b>
-                <span className="wx-range" style={{ background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} />
-                <b>{hi}°</b>
-                <span className={rain >= 20 ? "wx-wet" : "wx-dry"}>{rain >= 20 ? `${rain}% rain` : "Dry"}</span>
-                <span className={wind >= 13 ? "wx-windy" : "wx-calm"}>{wind >= 13 ? `Wind ${wind} mph` : "Light wind"}</span>
+                {lo === hi ? (
+                  <b>{hi}°</b>
+                ) : (
+                  <>
+                    <b>{lo}°</b>
+                    <span className="wx-range" style={{ background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} />
+                    <b>{hi}°</b>
+                  </>
+                )}
+                {/* One tag: rain if likely, else wind if strong, else dry. The hourly row has the rest. */}
+                {rain >= 20 ? (
+                  <span className="wx-wet">{rain}% rain</span>
+                ) : wind >= 13 ? (
+                  <span className="wx-windy">Wind {wind} mph</span>
+                ) : (
+                  <span className="wx-dry">Dry</span>
+                )}
                               </span>
-              <span className="wx-more">Hourly</span>
+              <span className="wx-more">Hourly forecast</span>
             </summary>
             <HourlyRow hours={strip} windows={f.range} wind />
             <p className="wx-place">Near {f.origin.label}</p>
