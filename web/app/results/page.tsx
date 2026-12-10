@@ -155,7 +155,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <li>Forecast for {f.origin.label}, where you're starting from.</li>
               <li><span className="k-hours" /> The hours you searched.</li>
               <li><WindArrow dir="N" /> Wind in mph, pointing the way it blows.</li>
-              <li><span className="k-wet">2:10p</span> Rain likely at that tee time.</li>
             </ul>
           </details>
         );
