@@ -1,3 +1,4 @@
+import HidePast from "@/components/HidePast";
 import Link from "next/link";
 import PlotMap from "@/components/PlotMap";
 import ResultsMap from "@/components/ResultsMap";
@@ -70,6 +71,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
   return (
     <>
+      <HidePast timeZone={f.region.timeZone} />
       {/* The whole search as one tappable bar: tap to change anything. */}
       <Link href={`/?${query}`} className="searchbar">
         <span className="searchbar-text">

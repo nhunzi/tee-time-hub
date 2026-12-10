@@ -27,7 +27,7 @@ export default function TimeChips({ times, hours, href, show = 4 }: { times: Tee
   return (
     <div className="times">
       {times.slice(0, show).map((t) => (
-        <Link key={t.start} href={href} className={`time${weatherClass(hours, t.start)}`} title={weatherTitle(hours, t.start)}>
+        <Link key={t.start} data-start={t.start} href={href} className={`time${weatherClass(hours, t.start)}`} title={weatherTitle(hours, t.start)}>
           {clock(t.start)}
         </Link>
       ))}

@@ -32,6 +32,11 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
         });
         const { AdvancedMarkerElement, PinElement } = (await gm.importLibrary("marker")) as google.maps.MarkerLibrary;
         new AdvancedMarkerElement({ map, position: { lat, lng }, title: name, content: new PinElement({ background: "#2c5a3c", borderColor: "#1d231f", glyphColor: "#f4f1e8" }).element });
+        // Name the pin, so it's clear where the course is.
+        const tag = document.createElement("div");
+        tag.className = "radar-pin-tag";
+        tag.textContent = name;
+        new AdvancedMarkerElement({ map, position: { lat, lng }, content: tag, zIndex: 1 });
         layers.current = frames.map((f, i) => {
           const layer = new gm.ImageMapType({
             getTileUrl: (c, z) => f.tiles.replace("{z}", String(z)).replace("{x}", String(c.x)).replace("{y}", String(c.y)),
@@ -83,6 +88,7 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
         </b>
         <span className="radar-key" aria-hidden="true"><i /> light → heavy rain</span>
       </div>
+      <p className="radar-help">Tap an hour to see the forecast for that time, or press play.</p>
       <div className="radar-bar">
         <button
           type="button"

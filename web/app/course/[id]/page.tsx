@@ -1,3 +1,4 @@
+import HidePast from "@/components/HidePast";
 import Link from "next/link";
 import JumpNav from "@/components/JumpNav";
 import Scorecard from "@/components/Scorecard";
@@ -65,7 +66,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
     const d = new Date(fr.time);
     const h = forecast?.hours.find((x) => x.date === localDate(d) && x.hour === localHour(d));
     return { ...fr, rain: h?.rain };
-  });
+  }).filter((fr) => fr.kind === "live" || (localHour(new Date(fr.time)) >= 6 && localHour(new Date(fr.time)) <= 20)); // golf hours only
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
   // Short previews for the "Jump to" links.
@@ -86,7 +87,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
     const ck = clock(t.start);
     const wet = weatherClass(dayHours, t.start).includes("wet");
     return (
-      <li key={t.start}>
+      <li key={t.start} data-start={t.start}>
         <TrackedLink className={`teecard${wet ? " wet" : ""}`} href={t.bookUrl} newTab tap={tap("book")}>
           <span className="tc-time">
             {ck.slice(0, -1)}
@@ -113,6 +114,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
   return (
     <div className="course" data-tab={hasSheet ? "times" : "weather"}>
+      <HidePast timeZone={region.timeZone} />
       <Link className="back" href={`/results?${query}`}>
         ← All courses
       </Link>
@@ -292,10 +294,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
           </section>
         )}
 
-        {forecast && forecast.days.length > 0 && (
+        {/* The weather service's forecast can still start with last night's period just after midnight: skip past days. */}
+        {forecast && forecast.days.some((d) => d.date >= today) && (
           <section className="week-sec">
             <h3 className="mini-head">Next 7 days</h3>
-            <DayList days={forecast.days} todayLabel={(d) => dayLabel(d, today)} />
+            <DayList days={forecast.days.filter((d) => d.date >= today)} todayLabel={(d) => dayLabel(d, today)} />
           </section>
         )}
         {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} />}
