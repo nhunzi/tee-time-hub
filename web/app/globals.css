@@ -683,3 +683,6 @@ select { border-radius: var(--radius); }
 .row-windy { color: var(--sun); font-weight: 600; }
 
 .tag-sample-sm { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px; background: #fdf3d8; color: var(--sun); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: 1px; }
+
+/* Twilight rate under the day rate on a results card. */
+.price-twi { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--green); white-space: nowrap; }

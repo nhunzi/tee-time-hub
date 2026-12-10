@@ -66,22 +66,24 @@ export function coursesIn(region: string): Course[] {
   return COURSES.filter((c) => c.region === region && c.lat != null);
 }
 
-// The green fee that applies on a given day and time, as precisely as the data allows.
-// Several windows: the cheapest rate that applies to any of them ("from $X").
-export function priceFor(c: Course, date: string, windows: TimeWindow | TimeWindow[]): { amount: number | null; kind: Price["kind"]; label: string } {
-  if (Array.isArray(windows)) {
-    const all = windows.map((w) => priceFor(c, date, w));
-    return all.reduce((a, b) => (b.amount != null && (a.amount == null || b.amount < a.amount) ? b : a));
-  }
-  const window = windows;
+// The green fee for a day: the course's standard weekday or weekend rate, which is what
+// most tee times in the hours cost. When the hours reach twilight and the course posts a
+// cheaper twilight rate, that comes along separately ("$39 after 4pm"). `best` is the
+// lowest price actually on offer in the hours, used for sorting and the price limit.
+export type DayPrice = { amount: number | null; kind: Price["kind"]; label: string; twilight: number | null; best: number | null };
+
+export function priceFor(c: Course, date: string, windows: TimeWindow | TimeWindow[]): DayPrice {
+  const list = Array.isArray(windows) ? windows : [windows];
   const p = c.price;
-  if (p.kind) {
-    const pre = p.kind === "sample" ? "Sample " : "";
-    if (window === "twilight" && p.twilight) return { amount: p.twilight, kind: p.kind, label: `${pre}twilight rate` };
-    const amount = (isWeekend(date) ? p.weekend : p.weekday) ?? p.low;
-    return { amount, kind: p.kind, label: `${pre}${isWeekend(date) ? "weekend" : "weekday"} rate` };
-  }
-  return { amount: null, kind: null, label: "Rates not posted" };
+  if (!p.kind) return { amount: null, kind: null, label: "Rates not posted", twilight: null, best: null };
+  const pre = p.kind === "sample" ? "Sample " : "";
+  const weekend = isWeekend(date);
+  const standard = (weekend ? p.weekend : p.weekday) ?? p.low ?? null;
+  const twilight = list.includes("twilight") && p.twilight && (standard == null || p.twilight < standard) ? p.twilight : null;
+  // Only twilight hours searched: the twilight rate is the price.
+  if (twilight != null && list.length === 1) return { amount: twilight, kind: p.kind, label: `${pre}twilight rate`, twilight: null, best: twilight };
+  const best = twilight != null && standard != null ? Math.min(standard, twilight) : standard ?? twilight;
+  return { amount: standard ?? twilight, kind: p.kind, label: `${pre}${weekend ? "weekend" : "weekday"} rate`, twilight: standard == null ? null : twilight, best };
 }
 
 // Is the course in season on this date? Uses the course's own dates when confirmed,

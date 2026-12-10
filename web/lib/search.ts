@@ -123,7 +123,7 @@ const TIER_VALUE = { Value: 0, Mid: 20, Premium: 45 } as const;
 // a minute of driving is worth $1.20, a short course costs $45 of "value" unless
 // the golfer asked for 9 holes, and a course you can't book online costs $10-30.
 function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): number {
-  const price = r.price.amount ?? typicalPrice;
+  const price = r.price.best ?? typicalPrice;
   const tier = r.course.tier ? TIER_VALUE[r.course.tier] : 10;
   const kind = bookAction(r.course).kind;
   const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;
@@ -153,7 +153,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
       (!f.holes || (f.holes === 9 ? r.course.holes === 9 : r.course.holes >= 18)) &&
       (!f.maxDrive || r.drive <= f.maxDrive) &&
       levelOk(r.course, f.level) &&
-      (!f.maxPrice || r.price.amount == null || r.price.amount <= f.maxPrice)
+      (!f.maxPrice || r.price.best == null || r.price.best <= f.maxPrice)
   );
 
   // Weather: one NWS lookup per ~5 km cell, shared by nearby courses.
@@ -180,11 +180,11 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   if (f.avail) rows = rows.filter((r) => r.times && r.times.length > 0);
   const strip = originForecast?.hours.filter((h) => h.date === f.date && h.hour >= 6 && h.hour <= 19) ?? [];
 
-  const priced = rows.map((r) => r.price.amount).filter((n): n is number => n != null).sort((a, b) => a - b);
+  const priced = rows.map((r) => r.price.best).filter((n): n is number => n != null).sort((a, b) => a - b);
   const typical = priced[Math.floor(priced.length / 2)] ?? 60;
   const by: Record<Sort, (a: Result, b: Result) => number> = {
     recommended: (a, b) => recommendedCost(a, typical, f.holes === 9) - recommendedCost(b, typical, f.holes === 9),
-    price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || a.drive - b.drive,
+    price: (a, b) => (a.price.best ?? 9999) - (b.price.best ?? 9999) || a.drive - b.drive,
     distance: (a, b) => a.drive - b.drive,
     weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
     earliest: (a, b) => firstTime(a).localeCompare(firstTime(b)) || a.drive - b.drive,
@@ -210,14 +210,13 @@ function slopeOf(r: Result): number | null {
 // A short plain reason per row: what stands out about this course against the others.
 function addReasons(rows: Result[]) {
   const open = rows.filter((r) => r.open);
-  const prices = open.map((r) => r.price.amount).filter((n): n is number => n != null);
+  const prices = open.map((r) => r.price.best).filter((n): n is number => n != null);
   const minPrice = Math.min(...prices);
   const minDrive = Math.min(...open.map((r) => r.drive));
   for (const r of rows) {
     if (!r.open) continue;
     const bits: string[] = [];
-    if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price here");
-    else if (r.price.label.endsWith("twilight rate")) bits.push("Twilight rate applies");
+    if (r.price.best != null && r.price.best === minPrice) bits.push("Lowest price here");
     if (r.drive === minDrive) bits.push("Closest");
     if (r.weather && r.weather.rain < 20 && r.weather.wind <= 8) bits.push("Calm and dry");
     else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);
