@@ -1,7 +1,7 @@
 "use client";
-// A course's first Google photo, for the top results. Loaded live by place ID
+// A course's first Google photo on its results card, loaded when the card nears the screen. Loaded live by place ID
 // (Google doesn't allow storing its photos) and credited to the photographer.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getPlace } from "@/lib/placeCache";
 
 type Shot = { url: string; credit: string | null; creditUrl: string | null };
@@ -9,8 +9,18 @@ type Shot = { url: string; credit: string | null; creditUrl: string | null };
 export default function CoursePhoto({ apiKey, placeId, name, href }: { apiKey: string; placeId: string; name: string; href: string }) {
   const [shot, setShot] = useState<Shot | null>(null);
   const [failed, setFailed] = useState(false);
+  const [near, setNear] = useState(false);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (near || !ref.current) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "400px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    if (!near) return;
     let cancelled = false;
     (async () => {
       try {
@@ -30,11 +40,11 @@ export default function CoursePhoto({ apiKey, placeId, name, href }: { apiKey: s
     return () => {
       cancelled = true;
     };
-  }, [apiKey, placeId]);
+  }, [near, apiKey, placeId]);
 
   if (failed) return null;
   return (
-    <figure className="row-photo">
+    <figure className="row-photo" ref={ref}>
       <a href={href} aria-label={name}>
         {shot ? <img src={shot.url} alt={`${name}`} loading="lazy" /> : <span className="row-photo-wait" />}
       </a>

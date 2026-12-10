@@ -8,6 +8,7 @@ import { addDays, dayLabel, defaultWhen, hourIn, todayIn, WINDOWS, windowsLabel 
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import CloseOnOutside from "@/components/CloseOnOutside";
+import ShowMoreRows from "@/components/ShowMoreRows";
 import SampleNotice from "@/components/SampleNotice";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
@@ -17,6 +18,8 @@ import { inWindows } from "@/lib/dates";
 import { weatherText } from "@/lib/weather";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import { clockIn, sunTimes } from "@/lib/sun";
+
+const FIRST = 10; // courses shown before "Show more"
 
 export const metadata = { title: "Courses · 518 Tee Times" };
 
@@ -180,11 +183,14 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       ) : view === "map" ? (
         <PlotMap results={results.slice(0, 40)} origin={f.origin} query={query} />
       ) : (
-        <ol className="rows">
-          {results.map((r, i) => (
-            <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < 5 ? key : null} ratingKey={key} />
-          ))}
-        </ol>
+        <>
+          <ol className="rows">
+            {results.map((r, i) => (
+              <Row key={r.course.id} r={r} f={f} query={query} photoKey={key} ratingKey={key} more={i >= FIRST} />
+            ))}
+          </ol>
+          <ShowMoreRows total={results.length} first={FIRST} />
+        </>
       )}
 
       <p className="small muted" style={{ marginTop: 14 }}>
@@ -197,18 +203,18 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
 // The top five courses get a photo (Google charges per photo, so not every row);
 // every course gets its Google rating, loaded as the card scrolls into view.
-function Row({ r, f, query, photoKey, ratingKey }: { r: Result; f: Filters; query: string; photoKey: string | null; ratingKey: string | null }) {
+function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters; query: string; photoKey: string | null; ratingKey: string | null; more: boolean }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
   const players = f.players;
   const lv = difficulty(c)?.level;
   return (
-    <li className={`row${r.open ? "" : " closed"}`}>
+    <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       <div>
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
-        {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos={!!photoKey} />}
+        {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos />}
         <div className="row-meta">{c.city} · {layoutLabel(c)} · {c.access}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>

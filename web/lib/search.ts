@@ -217,7 +217,7 @@ function addReasons(rows: Result[]) {
     if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price here");
     else if (r.price.label.endsWith("twilight rate")) bits.push("Twilight rate applies");
     if (r.drive === minDrive) bits.push("Closest");
-    if (r.weather && weatherPenalty(r.weather) === 0 && r.weather.wind <= 8) bits.push("Calm and dry");
+    if (r.weather && r.weather.rain < 20 && r.weather.wind <= 8) bits.push("Calm and dry");
     else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);
     else if (r.weather && r.weather.wind >= 20) bits.push("Windy");
     if (r.times && r.times.length > 0 && r.times.length <= 3) bits.unshift(`Only ${r.times.length} time${r.times.length > 1 ? "s" : ""} left`);

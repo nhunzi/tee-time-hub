@@ -104,18 +104,20 @@ export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow
 }
 
 // How playable the weather is, 0 (great) and up. Used for "best weather" sort and Recommended.
+// Smooth, so two courses a few degrees or a few mph apart sort differently
+// (big steps made every December course tie, and the sort fell back to drive).
+// Roughly: each 10% of rain chance costs 6, each mph of wind over 6 costs 1.5,
+// each degree away from 72°F costs 0.6, and the sky adds a little.
 export function weatherPenalty(w: WindowWeather | null): number {
-  if (!w) return 10;
-  let p = 0;
-  if (w.rain >= 60) p += 40;
-  else if (w.rain >= 30) p += 20;
-  if (w.wind >= 20) p += 25;
-  else if (w.wind >= 13) p += 10;
-  if (w.temp < 45) p += 25;
-  else if (w.temp < 55) p += 10;
-  if (w.temp > 104) p += 25;
-  else if (w.temp > 95) p += 10;
-  return p;
+  if (!w) return 40; // no forecast: below any course we know is fine
+  let p = w.rain * 0.6;
+  p += Math.max(0, w.wind - 6) * 1.5;
+  p += Math.abs(w.temp - 72) * 0.6;
+  const sky = w.sky.toLowerCase();
+  if (/thunder|snow|sleet|freezing/.test(sky)) p += 25;
+  else if (/rain|shower|drizzle/.test(sky)) p += 8;
+  else if (/cloudy|overcast|fog/.test(sky)) p += 3;
+  return Math.round(p * 10) / 10;
 }
 
 export function weatherText(w: WindowWeather): string {
