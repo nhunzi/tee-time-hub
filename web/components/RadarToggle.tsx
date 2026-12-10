@@ -25,7 +25,6 @@ export default function RadarToggle(props: Props) {
       {!open ? (
         <button type="button" className="radar-open" onClick={() => setOpen(true)}>
           <b>Open radar map</b>
-          <span>Now, then hour by hour · press ▶&#xFE0E; to watch it move</span>
         </button>
       ) : (
         <>

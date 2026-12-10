@@ -627,3 +627,12 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .radar-help { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .radar-pin-tag { transform: translateY(-46px); background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
 .radar-sec .fold { margin-top: 8px; }
+
+/* Course tabs: a band of their own, a step apart from the Book buttons. */
+.course .jump { margin-top: 28px; background: var(--card); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule-strong); }
+.course .jump a { padding: 11px 6px 9px; border-bottom-width: 3px; }
+.course .jump a b { font-size: 16px; font-weight: 700; }
+.course .jump a small { font-size: 12px; }
+.course .jump a:not([aria-current="true"]) b { color: var(--muted); font-weight: 600; }
+.course .jump a[aria-current="true"] { background: var(--paper); }
+.radar-open { padding: 11px 14px; }
