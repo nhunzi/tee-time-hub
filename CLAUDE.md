@@ -39,7 +39,7 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 ## v1 screens
 
 1. **Search / landing.** The landing page is the search: a headline like "Where should we play today?", then location, date, time window (morning, midday, afternoon, twilight), players, max price, 9/18, max drive time. An optional plain-English box ("cheap but nice, 3 of us, after 4 Saturday") fills the same filters and shows what it understood as editable chips. An LLM parses the sentence on the server; a rule-based parser is the fallback.
-2. **Results.** Sorted list with course photo, "from $X" price, drive time, weather at the tee time, Google rating, Book (or Call for phone-only courses). Map view toggle.
+2. **Results.** Sorted list with course photo, "from $X" price, drive time, weather at the tee time, Google rating, Book (or Call for phone-only courses). No map view (removed Dec 2026: drive time already answers "how far", and locals know where courses are); the satellite map lives on the course page.
 3. **Course page.** Photos, satellite map, rates with source and date, hourly weather for the day plus a forecast, Google rating and up to 5 reviews, holes/par/type, booking system, address and directions, Book or Call.
 
 ## Data sources

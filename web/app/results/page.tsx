@@ -1,7 +1,5 @@
 import HidePast from "@/components/HidePast";
 import Link from "next/link";
-import PlotMap from "@/components/PlotMap";
-import ResultsMap from "@/components/ResultsMap";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
@@ -56,7 +54,6 @@ const SORT_LABEL = Object.fromEntries(SORTS.flatMap((g) => g.items.map((i) => [i
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const f = readFilters(params);
-  const view = params.view === "map" ? "map" : "list";
   const { results, weatherLoaded, openCount, strip } = await search(f);
   const today = todayIn(f.region.timeZone);
   const w = rangeLabel(f.range);
@@ -92,7 +89,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       {/* Switch day or time without going back. */}
       <nav className="tabs days" aria-label="Day">
         {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => (
-          <Link key={d} href={`/results?${filtersToQuery(f, { d })}${view === "map" ? "&view=map" : ""}`} aria-current={d === f.date}>
+          <Link key={d} href={`/results?${filtersToQuery(f, { d })}`} aria-current={d === f.date}>
             {dayLabel(d, today)}
           </Link>
         ))}
@@ -123,7 +120,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 <div key={g.group || "top"}>
                   {g.group && <p className="sortmenu-group">{g.group}</p>}
                   {items.map((i) => (
-                    <Link key={i.key} href={`/results?${filtersToQuery(f, { sort: i.key === "recommended" ? null : i.key })}${view === "map" ? "&view=map" : ""}`} aria-current={f.sort === i.key}>
+                    <Link key={i.key} href={`/results?${filtersToQuery(f, { sort: i.key === "recommended" ? null : i.key })}`} aria-current={f.sort === i.key}>
                       <b>{i.label}</b>
                       <small>{i.hint}</small>
                     </Link>
@@ -134,13 +131,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </div>
         </details>
         <CloseOnOutside />
-        <nav className="toggle" aria-label="View">
-          <Link href={`/results?${query}`} aria-current={view === "list"}>List</Link>
-          <Link href={`/results?${query}&view=map`} aria-current={view === "map"}>Map</Link>
-        </nav>
       </div>
 
-      {view === "list" && strip.length >= 3 && (() => {
+      {strip.length >= 3 && (() => {
         const inW = strip.filter((h) => inWindows(h.hour, f.range));
         const hs = inW.length ? inW : strip;
         const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
@@ -175,15 +168,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
 
       {results.length === 0 ? (
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
-      ) : view === "map" && key ? (
-        <ResultsMap
-          apiKey={key}
-          origin={{ lat: f.origin.lat, lng: f.origin.lng, label: f.origin.label }}
-          points={results.slice(0, 40).map((r, i) => ({ id: r.course.id, name: r.course.name, lat: r.course.lat, lng: r.course.lng, drive: r.drive, rank: i + 1 }))}
-          query={query}
-        />
-      ) : view === "map" ? (
-        <PlotMap results={results.slice(0, 40)} origin={f.origin} query={query} />
       ) : (
         <>
           <ol className="rows">
