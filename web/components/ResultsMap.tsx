@@ -42,9 +42,9 @@ export default function ResultsMap({ apiKey, origin, points, query }: {
         for (const p of points) {
           const top = p.rank <= 5;
           const pin = new PinElement({
-            background: top ? "#2c5a3c" : "#fbfaf5",
-            borderColor: "#2c5a3c",
-            glyphColor: top ? "#f4f1e8" : "#2c5a3c",
+            background: top ? "#1f7a3e" : "#ffffff",
+            borderColor: "#1f7a3e",
+            glyphColor: top ? "#ffffff" : "#1f7a3e",
             glyphText: top ? String(p.rank) : "",
             scale: top ? 1.1 : 0.75,
           });

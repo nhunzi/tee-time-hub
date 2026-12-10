@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Libre_Franklin } from "next/font/google";
+import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import Link from "next/link";
 import MastNav from "@/components/MastNav";
 import "./globals.css";
 
-// Two typefaces: Fraunces (a warm serif) for names and headlines, Libre Franklin for everything read quickly.
-const serif = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--serif" });
-const sans = Libre_Franklin({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font" });
+// Two typefaces: Bricolage Grotesque for names and headlines, Public Sans for everything read quickly.
+// (The --serif variable name is kept from the earlier design; it now holds the headline face.)
+const serif = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--serif" });
+const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font" });
 
 export const metadata: Metadata = {
   title: "518 Tee Times",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };
 
-export const viewport: Viewport = { themeColor: "#10302a" };
+export const viewport: Viewport = { themeColor: "#f6f8f4" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

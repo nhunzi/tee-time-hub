@@ -31,7 +31,7 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
           gestureHandling: "cooperative",
         });
         const { AdvancedMarkerElement, PinElement } = (await gm.importLibrary("marker")) as google.maps.MarkerLibrary;
-        new AdvancedMarkerElement({ map, position: { lat, lng }, title: name, content: new PinElement({ background: "#2c5a3c", borderColor: "#1d231f", glyphColor: "#f4f1e8" }).element });
+        new AdvancedMarkerElement({ map, position: { lat, lng }, title: name, content: new PinElement({ background: "#1f7a3e", borderColor: "#1d231f", glyphColor: "#f4f1e8" }).element });
         // Name the pin, so it's clear where the course is.
         const tag = document.createElement("div");
         tag.className = "radar-pin-tag";
