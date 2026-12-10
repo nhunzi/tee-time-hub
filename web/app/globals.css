@@ -721,3 +721,9 @@ select { border-radius: var(--radius); }
 .hr.in:first-of-type, .hr-label + .hr.in { border-radius: 8px 0 0 8px; }
 /* 7-day list: on a wide screen the temperature bar stays a sensible length. */
 ol.days { max-width: 560px; }
+
+/* Players and Holes side by side on the home page. */
+.field-pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.field-pair .field { min-width: 0; }
+.field-pair .seg { display: flex; }
+.field-pair .seg button { flex: 1; min-width: 0; padding-left: 0; padding-right: 0; }

@@ -244,28 +244,30 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           <RangeSlider value={f.range} onCommit={(r) => set({ range: r })} />
         </div>
 
-        <div className="field">
-          <span className="label">Players</span>
-          <div className="seg">
+        {/* Players and holes share a row: both are quick taps. */}
+        <div className="field-pair">
+          <div className="field">
+            <span className="label">Players</span>
+            <div className="seg">
             {[1, 2, 3, 4].map((n) => (
-              <button type="button" key={n} aria-pressed={f.players === n} onClick={() => set({ players: n })}>{n}</button>
+                <button type="button" key={n} aria-pressed={f.players === n} onClick={() => set({ players: n })}>{n}</button>
             ))}
+            </div>
           </div>
-        </div>
-
-        <details className="more-filters" open={f.holes != null || f.maxPrice != null || f.maxDrive != null || f.level != null}>
-          <summary>
-            More filters <span>{[f.holes ? `${f.holes} holes` : "Any holes", f.maxPrice ? `under $${f.maxPrice}` : "any price", f.maxDrive ? `within ${f.maxDrive} min` : "any drive", ...(f.level ? [f.level === "easy" ? "beginner-friendly" : "challenging"] : [])].join(" · ")}</span>
-          </summary>
-        <div className="field">
-          <span className="label">Holes</span>
-          <div className="seg">
+          <div className="field">
+            <span className="label">Holes</span>
+            <div className="seg">
             {([null, 9, 18] as const).map((h) => (
-              <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => set({ holes: h })}>{h ?? "Any"}</button>
+                <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => set({ holes: h })}>{h ?? "Any"}</button>
             ))}
+            </div>
           </div>
         </div>
 
+        <details className="more-filters" open={f.maxPrice != null || f.maxDrive != null || f.level != null}>
+          <summary>
+            More filters <span>{[f.maxPrice ? `Under $${f.maxPrice}` : "Any price", f.maxDrive ? `within ${f.maxDrive} min` : "any drive", ...(f.level ? [f.level === "easy" ? "beginner-friendly" : "challenging"] : [])].join(" · ")}</span>
+          </summary>
         <div className="field">
           <span className="label">Level</span>
           <div className="seg">
