@@ -588,3 +588,21 @@ ol.days li { display: grid; grid-template-columns: 92px 24px 38px 34px 1fr 34px;
 .range-track input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); cursor: grab; }
 .range-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 .course #times .range { margin: 10px 0 4px; }
+
+/* ---------- Daylight band ---------- */
+.daylight-sec { margin: 16px 0 6px; }
+.mini-head { font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.sunband { position: relative; }
+.sunband-bar { position: relative; height: 14px; border-radius: 7px; }
+.sunband-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--paper); opacity: 0.85; }
+.sunband-now { position: absolute; top: -5px; width: 10px; height: 24px; margin-left: -5px; border: 2px solid var(--ink); border-radius: 5px; background: transparent; }
+.sunband-range { position: relative; height: 3px; margin-top: 4px; background: var(--brass); border-radius: 2px; }
+.sunband-times { display: flex; justify-content: space-between; margin-top: 8px; }
+.sunband-times div { display: flex; flex-direction: column; }
+.sunband-times .end { align-items: flex-end; text-align: right; }
+.sunband-times span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.sunband-times b { font-family: var(--serif), Georgia, serif; font-weight: 500; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sunband-times small { font-size: 12px; color: var(--muted); }
+.radar-now em { font-style: normal; font-weight: 500; }
+.radar-now em.dry { color: var(--green); }
+.radar-now em.wet { color: #2f6fb3; }

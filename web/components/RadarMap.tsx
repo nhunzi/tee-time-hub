@@ -23,7 +23,7 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
         if (cancelled || !el.current) return;
         const map = new gm.Map(el.current, {
           center: { lat, lng },
-          zoom: 8,
+          zoom: 7,
           mapId: MAP_ID,
           mapTypeId: "roadmap",
           disableDefaultUI: true,
@@ -75,7 +75,12 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
     <div className="radar">
       <div className="radar-map" ref={el} role="region" aria-label={`Rain radar around ${name}`} />
       <div className="radar-now">
-        <b>{f.kind === "live" ? "Live radar now" : `Forecast for ${f.label}`}</b>
+        <b>
+          {f.kind === "live" ? "Live radar now" : `Forecast for ${f.label}`}
+          {f.rain !== undefined && (
+            <em className={f.rain >= 30 ? "wet" : "dry"}>{f.rain >= 30 ? ` · ${f.rain}% rain here` : " · dry here"}</em>
+          )}
+        </b>
         <span className="radar-key" aria-hidden="true"><i /> light → heavy rain</span>
       </div>
       <div className="radar-bar">
@@ -108,9 +113,7 @@ export default function RadarMap({ apiKey, lat, lng, name, frames }: Props) {
       </div>
       {frames.length === 1 && <p className="small muted">Forecast radar isn&apos;t available right now; showing live radar only.</p>}
       {error && <p className="small muted">The map couldn&apos;t load. Google says: <code>{error}</code></p>}
-      <p className="small muted">
-        Radar: National Weather Service. Forecast radar: NOAA HRRR model, next 18 hours. Tiles by Iowa Environmental Mesonet.
-      </p>
+      <p className="small muted">A clear map means no rain within about 100 miles that hour. Radar: NWS and NOAA HRRR, via Iowa Environmental Mesonet.</p>
     </div>
   );
 }

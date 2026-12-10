@@ -15,7 +15,8 @@ import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
-import { clockIn, latestStart, sunTimes } from "@/lib/sun";
+import { clockIn, sunTimes } from "@/lib/sun";
+import SunBand from "@/components/SunBand";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -58,7 +59,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const at = (d: Date) => clockIn(d, region.timeZone);
   const localHour = (d: Date) =>
     Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: region.timeZone }).format(d));
-  const frames = key ? await radarFrames(region.timeZone) : [];
+  const hourOf = (d: Date) => localHour(d) + d.getUTCMinutes() / 60;
+  const localDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: region.timeZone }).format(d);
+  // Each radar hour carries the forecast rain chance at the course, so an empty map reads as "dry", not "broken".
+  const frames = (key ? await radarFrames(region.timeZone) : []).map((fr) => {
+    const d = new Date(fr.time);
+    const h = forecast?.hours.find((x) => x.date === localDate(d) && x.hour === localHour(d));
+    return { ...fr, rain: h?.rain };
+  });
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
   // Short previews for the "Jump to" links.
@@ -279,40 +287,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
         )}
 
         {sun && (
-          <details className="fold-row">
-            <summary>
-              <span>Daylight</span>
-              <b>
-                Sunset {at(sun.sunset)} · tee off by {at(latestStart(sun, 18))} for 18
-              </b>
-            </summary>
-            <ol className="daylight">
-              <li>
-                <b>{at(sun.firstLight)}</b>
-                <span>First light</span>
-              </li>
-              <li>
-                <b>{at(sun.sunrise)}</b>
-                <span>Sunrise</span>
-              </li>
-              <li>
-                <b>{at(sun.sunset)}</b>
-                <span>Sunset</span>
-              </li>
-              <li>
-                <b>{at(sun.lastLight)}</b>
-                <span>Last light</span>
-              </li>
-              <li>
-                <b>{at(sun.dark)}</b>
-                <span>Dark</span>
-              </li>
-            </ol>
-            <p className="fine">
-              Tee off by <b>{at(latestStart(sun, 18))}</b> for 18 or <b>{at(latestStart(sun, 9))}</b> for 9 to finish before last light, the
-              last time you can follow a ball in the air.
-            </p>
-          </details>
+          <section className="daylight-sec">
+            <h3 className="mini-head">Daylight</h3>
+            <SunBand sun={sun} at={at} hourOf={hourOf} now={f.date === today ? hourOf(new Date()) : undefined} />
+          </section>
         )}
 
         {forecast && forecast.days.length > 0 && (

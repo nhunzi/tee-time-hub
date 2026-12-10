@@ -10,6 +10,7 @@ export type RadarFrame = {
   time: string; // ISO time the frame shows
   kind: "live" | "forecast";
   tiles: string; // tile URL template with {z}/{x}/{y}
+  rain?: number; // forecast % chance of rain at the course that hour
 };
 
 function hourLabel(d: Date, timeZone: string): string {
