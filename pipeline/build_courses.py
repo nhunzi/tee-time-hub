@@ -277,6 +277,16 @@ def add_golfnow_links(courses):
             c["bookingSystem"] = c["bookingSystem"] or "GolfNow"
 
 
+def cart_flag(value):
+    """yes -> True, no -> False, blank -> None (the page didn't say, so the app says nothing)."""
+    v = (value or "").strip().lower()
+    if v in ("yes", "y", "true", "1"):
+        return True
+    if v in ("no", "n", "false", "0"):
+        return False
+    return None
+
+
 def apply_rates(courses):
     """data/capital-region-rates.csv: published rates and season dates, filled in by hand.
 
@@ -307,7 +317,7 @@ def apply_rates(courses):
             c["price"] = {
                 "kind": "posted", "low": min(amounts), "high": max(amounts),
                 "weekday": fees.get("weekday"), "weekend": fees.get("weekend"), "twilight": fees.get("twilight"),
-                "cartIncluded": (r.get("cart_included") or "").strip().lower() in ("yes", "y", "true", "1"),
+                "cartIncluded": cart_flag(r.get("cart_included")),
                 "source": host, "sourceUrl": r["source_url"], "checked": r["checked"],
             }
             n += 1
