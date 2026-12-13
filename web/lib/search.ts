@@ -123,7 +123,10 @@ const TIER_VALUE = { Value: 0, Mid: 20, Premium: 45 } as const;
 // a minute of driving is worth $1.20, a short course costs $45 of "value" unless
 // the golfer asked for 9 holes, and a course you can't book online costs $10-30.
 function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): number {
-  const price = r.price.best ?? typicalPrice;
+  // Compare green fees: a price that includes a cart is ranked without it, using the
+  // course's posted cart fee (or a typical $20 when only the total is posted).
+  const cart = r.course.price.cartIncluded && r.price.best != null ? r.course.price.cartFee ?? 20 : 0;
+  const price = (r.price.best ?? typicalPrice) - cart;
   const tier = r.course.tier ? TIER_VALUE[r.course.tier] : 10;
   const kind = bookAction(r.course).kind;
   const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;

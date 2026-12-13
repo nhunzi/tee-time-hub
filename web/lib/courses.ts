@@ -10,6 +10,7 @@ export type Price = {
   weekend: number | null;
   twilight: number | null;
   cartIncluded?: boolean;
+  cartFee?: number | null; // posted cart fee per player, 18 holes
   source: string | null;
   sourceUrl: string | null;
   checked: string | null; // YYYY-MM-DD

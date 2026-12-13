@@ -318,6 +318,7 @@ def apply_rates(courses):
                 "kind": "posted", "low": min(amounts), "high": max(amounts),
                 "weekday": fees.get("weekday"), "weekend": fees.get("weekend"), "twilight": fees.get("twilight"),
                 "cartIncluded": cart_flag(r.get("cart_included")),
+                "cartFee": int(float(r["cart_fee"])) if r.get("cart_fee") else None,
                 "source": host, "sourceUrl": r["source_url"], "checked": r["checked"],
             }
             n += 1
