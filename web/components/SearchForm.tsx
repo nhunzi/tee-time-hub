@@ -24,8 +24,6 @@ export type FormState = {
 };
 
 
-type Part = "day" | "time" | "players" | "holes" | "from";
-
 export type CourseItem = { id: string; name: string; city: string };
 
 // Lowercase, no punctuation, so "van patten" finds "Van Patten Golf Club".
@@ -37,7 +35,6 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   const [text, setText] = useState("");
   const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
   const [note, setNote] = useState("");
-  const [open, setOpen] = useState<Part | null>(null);
   const [typeOpen, setTypeOpen] = useState(false);
   const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
 
@@ -178,99 +175,70 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     router.push("/results?" + query());
   }
 
-  // The search reads as one sentence; each bold part opens its own control.
-  const originLabel = f.origin === "here" ? "my location" : region.origins.find((o) => o.key === f.origin)?.label ?? "";
-  const parts: { key: Part; text: string; pre?: string }[] = [
-    { key: "day", text: dayLabel(f.date, today) },
-    { key: "time", text: rangeLabel(f.range).label.replace(/^Any time$/, "any time") },
-    { key: "players", text: `${f.players} player${f.players > 1 ? "s" : ""}` },
-    { key: "holes", text: f.holes ? `${f.holes} holes` : "9 or 18 holes" },
-    { key: "from", text: originLabel, pre: "from " },
-  ];
-  const pick = (change: Partial<FormState>) => {
-    set(change);
-    setOpen(null);
-  };
-
   return (
     <>
       <form onSubmit={submit} className="home-form">
-        <p className="sentence">
-          {parts.map((p, i) => (
-            <span key={p.key}>
-              {i > 0 && <span className="sep">{p.pre ? " " : " · "}</span>}
-              {p.pre}
-              <button
-                type="button"
-                className="tok"
-                aria-expanded={open === p.key}
-                onClick={() => setOpen(open === p.key ? null : p.key)}
-              >
-                {p.text}
-              </button>
-            </span>
-          ))}
-        </p>
-
-        {open && (
-          <div className="tok-panel">
-            {open === "day" && (
-              <div className="seg days">
-                {days.map((d) => (
-                  <button type="button" key={d} aria-pressed={f.date === d} onClick={() => pick({ date: d })}>
-                    {d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}
-                    <small>{new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</small>
-                  </button>
-                ))}
-              </div>
-            )}
-            {open === "time" && (
-              <>
-                <RangeSlider value={f.range} onCommit={(r) => set({ range: r })} />
-                <button type="button" className="tok-done" onClick={() => setOpen(null)}>Done</button>
-              </>
-            )}
-            {open === "players" && (
-              <div className="seg">
-                {[1, 2, 3, 4].map((n) => (
-                  <button type="button" key={n} aria-pressed={f.players === n} onClick={() => pick({ players: n })}>{n}</button>
-                ))}
-              </div>
-            )}
-            {open === "holes" && (
-              <div className="seg">
-                {([null, 9, 18] as const).map((h) => (
-                  <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => pick({ holes: h })}>{h ?? "Any"}</button>
-                ))}
-              </div>
-            )}
-            {open === "from" && (
-              <div className="loc">
-                <select
-                  id="from"
-                  aria-label="Starting from"
-                  value={f.origin === "here" ? "here" : `${f.region}|${f.origin}`}
-                  onChange={(e) => {
-                    if (e.target.value === "here") return;
-                    const [r, o] = e.target.value.split("|");
-                    pick({ region: r, origin: o, lat: null, lng: null, date: r === f.region ? f.date : todays[r] });
-                  }}
-                >
-                  {f.origin === "here" && <option value="here">My location</option>}
-                  {REGIONS.map((r) => (
-                    <optgroup key={r.key} label={r.label}>
-                      {r.origins.map((o) => (
-                        <option key={o.key} value={`${r.key}|${o.key}`}>{o.label}</option>
-                      ))}
-                    </optgroup>
+        <div className="field">
+          <label htmlFor="from">From</label>
+          <div className="loc">
+            <select
+              id="from"
+              value={f.origin === "here" ? "here" : `${f.region}|${f.origin}`}
+              onChange={(e) => {
+                if (e.target.value === "here") return;
+                const [r, o] = e.target.value.split("|");
+                set({ region: r, origin: o, lat: null, lng: null, date: r === f.region ? f.date : todays[r] });
+              }}
+            >
+              {f.origin === "here" && <option value="here">My location</option>}
+              {REGIONS.map((r) => (
+                <optgroup key={r.key} label={r.label}>
+                  {r.origins.map((o) => (
+                    <option key={o.key} value={`${r.key}|${o.key}`}>{o.label}</option>
                   ))}
-                </select>
-                <button type="button" className="linkish" onClick={() => { useMyLocation(); setOpen(null); }}>Use my location</button>
-              </div>
-            )}
+                </optgroup>
+              ))}
+            </select>
+            <button type="button" className="linkish" onClick={useMyLocation}>Use my location</button>
           </div>
-        )}
-        <p className="tok-hint">Tap any part to change it.</p>
+        </div>
+
+        <div className="field">
+          <span className="label">Day</span>
+          <div className="seg days">
+            {days.map((d) => (
+              <button type="button" key={d} aria-pressed={f.date === d} onClick={() => set({ date: d })}>
+                {d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}
+                <small>{new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Tee time</span>
+          <RangeSlider value={f.range} onCommit={(r) => set({ range: r })} />
+        </div>
+
+        {/* Players, then holes, each on its own row. */}
+        <div className="field-pair">
+          <div className="field">
+            <span className="label">Players</span>
+            <div className="seg">
+            {[1, 2, 3, 4].map((n) => (
+                <button type="button" key={n} aria-pressed={f.players === n} onClick={() => set({ players: n })}>{n}</button>
+            ))}
+            </div>
+          </div>
+          <div className="field">
+            <span className="label">Holes</span>
+            <div className="seg">
+            {([null, 9, 18] as const).map((h) => (
+                <button type="button" key={String(h)} aria-pressed={f.holes === h} onClick={() => set({ holes: h })}>{h ?? "Any"}</button>
+            ))}
+            </div>
+          </div>
+        </div>
 
         <details className="more-filters" open={f.maxPrice != null || f.maxDrive != null || f.level != null}>
           <summary>
@@ -315,44 +283,43 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           <button className="go" type="submit">Show courses</button>
         </div>
       </form>
-
       {/* Typing is optional: a course name, or the round in plain words. */}
       <details className="type-it" open={typeOpen} onToggle={(e) => setTypeOpen((e.target as HTMLDetailsElement).open)}>
         <summary>Or find a course by name, or type it out</summary>
         <form onSubmit={read}>
-          <div className="ask">
-            <input
-              id="ask"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Van Patten, or “4 of us Sat 2pm”"
-              aria-label="Search a course, or say what you want"
-              enterKeyHint="go"
-              autoFocus={typeOpen}
-            />
-            <button type="submit">Go</button>
+        <div className="ask">
+          <input
+            id="ask"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Van Patten, or “4 of us Sat 2pm”"
+            aria-label="Search a course, or say what you want"
+            enterKeyHint="go"
+            autoFocus={typeOpen}
+          />
+          <button type="submit">Go</button>
+        </div>
+        {matches.length > 0 && (
+          <ul className="finder-hits">
+            {matches.map((c) => (
+              <li key={c.id}>
+                <Link href={`/course/${c.id}?${query()}`}>
+                  <b>{c.name}</b> <span>{c.city}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {understood.length > 0 && (
+          <div className="chips">
+            {understood.map((c) => (
+              <button type="button" className="chip" key={c.key} onClick={() => undo(c.key)} aria-label={`Undo ${c.label}`}>
+                {c.label} <span aria-hidden>×</span>
+              </button>
+            ))}
           </div>
-          {matches.length > 0 && (
-            <ul className="finder-hits">
-              {matches.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/course/${c.id}?${query()}`}>
-                    <b>{c.name}</b> <span>{c.city}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {understood.length > 0 && (
-            <div className="chips">
-              {understood.map((c) => (
-                <button type="button" className="chip" key={c.key} onClick={() => undo(c.key)} aria-label={`Undo ${c.label}`}>
-                  {c.label} <span aria-hidden>×</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </form>
+        )}
+      </form>
       </details>
       <p className="ask-note" aria-live="polite">{note}</p>
     </>
