@@ -35,7 +35,6 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   const [text, setText] = useState("");
   const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
   const [note, setNote] = useState("");
-  const [typeOpen, setTypeOpen] = useState(false);
   const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
 
   // Remember town and group size on this phone only (nothing is sent anywhere),
@@ -177,6 +176,43 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
 
   return (
     <>
+      {/* Find a course by name. A whole sentence ("4 of us Sat 2pm") also works on Enter. */}
+      <form onSubmit={read} className="finder" role="search">
+        <div className="finder-box">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M13 13l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+          <input
+            id="ask"
+            type="search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Find a course"
+            aria-label="Find a course by name"
+            enterKeyHint="search"
+            autoComplete="off"
+          />
+        </div>
+        {matches.length > 0 && (
+          <ul className="finder-hits">
+            {matches.map((c) => (
+              <li key={c.id}>
+                <Link href={`/course/${c.id}?${query()}`}>
+                  <b>{c.name}</b> <span>{c.city}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {understood.length > 0 && (
+          <div className="chips">
+            {understood.map((c) => (
+              <button type="button" className="chip" key={c.key} onClick={() => undo(c.key)} aria-label={`Undo ${c.label}`}>
+                {c.label} <span aria-hidden>×</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </form>
+
       <form onSubmit={submit} className="home-form">
         <div className="field">
           <label htmlFor="from">From</label>
@@ -283,44 +319,6 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           <button className="go" type="submit">Show courses</button>
         </div>
       </form>
-      {/* Typing is optional: a course name, or the round in plain words. */}
-      <details className="type-it" open={typeOpen} onToggle={(e) => setTypeOpen((e.target as HTMLDetailsElement).open)}>
-        <summary>Or find a course by name, or type it out</summary>
-        <form onSubmit={read}>
-        <div className="ask">
-          <input
-            id="ask"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Van Patten, or “4 of us Sat 2pm”"
-            aria-label="Search a course, or say what you want"
-            enterKeyHint="go"
-            autoFocus={typeOpen}
-          />
-          <button type="submit">Go</button>
-        </div>
-        {matches.length > 0 && (
-          <ul className="finder-hits">
-            {matches.map((c) => (
-              <li key={c.id}>
-                <Link href={`/course/${c.id}?${query()}`}>
-                  <b>{c.name}</b> <span>{c.city}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {understood.length > 0 && (
-          <div className="chips">
-            {understood.map((c) => (
-              <button type="button" className="chip" key={c.key} onClick={() => undo(c.key)} aria-label={`Undo ${c.label}`}>
-                {c.label} <span aria-hidden>×</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </form>
-      </details>
       <p className="ask-note" aria-live="polite">{note}</p>
     </>
   );
