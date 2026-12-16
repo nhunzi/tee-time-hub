@@ -21,7 +21,6 @@ export function isWeekend(date: string): boolean {
 
 export function dayLabel(date: string, today: string): string {
   if (date === today) return "Today";
-  if (date === addDays(today, 1)) return "Tomorrow";
   return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 

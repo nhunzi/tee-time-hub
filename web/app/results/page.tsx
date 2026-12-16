@@ -103,7 +103,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <p className="passed">
           Tee times for today in those hours have passed.{" "}
           <Link href={`/results?${filtersToQuery(f, { d: next.date, t: `${next.range.from}-${next.range.to}` })}`}>
-            {next.date === today ? "Show the rest of today" : "Show tomorrow"}
+            {next.date === today ? "Show the rest of today" : `Show ${dayLabel(next.date, today)}`}
           </Link>
         </p>
       )}
