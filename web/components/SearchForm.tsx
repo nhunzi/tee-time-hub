@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { addDays, dayLabel, monthsOf, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
 import RangeSlider from "./RangeSlider";
 import { RECENT_KEY } from "./RememberCourse";
-import { estimateDriveMinutes, milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
+import { defaultOrigin, estimateDriveMinutes, milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
 import type { Parsed } from "@/lib/parse";
 
 export type FormState = {
@@ -170,7 +170,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     f.origin === "here" && f.lat != null && f.lng != null
       ? { lat: f.lat, lng: f.lng, label: "you" }
       : (() => {
-          const o = region.origins.find((o) => o.key === f.origin) ?? region.origins[0];
+          const o = region.origins.find((o) => o.key === f.origin) ?? defaultOrigin(region);
           return { lat: o.lat, lng: o.lng, label: o.label };
         })();
   const driveTo = (c: CourseItem) => estimateDriveMinutes(milesBetween(start.lat, start.lng, c.lat, c.lng));

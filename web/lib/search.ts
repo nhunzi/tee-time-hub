@@ -4,7 +4,7 @@ import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
 import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
 import { addDays, inWindows, readRange, rangeWindows, todayIn, type Range, type TimeWindow, autoWhen, hourIn, ANY_TIME } from "./dates.ts";
-import { estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
+import { defaultOrigin, estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
 import { difficulty } from "./difficulty.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
@@ -47,7 +47,7 @@ export function readFilters(p: Params): Filters {
   const origin: Origin =
     lat && Number.isFinite(lng) && one(p, "lng")
       ? { key: "here", label: "your location", lat, lng }
-      : region.origins.find((o) => o.key === one(p, "o")) ?? region.origins[0];
+      : region.origins.find((o) => o.key === one(p, "o")) ?? defaultOrigin(region);
   const today = todayIn(region.timeZone);
   const d = one(p, "d");
   const auto = autoWhen(today, hourIn(region.timeZone));

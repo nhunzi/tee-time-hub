@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { dayLabel, rangeLabel, readRange, todayIn, ANY_TIME } from "@/lib/dates";
-import { REGIONS } from "@/lib/regions";
+import { defaultOrigin, REGIONS } from "@/lib/regions";
 
 // Shown the moment a search runs: the search itself right away (read from the address),
 // a line saying what is being checked, and grey cards where the courses will appear.
@@ -31,7 +31,7 @@ function Summary() {
   const date = q.get("d") ?? today;
   const range = readRange(q.get("t") ?? undefined) ?? ANY_TIME;
   const players = Number(q.get("p") ?? 2);
-  const from = q.get("lat") ? "your location" : region.origins.find((o) => o.key === q.get("o"))?.label ?? region.origins[0].label;
+  const from = q.get("lat") ? "your location" : region.origins.find((o) => o.key === q.get("o"))?.label ?? defaultOrigin(region).label;
   return (
     <div className="loading" aria-busy="true">
       <div className="searchbar">
