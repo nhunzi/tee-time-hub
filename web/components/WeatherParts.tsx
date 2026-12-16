@@ -44,42 +44,41 @@ export function skyKind(sky: string): Sky {
 }
 
 // Thin-line icons drawn for this site (not emoji, not a stock set).
+// Weather icons: shapes from Lucide (lucide.dev, ISC license). Thin grey outline,
+// with color only on the part that carries meaning: gold sun and lightning, blue rain and snow.
+const CLOUD_TOP = "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242";
 export function SkyIcon({ sky, night = false, size = 22, rain }: { sky: string; night?: boolean; size?: number; rain?: number }) {
   const raw = skyKind(sky);
   // Under a 20% chance, rain or snow isn't likely: draw the clouds, not the drops.
   const k = rain != null && rain < 20 && (raw === "rain" || raw === "snow" || raw === "storm") ? "cloudy" : raw;
-  const sun = night ? (
-    <path d="M14.5 4.5a6 6 0 1 0 5 8.6 5 5 0 0 1-5-8.6z" className="ic-moon" />
-  ) : (
-    <>
-      <circle cx="12" cy="12" r="4" className="ic-sun" />
-      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" className="ic-rays" />
-    </>
-  );
-  const cloud = <path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z" className="ic-cloud" />;
-  const small = <path d="M8 15h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 8.4 8.6 3.2 3.2 0 0 0 8 15z" className="ic-cloud" />;
+  const moon = <path className="ic-line" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />;
   let body;
-  if (k === "clear") body = sun;
+  if (k === "clear")
+    body = night ? moon : (
+      <g className="ic-sun">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </g>
+    );
   else if (k === "partly")
     body = night ? (
       <>
-        <path d="M15 3.5a4.5 4.5 0 1 0 4 6.5 3.8 3.8 0 0 1-4-6.5z" className="ic-moon" />
-        <path d="M6 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 6.3 13 3.5 3.5 0 0 0 6 20z" className="ic-cloud" />
+        <path className="ic-line" d="M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6z" />
+        <path className="ic-line" d="M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36" />
       </>
     ) : (
       <>
-        <circle cx="9" cy="8.5" r="3" className="ic-sun" />
-        <path d="M9 2.5v1.3M3 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9" className="ic-rays" />
-        <path d="M8 20h9a3.2 3.2 0 0 0 .3-6.4A4.6 4.6 0 0 0 8.3 13 3.5 3.5 0 0 0 8 20z" className="ic-cloud" />
+        <path className="ic-sun" d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128" />
+        <path className="ic-line" d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6" />
       </>
     );
-  else if (k === "cloudy") body = cloud;
-  else if (k === "rain") body = <>{small}<path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" className="ic-rain" /></>;
-  else if (k === "snow") body = <>{small}<path d="M9 19h.01M13 20h.01M17 19h.01M11 22h.01M15 22h.01" className="ic-snow" /></>;
-  else if (k === "storm") body = <>{small}<path d="M12.5 16l-2 3.5h3l-2 3.5" className="ic-bolt" /></>;
-  else body = <path d="M4 9h16M3 13h18M5 17h14" className="ic-fog" />;
+  else if (k === "cloudy") body = <path className="ic-line" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />;
+  else if (k === "rain") body = <><path className="ic-line" d={CLOUD_TOP} /><path className="ic-rain" d="M16 14v6M8 14v6M12 16v6" /></>;
+  else if (k === "snow") body = <><path className="ic-line" d={CLOUD_TOP} /><path className="ic-snow" d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01" /></>;
+  else if (k === "storm") body = <><path className="ic-line" d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /><path className="ic-sun" d="m13 12-3 5h4l-3 5" /></>;
+  else body = <><path className="ic-line" d={CLOUD_TOP} /><path className="ic-fog" d="M16 17H7M17 21H9" /></>;
   return (
-    <svg className="sky" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-label={sky} role="img">
+    <svg className="sky" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label={sky} role="img">
       {body}
     </svg>
   );

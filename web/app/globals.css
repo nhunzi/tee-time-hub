@@ -880,3 +880,10 @@ select {
 .daypick .tiles > a { min-width: 0; padding: 7px 0 8px; border-radius: var(--radius); }
 .daypick .tiles b { font: 600 19px/1.1 var(--serif), Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 .daypick .tiles > a[aria-current="true"] b { color: #fff; }
+
+/* Weather icons (line style): grey outline, gold sun/lightning, blue rain/snow */
+.sky { color: #56645a; }
+.sky .ic-line { stroke: #56645a; fill: none; }
+.sky .ic-sun { stroke: #c98a1a; fill: none; }
+.sky .ic-rain, .sky .ic-snow { stroke: #2f6fb3; stroke-width: 1.75; }
+.sky .ic-fog { stroke: #8c9aa3; }
