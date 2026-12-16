@@ -15,6 +15,7 @@ import CourseRating from "@/components/CourseRating";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
+import ScrollCurrent from "@/components/ScrollCurrent";
 import { clockIn, sunTimes } from "@/lib/sun";
 
 // Local hour (0-23) of a moment, for drawing the moon after sunset.
@@ -97,6 +98,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
           </Link>
         ))}
       </nav>
+      <ScrollCurrent selector='.tabs.days [aria-current="true"]' />
       {next && (
         <p className="passed">
           Tee times for today in those hours have passed.{" "}
@@ -206,7 +208,9 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
   const players = f.players;
-  const lv = difficulty(c)?.level;
+  // "Average" says nothing on a card, so only easier or harder courses are marked.
+  const level = difficulty(c)?.level;
+  const lv = level === "average" ? null : level;
   // The reason line skips what the card already shows: the twilight rate (under the price) and the weather (beside the drive).
   const reason = r.reason
     ?.split(" · ")
@@ -225,18 +229,20 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
         <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
+          {r.open && reason && <span className="row-reason">{reason}</span>}
           {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}
           {r.open && r.weather && r.weather.rain >= 30 && <span className="row-wet">{r.weather.rain}% rain</span>}
           {r.open && r.weather && r.weather.wind >= 13 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
         {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} />}
-        {r.open ? reason && <div className="row-reason">{reason}</div> : <div className="row-closed">Closed for the season · {opensText(c)}</div>}
+        {!r.open && <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">
         {p.amount != null ? (
           <>
             <div className="price">${p.amount}</div>
             <div className="price-note">{p.label.toLowerCase()}</div>
+            {c.price.cartIncluded && <div className="price-note">with cart</div>}
             {p.twilight != null && <div className="price-twi">${p.twilight} after 4pm</div>}
           </>
         ) : (

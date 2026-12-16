@@ -1,5 +1,6 @@
 import HidePast from "@/components/HidePast";
 import RememberCourse from "@/components/RememberCourse";
+import BookBarReveal from "@/components/BookBarReveal";
 import ScrollHours from "@/components/ScrollHours";
 import Link from "next/link";
 import JumpNav from "@/components/JumpNav";
@@ -8,7 +9,7 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
+import { DayList, hourLabel, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -73,6 +74,13 @@ export default async function CoursePage({ params, searchParams }: Props) {
     const h = forecast?.hours.find((x) => x.date === localDate(d) && x.hour === localHour(d));
     return { ...fr, rain: h?.rain };
   }).filter((fr) => fr.kind === "live" || (localHour(new Date(fr.time)) >= 6 && localHour(new Date(fr.time)) <= 20)); // golf hours only
+  // Rain the forecast shows later today, after the last radar hour (the radar line mentions it).
+  const lastFrame = frames.filter((fr) => fr.kind === "forecast").at(-1);
+  const lastKey = lastFrame ? `${localDate(new Date(lastFrame.time))} ${String(localHour(new Date(lastFrame.time))).padStart(2, "0")}` : "";
+  const laterHour = lastFrame
+    ? forecast?.hours.find((h) => h.date === today && h.hour <= playUntil && h.rain >= 20 && `${h.date} ${String(h.hour).padStart(2, "0")}` > lastKey)
+    : undefined;
+  const later = laterHour ? { label: hourLabel(laterHour.hour).replace("a", "am").replace("p", "pm"), rain: laterHour.rain } : undefined;
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
   // Short previews for the "Jump to" links.
@@ -140,7 +148,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
         <p className="c-facts">
           <b>{now.amount != null ? `$${now.amount}` : "Rates not posted"}</b>
-          {now.amount != null && <small> / player</small>}
+          {now.amount != null && <small> / player{c.price.cartIncluded ? " · with cart" : ""}</small>}
           <span className="dot">·</span>
           <b>{drive}</b>
           <small> min drive</small>
@@ -290,7 +298,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <DayList days={forecast.days.filter((d) => d.date >= today)} todayLabel={(d) => dayLabel(d, today)} />
           </section>
         )}
-        {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} otherDay={f.date !== today} />}
+        {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} otherDay={f.date !== today} later={later} />}
         <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
       </section>
 
@@ -406,12 +414,13 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
       {key && <CoursePlace apiKey={key} placeId={c.placeId} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
-      {/* Book stays in thumb reach on phones. */}
+      {/* Book stays in thumb reach on phones, once the top Book button has scrolled away. */}
+      {book.href && <BookBarReveal />}
       {book.href && (
         <div className="bookbar">
           <span className="bookbar-text">
             <b>{c.name}</b>
-            <span>{now.amount != null ? `$${now.amount} · ${now.label.toLowerCase()}` : "Rates not posted"}</span>
+            {now.amount != null && <span>${now.amount}{c.price.cartIncluded ? " with cart" : ""}</span>}
           </span>
           <TrackedLink className="btn" href={book.href} newTab={book.kind !== "call"} tap={tap(book.kind)}>
             {book.kind === "call" ? "Call" : book.label}

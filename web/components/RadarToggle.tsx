@@ -4,16 +4,22 @@
 import { useState } from "react";
 import RadarMap from "./RadarMap";
 
-type Props = React.ComponentProps<typeof RadarMap> & { otherDay?: boolean };
+type Props = React.ComponentProps<typeof RadarMap> & { otherDay?: boolean; later?: { label: string; rain: number } };
 
-// "No rain near the course in the next 18 hours", or when it starts.
-export function radarGist(frames: Props["frames"]): string {
-  const wet = frames.filter((f) => f.kind === "forecast" && (f.rain ?? 0) >= 30);
-  const known = frames.some((f) => f.rain !== undefined);
-  if (!known) return "Watch rain move toward the course over the next 18 hours.";
-  if (wet.length === 0) return "No rain expected near the course for the next 18 hours.";
-  const peak = Math.max(...wet.map((f) => f.rain ?? 0));
-  return `Rain likely near the course from ${wet[0].label} (up to ${peak}%).`;
+// One line from the same forecast the page uses, so the two never disagree.
+// It names the hours it covers ("through 4pm") instead of claiming a full 18 hours,
+// and mentions rain that the forecast shows after the radar window ends.
+type Later = { label: string; rain: number };
+export function radarGist(frames: Props["frames"], later?: Later): string {
+  const ahead = frames.filter((f) => f.kind === "forecast" && f.rain !== undefined);
+  if (!ahead.length) return "Watch rain move toward the course over the next few hours.";
+  const wet = ahead.filter((f) => (f.rain ?? 0) >= 20);
+  if (wet.length) {
+    const peak = Math.max(...wet.map((f) => f.rain ?? 0));
+    return `${peak >= 50 ? "Rain likely" : "A chance of rain"} near the course from ${wet[0].label} (up to ${peak}%).`;
+  }
+  const dry = `No rain expected through ${ahead[ahead.length - 1].label}.`;
+  return later ? `${dry} After that, ${later.rain}% chance of rain at ${later.label}.` : dry;
 }
 
 export default function RadarToggle(props: Props) {
@@ -21,7 +27,7 @@ export default function RadarToggle(props: Props) {
   return (
     <section className="radar-sec">
       <h3 className="mini-head">Rain radar</h3>
-      <p className="radar-gist">{props.otherDay ? "Radar covers today and tonight only." : radarGist(props.frames)}</p>
+      <p className="radar-gist">{props.otherDay ? "Radar covers today and tonight only." : radarGist(props.frames, props.later)}</p>
       {!open ? (
         <button type="button" className="radar-open" onClick={() => setOpen(true)}>
           <b>Open radar map</b>
