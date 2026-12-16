@@ -783,3 +783,5 @@ select {
 .bookbar-text b { font-size: 15px; }
 @media (min-width: 720px) { .course .bookbar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .course .bookbar { transition: none; } }
+/* Leave room at the bottom of the course page so the pinned Book bar never covers the last tee times or the footer. */
+@media (max-width: 719px) { body:has(.course .bookbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
