@@ -761,3 +761,15 @@ select {
 .finder .finder-hits { border: 1px solid var(--rule); border-radius: var(--radius); margin-top: 6px; overflow: hidden; }
 .finder .finder-hits li:first-child { border-top: 0; }
 .finder-hits .finder-title { padding: 8px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+/* Loading placeholders: grey blocks in the shape of the page, gently pulsing. */
+.loading { padding-top: 14px; }
+.sk { display: block; background: var(--rule); border-radius: var(--radius); margin-bottom: 14px; animation: sk-pulse 1.2s ease-in-out infinite; }
+.sk-back { width: 90px; height: 14px; }
+.sk-title { width: 70%; height: 34px; }
+.sk-line { width: 90%; height: 14px; }
+.sk-line.short { width: 55%; }
+.sk-photo { height: 230px; }
+.sk-card { height: 120px; }
+@keyframes sk-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

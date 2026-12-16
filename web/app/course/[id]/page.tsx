@@ -44,7 +44,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const region = getRegion(c.region);
   const lv = difficulty(c)?.level;
   const today = todayIn(region.timeZone);
-  const forecast = await getForecast(c.lat, c.lng);
+  // Weather and radar load at the same time, not one after the other.
+  const radarKey = googleKey();
+  const [forecast, radar] = await Promise.all([getForecast(c.lat, c.lng), radarKey ? radarFrames(region.timeZone) : Promise.resolve([])]);
   const dayHours = forecast?.hours.filter((h) => h.date === f.date) ?? [];
   const hours = dayHours.filter((h) => h.hour >= 6 && h.hour <= 19);
   const open = openForSamples(c, f.date);
@@ -66,7 +68,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const playUntil = sun ? Math.min(18, localHour(sun.lastLight) - 1) : 18;
   const localDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: region.timeZone }).format(d);
   // Each radar hour carries the forecast rain chance at the course, so an empty map reads as "dry", not "broken".
-  const frames = (key ? await radarFrames(region.timeZone) : []).map((fr) => {
+  const frames = radar.map((fr) => {
     const d = new Date(fr.time);
     const h = forecast?.hours.find((x) => x.date === localDate(d) && x.hour === localHour(d));
     return { ...fr, rain: h?.rain };
