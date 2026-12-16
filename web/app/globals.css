@@ -859,3 +859,24 @@ select {
 .wk-row { grid-template-columns: minmax(0, 1.1fr) 24px 38px 32px minmax(48px, 1fr) 32px 28px; gap: 6px; }
 .wk-row { grid-template-columns: 98px 22px 36px 30px minmax(36px, 1fr) 30px 28px; }
 .wk-name { font-size: 15px; }
+
+/* Day tiles (home and course page): equal widths, small quiet day name, bold date, month once above. */
+.tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tiles > button, .tiles > a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 8px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink); text-decoration: none; font: inherit; cursor: pointer; }
+.tiles small { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.tiles b { font: 600 19px/1.1 var(--serif), Georgia, serif; font-variant-numeric: tabular-nums; }
+.tiles > [aria-pressed="true"], .tiles > [aria-current="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.tiles > [aria-pressed="true"] small, .tiles > [aria-current="true"] small { color: rgba(255, 255, 255, 0.85); }
+.tiles > button:hover, .tiles > a:hover { border-color: #b9c8bc; }
+.label-month { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+.daypick { display: block; margin: 12px 0 0; overflow: visible; }
+.daypick .label-month { display: block; margin: 0 0 6px; font-size: 13px; }
+.daypick a { min-width: 0; }
+.course[data-tab="weather"] .daypick { display: none; }
+/* "Show courses" while the results load. */
+.go[disabled] { opacity: 0.85; cursor: progress; }
+.loading .searchbar { margin-bottom: 4px; }
+/* Course-page tiles: undo the older .daypick rules so they match the home page */
+.daypick .tiles > a { min-width: 0; padding: 7px 0 8px; border-radius: var(--radius); }
+.daypick .tiles b { font: 600 19px/1.1 var(--serif), Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.daypick .tiles > a[aria-current="true"] b { color: #fff; }

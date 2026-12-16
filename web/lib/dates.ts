@@ -125,3 +125,9 @@ export function windowsLabel(windows: TimeWindow[]): { label: string; text: stri
     text: joined ? (ws[ws.length - 1].key === "twilight" ? `after ${fmt(ws[0].hours[0])}` : `${fmt(ws[0].hours[0])}–${fmt(ws[ws.length - 1].hours[1])}`) : ws.map((w) => w.text).join(", "),
   };
 }
+
+// "December", or "December – January" when the days cross a month.
+export function monthsOf(days: string[]): string {
+  const ms = days.map((d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }));
+  return [...new Set(ms)].join(" – ");
+}

@@ -15,7 +15,7 @@ import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
-import { addDays, dayLabel, todayIn, WINDOWS } from "@/lib/dates";
+import { addDays, dayLabel, monthsOf, todayIn, WINDOWS } from "@/lib/dates";
 import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
@@ -226,18 +226,18 @@ export default async function CoursePage({ params, searchParams }: Props) {
         initial={hasSheet ? "times" : "weather"}
       />
 
-      {/* Day picker shared by tee times and weather. */}
-      <nav className="daypick" aria-label="Day">
-        {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => {
-          const wd = d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
-          return (
+      {/* Day picker for tee times (the Weather tab has its own week list). */}
+      <div className="daypick">
+        <span className="label-month">{monthsOf(Array.from({ length: 7 }, (_, i) => addDays(today, i)))}</span>
+        <nav className="tiles" aria-label="Day">
+          {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => (
             <Link key={d} href={`/course/${c.id}?${filtersToQuery(f, { d })}`} aria-current={d === f.date} scroll={false}>
-              <b>{wd}</b>
-              <span>{Number(d.slice(8))}</span>
+              <small>{d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</small>
+              <b>{Number(d.slice(8))}</b>
             </Link>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+      </div>
 
       {hasSheet && (
         <section id="times" className="panel" aria-label="Tee times">

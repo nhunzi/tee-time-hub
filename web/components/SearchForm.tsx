@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { addDays, dayLabel, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
+import { addDays, dayLabel, monthsOf, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
 import RangeSlider from "./RangeSlider";
 import { RECENT_KEY } from "./RememberCourse";
 import { estimateDriveMinutes, milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
@@ -32,11 +32,15 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(
 
 export default function SearchForm({ initial, todays, courses = [] }: { initial: FormState; todays: Record<string, string>; courses?: CourseItem[] }) {
   const router = useRouter();
+  // Load the results page's loading screen ahead of time, so it shows the moment
+  // "Show courses" is tapped instead of after the results are ready.
+  useEffect(() => { router.prefetch("/results"); }, [router]);
   const [f, setF] = useState<FormState>(initial);
   const [text, setText] = useState("");
   const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
   const [note, setNote] = useState("");
   const [focused, setFocused] = useState(false);
+  const [going, setGoing] = useState(false); // "Show courses" was tapped; the results are loading
   const [recent, setRecent] = useState<string[]>([]);
   const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
 
@@ -201,6 +205,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     try {
       localStorage.setItem("518-search", JSON.stringify({ region: f.region, origin: f.origin === "here" ? null : f.origin, players: f.players }));
     } catch {}
+    setGoing(true);
     router.push("/results?" + query());
   }
 
@@ -288,12 +293,14 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
         </div>
 
         <div className="field">
-          <span className="label">Day</span>
-          <div className="seg days">
+          <span className="label">
+            Day <span className="label-month">{monthsOf(days)}</span>
+          </span>
+          <div className="tiles">
             {days.map((d) => (
               <button type="button" key={d} aria-pressed={f.date === d} onClick={() => set({ date: d })}>
-                {d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}
-                <small>{new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</small>
+                <small>{d === today ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</small>
+                <b>{Number(d.slice(8))}</b>
               </button>
             ))}
           </div>
@@ -364,7 +371,9 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
         </details>
 
         <div className="go-bar">
-          <button className="go" type="submit">Show courses</button>
+          <button className="go" type="submit" disabled={going} aria-busy={going}>
+            {going ? "Finding courses…" : "Show courses"}
+          </button>
         </div>
       </form>
       <p className="ask-note" aria-live="polite">{note}</p>
