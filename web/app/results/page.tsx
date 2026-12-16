@@ -240,8 +240,7 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
         {p.amount != null ? (
           <>
             <div className="price">${p.amount}</div>
-            <div className="price-note">{p.label.toLowerCase()}</div>
-            {c.price.cartIncluded && <div className="price-note">with cart</div>}
+            <div className="price-note">{c.price.cartIncluded ? `${p.label.toLowerCase().replace(/ rate$/, "")} · with cart` : p.label.toLowerCase()}</div>
             {p.twilight != null && <div className="price-twi">${p.twilight} after 4pm</div>}
           </>
         ) : (

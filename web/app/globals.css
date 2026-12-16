@@ -921,3 +921,24 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 /* Tee time cards stay green (tappable); rain shows only as the blue "rain likely" text. */
 .teecard.wet { border-top-color: var(--green); }
 .teecard.wet .tc-holes { color: var(--muted); } .tc-wet { color: #2f6fb3; font-weight: 600; }
+
+/* ---------- Polish pass (Dec 2026) ---------- */
+/* 1. Tee time chips: light green with green text, so Book stays the one solid button. */
+.times .time { background: #e6f2e9; color: var(--green); border: 1px solid #cfe5d6; border-radius: 8px; }
+.times .time:hover { background: #d3eadb; }
+/* 3. "+N more": a green link like every other link, no grey underline. */
+.times .more { color: var(--green); font-weight: 600; text-decoration: none; align-self: center; }
+/* 3. The line under Sort: a light rule like the rest of the page. */
+.bar { border-bottom: 1px solid var(--rule); }
+.level { text-decoration: none; }
+/* 4. Home on phones: tighter so the whole form (down to Players) shows above "Show courses". */
+@media (max-width: 639px) {
+  .home-form .field { margin-bottom: 12px; }
+  .lede { margin-bottom: 14px; }
+}
+.go-bar { background: linear-gradient(to bottom, rgba(246, 248, 244, 0), var(--paper) 14px); }
+@media (max-width: 639px) { .home-title { font-size: 30px; margin-top: 14px; letter-spacing: -0.03em; } }
+/* The Show courses bar: solid, with a hairline on top, so the form reads as scrolling under it
+   instead of half-faded buttons. */
+.go-bar { background: var(--paper); border-top: 1px solid var(--rule); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.jump { border-bottom-color: var(--rule); }

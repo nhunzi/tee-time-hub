@@ -171,7 +171,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <h1>{c.name}</h1>
         <p className="c-sub">
           {c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}
-          {lv && <> · <a href="#course" className={`level lv-${lv}`}>{LEVELS[lv].label}</a></>}
+          {lv && lv !== "average" && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}
           <span id="cp-rating" />
         </p>
 
@@ -221,7 +221,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             : []),
           { id: "weather", label: "Weather", hint: jumpWeather },
           { id: "course", label: "Course", hint: [now.amount != null ? `$${now.amount}` : null, c.scorecard?.layouts[0]?.par ? `par ${c.scorecard.layouts[0].par}` : null].filter(Boolean).join(" · ") || "Rates · scorecard" },
-          ...(key ? [{ id: "reviews", label: "Reviews", hint: "What golfers say" }] : []),
+          ...(key ? [{ id: "reviews", label: "Reviews", hint: "From Google" }] : []),
         ]}
         initial={hasSheet ? "times" : "weather"}
       />
