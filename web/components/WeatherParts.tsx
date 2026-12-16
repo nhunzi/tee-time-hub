@@ -104,30 +104,18 @@ export function markedHours(hours: Hour[], windows: TimeWindow[] | Range): Set<n
   return on.length > 0 && on.length <= hours.length * 0.6 ? new Set(on) : new Set();
 }
 
-// Hour by hour: time, sky, temperature, rain chance when it matters, and (optionally) wind.
-export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour[]; windows: TimeWindow[] | Range; wind?: boolean; night?: (h: number) => boolean }) {
+// Results page "Hourly": a compact strip in the same style as the course page list:
+// time, sky, temperature, and the rain chance when it matters. Searched hours are tinted.
+export function HourlyRow({ hours, windows, night }: { hours: Hour[]; windows: TimeWindow[] | Range; night?: (h: number) => boolean }) {
   const marked = markedHours(hours, windows);
-  // Show "feels like" only when it differs from the thermometer somewhere in the row.
-  const feels = hours.some((h) => Math.abs(h.feels - h.temp) >= 3);
   return (
-    <div className="hourly" role="list">
-      {/* The first hour names its small rows ("feels 25°", "3 mph"); the rest show numbers only.
-          (A separate label column left an empty block at the left of the row.) */}
-      {hours.map((h, i) => (
-        <div key={h.hour} role="listitem" className={`hr${marked.has(h.hour) ? " in" : ""}`}>
-          <span className="hr-time">{hourLabel(h.hour)}</span>
+    <div className="hstrip" role="list">
+      {hours.map((h) => (
+        <div key={h.hour} role="listitem" className={`hs${marked.has(h.hour) ? " in" : ""}`}>
+          <span className="hs-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
-          <span className="hr-temp">{h.temp}°</span>
-          {feels && <span className={`hr-feels${Math.abs(h.feels - h.temp) >= 3 ? " diff" : ""}`}>{i === 0 && <small>feels </small>}{h.feels}°</span>}
-          <span className="hr-heat" style={{ background: tempColor(h.temp) }} />
-          <span className={`hr-rain${h.rain >= RAIN_FLAG ? " wet" : ""}`}>{h.rain >= 20 ? `${h.rain}%` : ""}</span>
-          {wind && (
-            <span className="hr-wind">
-              <WindArrow dir={h.dir} />
-              {h.wind}
-              {i === 0 && <small> mph</small>}
-            </span>
-          )}
+          <span className="hs-temp">{h.temp}°</span>
+          <span className="hs-rain">{h.rain >= 20 ? `${h.rain}%` : ""}</span>
         </div>
       ))}
     </div>
@@ -170,30 +158,6 @@ export function HourList({ hours, windows, lines = [], light, day }: { hours: Ho
   );
 }
 
-// Seven days with low-to-high bars on one shared scale, so warmer days stand out.
-export function DayList({ days, todayLabel }: { days: Day[]; todayLabel: (d: string) => string }) {
-  const ds = days.filter((d) => d.high != null || d.low != null).slice(0, 7);
-  if (!ds.length) return null;
-  const lows = ds.map((d) => d.low ?? d.high!), highs = ds.map((d) => d.high ?? d.low!);
-  const min = Math.min(...lows), max = Math.max(...highs), span = Math.max(1, max - min);
-  return (
-    <ol className="days">
-      {ds.map((d, i) => {
-        const lo = lows[i], hi = highs[i];
-        return (
-          <li key={d.date}>
-            <span className="d-name">{todayLabel(d.date)}</span>
-            <SkyIcon sky={d.sky} rain={d.rain} size={20} />
-            <span className={`d-rain${d.rain >= RAIN_FLAG ? " wet" : ""}`}>{d.rain >= 20 ? `${d.rain}%` : ""}</span>
-            <span className="d-lo">{lo}°</span>
-            <span className="d-bar"><i style={{ left: `${((lo - min) / span) * 100}%`, right: `${((max - hi) / span) * 100}%`, background: `linear-gradient(to right, ${tempColor(lo)}, ${tempColor(hi)})` }} /></span>
-            <span className="d-hi">{hi}°</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 // One plain line: when is it best to be out there today.
 export function verdict(hours: Hour[], lastHour = 18): string | null {

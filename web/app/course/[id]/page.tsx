@@ -9,7 +9,8 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, hourLabel, HourList, verdict } from "@/components/WeatherParts";
+import { hourLabel, verdict } from "@/components/WeatherParts";
+import WeekWeather, { type WeekDay } from "@/components/WeekWeather";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -81,6 +82,36 @@ export default async function CoursePage({ params, searchParams }: Props) {
     ? forecast?.hours.find((h) => h.date === today && h.hour <= playUntil && h.rain >= 20 && `${h.date} ${String(h.hour).padStart(2, "0")}` > lastKey)
     : undefined;
   const later = laterHour ? { label: hourLabel(laterHour.hour).replace("a", "am").replace("p", "pm"), rain: laterHour.rain } : undefined;
+  // Seven days for the weather list; each carries its own hours and sun times.
+  const week: WeekDay[] = (forecast?.days ?? [])
+    .filter((d) => d.date >= today && (d.high != null || d.low != null))
+    .slice(0, 7)
+    .map((d) => {
+      const s = sunTimes(d.date, c.lat, c.lng);
+      const hs = (forecast?.hours ?? []).filter((h) => h.date === d.date && h.hour >= 6 && h.hour <= 19);
+      const until = s ? Math.min(18, localHour(s.lastLight) - 1) : 18;
+      return {
+        date: d.date,
+        // "Today", "Tomorrow", then weekday names ("Friday"): short enough to never cut off.
+        label: d.date === today || d.date === addDays(today, 1)
+          ? dayLabel(d.date, today)
+          : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`)),
+        sky: d.sky,
+        rain: d.rain,
+        low: d.low ?? d.high!,
+        high: d.high ?? d.low!,
+        summary: verdict(hs, until),
+        hours: hs,
+        lines: s
+          ? [
+              { at: hourOf(s.sunrise), label: `Sunrise ${at(s.sunrise)}` },
+              { at: hourOf(s.sunset), label: `Sunset ${at(s.sunset)} · dark at ${at(s.lastLight)}` },
+            ]
+          : [],
+        light: s ? { from: hourOf(s.firstLight), to: hourOf(s.lastLight) } : undefined,
+        day: s ? { from: hourOf(s.sunrise), to: hourOf(s.sunset) } : undefined,
+      };
+    });
   const tel = c.phone ? `tel:${c.phone.replace(/[^0-9+]/g, "")}` : null;
   const day = dayLabel(f.date, today);
   // Short previews for the "Jump to" links.
@@ -267,38 +298,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <section id="weather" className="panel">
         <div className="panel-head">
           <h2>Weather</h2>
-          <span className="panel-sub">{day}</span>
+          <span className="panel-sub">Tap a day for its hours</span>
         </div>
-        {hours.length ? (
-          <>
-            {verdict(hours, playUntil) && <p className="verdict">{verdict(hours, playUntil)}</p>}
-            <HourList
-              hours={hours}
-              windows={f.range}
-              light={sun ? { from: hourOf(sun.firstLight), to: hourOf(sun.lastLight) } : undefined}
-              day={sun ? { from: hourOf(sun.sunrise), to: hourOf(sun.sunset) } : undefined}
-              lines={
-                sun
-                  ? [
-                      { at: hourOf(sun.sunrise), label: `Sunrise ${at(sun.sunrise)}` },
-                      { at: hourOf(sun.sunset), label: `Sunset ${at(sun.sunset)} · dark at ${at(sun.lastLight)}` },
-                    ]
-                  : []
-              }
-            />
-          </>
+        {week.length ? (
+          <WeekWeather days={week} open={f.date} windows={f.range} />
         ) : (
-          <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
+          <p className="muted">{forecast ? "No forecast for these days yet." : "Weather is unavailable right now."}</p>
         )}
 
-
-        {/* The weather service's forecast can still start with last night's period just after midnight: skip past days. */}
-        {forecast && forecast.days.some((d) => d.date >= today) && (
-          <section className="week-sec">
-            <h3 className="mini-head">Next 7 days</h3>
-            <DayList days={forecast.days.filter((d) => d.date >= today)} todayLabel={(d) => dayLabel(d, today)} />
-          </section>
-        )}
         {key && <RadarToggle apiKey={key} lat={c.lat} lng={c.lng} name={c.name} frames={frames} otherDay={f.date !== today} later={later} />}
         <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
       </section>

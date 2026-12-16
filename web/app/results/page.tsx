@@ -165,7 +165,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             <HourlyRow
               hours={strip}
               windows={f.range}
-              wind
               night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
             />
             <p className="wx-place">Near {f.origin.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
