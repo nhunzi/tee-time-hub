@@ -1,68 +1,45 @@
-// Daylight: four times with small drawn icons. First light and last light are when
-// there is enough light to follow a ball.
+// Daylight as one bar across the golf day (5am to 9pm): dark at night, a soft glow at
+// first and last light (enough light to follow a ball), bright between sunrise and sunset.
 import type { SunTimes } from "@/lib/sun";
 
 type Props = {
   sun: SunTimes;
-  at: (d: Date) => string; // format a time in the course's zone, e.g. "4:22p"
+  at: (d: Date) => string; // a time in the course's zone, e.g. "4:22p"
+  hourOf: (d: Date) => number; // the same time as hours after midnight, e.g. 16.4
 };
 
-const GOLD = "#e0a73a";
-const NIGHT = "#33415e";
+const START = 5, END = 21;
 
-function Horizon() {
-  return <path d="M3 19h22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />;
-}
-
-function Icon({ kind }: { kind: "first" | "rise" | "set" | "last" }) {
-  return (
-    <svg viewBox="0 0 28 24" width="30" height="26" aria-hidden="true">
-      {kind === "first" && (
-        <>
-          <path d="M8 19a6 6 0 0 1 12 0" fill="none" stroke={GOLD} strokeWidth="1.6" opacity="0.55" />
-          <path d="M14 7v2M6.5 10.5l1.4 1.4M21.5 10.5l-1.4 1.4" stroke={GOLD} strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />
-        </>
-      )}
-      {kind === "rise" && (
-        <>
-          <path d="M8 19a6 6 0 0 1 12 0Z" fill={GOLD} />
-          <path d="M14 3v6M11.5 5.5 14 3l2.5 2.5" fill="none" stroke={GOLD} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      )}
-      {kind === "set" && (
-        <>
-          <path d="M8 19a6 6 0 0 1 12 0Z" fill="#d9774a" />
-          <path d="M14 3v6M11.5 6.5 14 9l2.5-2.5" fill="none" stroke="#d9774a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      )}
-      {kind === "last" && (
-        <>
-          <path d="M17 6.5a6 6 0 1 0 4.5 8.5A5 5 0 0 1 17 6.5Z" fill={NIGHT} />
-          <circle cx="8" cy="7" r="0.9" fill={NIGHT} />
-          <circle cx="5.5" cy="12" r="0.7" fill={NIGHT} />
-        </>
-      )}
-      <Horizon />
-    </svg>
-  );
-}
-
-export default function SunBand({ sun, at }: Props) {
-  const items = [
-    { kind: "first" as const, time: sun.firstLight, label: "First light" },
-    { kind: "rise" as const, time: sun.sunrise, label: "Sunrise" },
-    { kind: "set" as const, time: sun.sunset, label: "Sunset" },
-    { kind: "last" as const, time: sun.lastLight, label: "Last light" },
+export default function SunBand({ sun, at, hourOf }: Props) {
+  const pos = (d: Date) => Math.min(100, Math.max(0, ((hourOf(d) - START) / (END - START)) * 100));
+  const [first, rise, set, last] = [sun.firstLight, sun.sunrise, sun.sunset, sun.lastLight].map(pos);
+  const mins = Math.round((sun.lastLight.getTime() - sun.firstLight.getTime()) / 60000);
+  const bar = `linear-gradient(90deg, var(--night) ${first}%, var(--dawn) ${rise}%, var(--day) ${rise + 2}%, var(--day) ${set - 2}%, var(--dawn) ${set}%, var(--night) ${last}%)`;
+  const ticks = [
+    { at: 6, label: "6a" },
+    { at: 12, label: "Noon" },
+    { at: 18, label: "6p" },
   ];
   return (
-    <ul className="suntimes">
-      {items.map((i) => (
-        <li key={i.kind} className={i.kind}>
-          <Icon kind={i.kind} />
-          <b>{at(i.time)}</b>
-          <span>{i.label}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="daybar">
+      <p className="daybar-line">
+        Light to play <b>{at(sun.firstLight)}–{at(sun.lastLight)}</b>
+        <span className="muted"> · {Math.floor(mins / 60)}h {mins % 60}m</span>
+      </p>
+      <div className="daybar-bar" style={{ background: bar }} role="img" aria-label={`Sunrise ${at(sun.sunrise)}, sunset ${at(sun.sunset)}`}>
+        {ticks.map((t) => (
+          <span key={t.at} className="daybar-tick" style={{ left: `${((t.at - START) / (END - START)) * 100}%` }} />
+        ))}
+      </div>
+      <div className="daybar-axis">
+        {ticks.map((t) => (
+          <span key={t.at} style={{ left: `${((t.at - START) / (END - START)) * 100}%` }}>{t.label}</span>
+        ))}
+      </div>
+      <p className="daybar-sun">
+        <span><i className="dot rise" />Sunrise <b>{at(sun.sunrise)}</b></span>
+        <span><i className="dot set" />Sunset <b>{at(sun.sunset)}</b></span>
+      </p>
+    </div>
   );
 }

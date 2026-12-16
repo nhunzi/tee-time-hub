@@ -114,6 +114,8 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
           (A separate label column left an empty block at the left of the row.) */}
       {hours.map((h, i) => (
         <div key={h.hour} role="listitem" className={`hr${marked.has(h.hour) ? " in" : ""}`}>
+          {/* Light blue rises from the bottom of the column with the chance of rain. */}
+          {h.rain >= 10 && <span className="hr-fill" style={{ height: `${h.rain}%` }} aria-hidden="true" />}
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
@@ -130,33 +132,6 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
         </div>
       ))}
     </div>
-  );
-}
-
-// Chance of rain through the day as a small area chart, with the searched hours shaded.
-export function RainChart({ hours, windows }: { hours: Hour[]; windows: TimeWindow[] | Range }) {
-  if (hours.length < 3) return null;
-  const W = 340, H = 70, top = 6, bottom = 18;
-  const x = (i: number) => (i / (hours.length - 1)) * W;
-  const y = (r: number) => top + (1 - r / 100) * (H - top - bottom);
-  const line = hours.map((h, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(h.rain).toFixed(1)}`).join("");
-  const area = `${line}L${W},${H - bottom}L0,${H - bottom}Z`;
-  const marked = markedHours(hours, windows);
-  const shaded = hours.map((h, i) => ({ i, on: marked.has(h.hour) })).filter((s) => s.on);
-  const step = W / (hours.length - 1);
-  return (
-    <figure className="rain-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Chance of rain by hour">
-        {shaded.map((s) => (
-          <rect key={s.i} x={Math.max(0, x(s.i) - step / 2)} y={top} width={step} height={H - top - bottom} className="rc-window" />
-        ))}
-        {[50, 100].map((r) => <line key={r} x1="0" x2={W} y1={y(r)} y2={y(r)} className="rc-grid" />)}
-        <path d={area} className="rc-area" />
-        <path d={line} className="rc-line" />
-        {hours.map((h, i) => (i % 3 === 0 ? <text key={h.hour} x={x(i)} y={H - 4} textAnchor={i === 0 ? "start" : "middle"}>{hourLabel(h.hour)}</text> : null))}
-      </svg>
-      <figcaption className="small muted">Chance of rain by hour.{shaded.length > 0 && " Shaded: your tee time."}</figcaption>
-    </figure>
   );
 }
 

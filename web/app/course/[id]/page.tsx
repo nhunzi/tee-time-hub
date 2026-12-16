@@ -9,7 +9,7 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, hourLabel, HourlyRow, RainChart, verdict } from "@/components/WeatherParts";
+import { DayList, hourLabel, HourlyRow, verdict } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -278,7 +278,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
               wind
               night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
             />
-            {Math.max(...hours.filter((h) => h.hour >= 7 && h.hour <= 18).map((h) => h.rain)) >= 30 && <RainChart hours={hours} windows={f.range} />}
           </>
         ) : (
           <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
@@ -287,7 +286,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {sun && (
           <section className="daylight-sec">
             <h3 className="mini-head">Daylight</h3>
-            <SunBand sun={sun} at={at} />
+            <SunBand sun={sun} at={at} hourOf={(d) => localHour(d) + d.getUTCMinutes() / 60} />
           </section>
         )}
 
