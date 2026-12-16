@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };
 
-export const viewport: Viewport = { themeColor: "#f6f8f4" };
+// viewportFit "cover" lets bars pinned to the bottom lift above the iPhone's rounded corners and home bar.
+export const viewport: Viewport = { themeColor: "#f6f8f4", viewportFit: "cover" };
 
 // Names and towns only (a few KB), for instant course loading screens.
 const NAMES = Object.fromEntries(REGIONS.flatMap((r) => coursesIn(r.key)).map((c) => [c.id, { name: c.name, city: c.city }]));

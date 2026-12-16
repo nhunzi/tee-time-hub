@@ -777,7 +777,7 @@ select {
 .course.loading .sk-photo { margin-top: 10px; }
 
 /* Course page bottom Book bar: slimmer, and on screen only after the top Book button scrolls away. */
-.course .bookbar { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 7px 16px calc(7px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform 0.2s ease; }
+.course .bookbar { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); transform: translateY(110%); transition: transform 0.2s ease; }
 .course .bookbar.shown { transform: none; }
 .course .bookbar .btn { padding-top: 8px; padding-bottom: 8px; }
 .bookbar-text b { font-size: 15px; }
@@ -785,3 +785,5 @@ select {
 @media (prefers-reduced-motion: reduce) { .course .bookbar { transition: none; } }
 /* Leave room at the bottom of the course page so the pinned Book bar never covers the last tee times or the footer. */
 @media (max-width: 719px) { body:has(.course .bookbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
+.go-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.masthead-in, main, .foot-in { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
