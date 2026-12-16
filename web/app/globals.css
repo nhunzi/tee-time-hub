@@ -848,3 +848,14 @@ select {
 .wk-row { grid-template-columns: minmax(84px, 1.3fr) 24px 40px 34px 1fr 34px 28px; }
 .wk-row:hover .wk-chev { background: #d3eadb; }
 .wk[open] .wk-row:hover .wk-chev { background: var(--green); }
+/* Inner padding so the tinted open day doesn't run into its text; summary and hours line up with it. */
+.wk-row { padding: 10px 12px; border-radius: 8px; }
+.wk-summary { margin: 6px 12px 6px; }
+.wk-none { margin: 4px 12px 8px; }
+.wk .hl, .wk .hl-sun { padding-left: 12px; padding-right: 12px; }
+/* Focus ring only for keyboard use, in the site's green. */
+.wk-row:focus { outline: none; }
+.wk-row:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.wk-row { grid-template-columns: minmax(0, 1.1fr) 24px 38px 32px minmax(48px, 1fr) 32px 28px; gap: 6px; }
+.wk-row { grid-template-columns: 98px 22px 36px 30px minmax(36px, 1fr) 30px 28px; }
+.wk-name { font-size: 15px; }
