@@ -93,6 +93,7 @@ export function markedHours(hours: Hour[], windows: TimeWindow[] | Range): Set<n
 // time, sky, temperature, and the rain chance when it matters. Searched hours are tinted.
 export function HourlyRow({ hours, windows, night }: { hours: Hour[]; windows: TimeWindow[] | Range; night?: (h: number) => boolean }) {
   const marked = markedHours(hours, windows);
+  const wet = hours.some((h) => h.rain >= 20); // no empty rain line on a dry day
   return (
     <div className="hstrip" role="list">
       {hours.map((h) => (
@@ -100,7 +101,7 @@ export function HourlyRow({ hours, windows, night }: { hours: Hour[]; windows: T
           <span className="hs-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hs-temp">{h.temp}°</span>
-          <span className="hs-rain">{h.rain >= 20 ? `${h.rain}%` : ""}</span>
+          {wet && <span className="hs-rain">{h.rain >= 20 ? `${h.rain}%` : ""}</span>}
         </div>
       ))}
     </div>

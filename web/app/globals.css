@@ -892,3 +892,7 @@ select {
 .sky.ic-grey { color: #56645a; }
 .sky.ic-gold { color: #d08a12; }
 .sky.ic-blue { color: #2f6fb3; }
+/* Results weather box: tighter, and the hours spread to fill wide screens */
+.wx .hstrip { padding: 2px 0 0; border-top: 1px solid var(--rule); }
+.wx .hs { flex: 1 0 48px; gap: 2px; padding: 6px 0 4px; }
+.wx > p.wx-place { margin: 4px 0 10px; }
