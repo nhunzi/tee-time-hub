@@ -887,3 +887,8 @@ select {
 .sky .ic-sun { stroke: #c98a1a; fill: none; }
 .sky .ic-rain, .sky .ic-snow { stroke: #2f6fb3; stroke-width: 1.75; }
 .sky .ic-fog { stroke: #8c9aa3; }
+
+/* Weather icons (Bootstrap): one colour per icon */
+.sky.ic-grey { color: #56645a; }
+.sky.ic-gold { color: #d08a12; }
+.sky.ic-blue { color: #2f6fb3; }
