@@ -1,5 +1,6 @@
-// Weather pieces in the clubhouse style: an hourly row, a rain chart, a 7-day list
+// Weather pieces in the clubhouse style: an hourly row, an hour-by-hour list, a 7-day list
 // with temperature range bars, and a one-line verdict. Server components, no JS.
+import { Fragment } from "react";
 import type { Day, Hour } from "@/lib/weather";
 import { RAIN_FLAG } from "@/lib/weather";
 import { inWindows, type Range, type TimeWindow } from "@/lib/dates";
@@ -114,8 +115,6 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
           (A separate label column left an empty block at the left of the row.) */}
       {hours.map((h, i) => (
         <div key={h.hour} role="listitem" className={`hr${marked.has(h.hour) ? " in" : ""}`}>
-          {/* Light blue rises from the bottom of the column with the chance of rain. */}
-          {h.rain >= 10 && <span className="hr-fill" style={{ height: `${h.rain}%` }} aria-hidden="true" />}
           <span className="hr-time">{hourLabel(h.hour)}</span>
           <SkyIcon sky={h.sky} rain={h.rain} night={night ? night(h.hour) : h.hour < 7 || h.hour >= 18} />
           <span className="hr-temp">{h.temp}°</span>
@@ -130,6 +129,42 @@ export function HourlyRow({ hours, windows, wind = false, night }: { hours: Hour
             </span>
           )}
         </div>
+      ))}
+    </div>
+  );
+}
+
+// Course page: one row per hour, like a scorecard. Time, sky, temperature, a rain bar
+// with its chance, and wind. Sunrise and sunset sit as thin lines between the hours they
+// fall in; hours without enough light to play are faded; the searched hours are tinted.
+export type SunLine = { at: number; label: string }; // at = hours after midnight, e.g. 16.4
+export function HourList({ hours, windows, lines = [], light, day }: { hours: Hour[]; windows: TimeWindow[] | Range; lines?: SunLine[]; light?: { from: number; to: number }; day?: { from: number; to: number } }) {
+  const marked = markedHours(hours, windows);
+  const dark = (h: number) => !!light && (h + 1 <= light.from || h >= light.to);
+  // Moon icon for hours wholly before sunrise or after sunset.
+  const night = (h: number) => (day ? h + 1 <= day.from || h >= day.to : h < 7 || h >= 18);
+  return (
+    <div className="hlist" role="list">
+      {hours.map((h) => (
+        <Fragment key={h.hour}>
+          <div role="listitem" className={`hl${marked.has(h.hour) ? " in" : ""}${dark(h.hour) ? " dark" : ""}`}>
+            <span className="hl-time">{hourLabel(h.hour)}</span>
+            <SkyIcon sky={h.sky} rain={h.rain} night={night(h.hour)} />
+            <span className="hl-temp">{h.temp}°</span>
+            <span className="hl-rain" aria-label={`${h.rain}% chance of rain`}>
+              {/* No bar under 10%: a dry day reads as clean rows, not a column of empty tracks. */}
+              <span className="hl-bar">{h.rain >= 10 && <i style={{ width: `${h.rain}%` }} />}</span>
+              <span className="hl-pct">{h.rain >= 10 ? `${h.rain}%` : ""}</span>
+            </span>
+            <span className="hl-wind">
+              <WindArrow dir={h.dir} />
+              {h.wind} mph
+            </span>
+          </div>
+          {lines.filter((l) => Math.floor(l.at) === h.hour).map((l) => (
+            <div key={l.label} className="hl-sun" role="listitem">{l.label}</div>
+          ))}
+        </Fragment>
       ))}
     </div>
   );

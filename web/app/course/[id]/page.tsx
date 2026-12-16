@@ -9,7 +9,7 @@ import { difficulty, LEVELS } from "@/lib/difficulty";
 import { notFound } from "next/navigation";
 import CoursePlace from "@/components/CoursePlace";
 import RadarToggle from "@/components/RadarToggle";
-import { DayList, hourLabel, HourlyRow, verdict } from "@/components/WeatherParts";
+import { DayList, hourLabel, HourList, verdict } from "@/components/WeatherParts";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
@@ -20,7 +20,6 @@ import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSampleP
 import { clock, weatherClass } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
-import SunBand from "@/components/SunBand";
 import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
 import { filtersToQuery, readFilters } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -67,6 +66,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
     Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: region.timeZone }).format(d));
   // Last full hour you can start golf in daylight (the hour before last light).
   const playUntil = sun ? Math.min(18, localHour(sun.lastLight) - 1) : 18;
+  const hourOf = (d: Date) => localHour(d) + d.getUTCMinutes() / 60; // e.g. 4:23pm -> 16.38
   const localDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: region.timeZone }).format(d);
   // Each radar hour carries the forecast rain chance at the course, so an empty map reads as "dry", not "broken".
   const frames = radar.map((fr) => {
@@ -272,23 +272,25 @@ export default async function CoursePage({ params, searchParams }: Props) {
         {hours.length ? (
           <>
             {verdict(hours, playUntil) && <p className="verdict">{verdict(hours, playUntil)}</p>}
-            <HourlyRow
+            <HourList
               hours={hours}
               windows={f.range}
-              wind
-              night={sun ? (h) => h < localHour(sun.sunrise) || h > localHour(sun.sunset) : undefined}
+              light={sun ? { from: hourOf(sun.firstLight), to: hourOf(sun.lastLight) } : undefined}
+              day={sun ? { from: hourOf(sun.sunrise), to: hourOf(sun.sunset) } : undefined}
+              lines={
+                sun
+                  ? [
+                      { at: hourOf(sun.sunrise), label: `Sunrise ${at(sun.sunrise)}` },
+                      { at: hourOf(sun.sunset), label: `Sunset ${at(sun.sunset)} · dark at ${at(sun.lastLight)}` },
+                    ]
+                  : []
+              }
             />
           </>
         ) : (
           <p className="muted">{forecast ? "No hourly forecast for this day yet." : "Weather is unavailable right now."}</p>
         )}
 
-        {sun && (
-          <section className="daylight-sec">
-            <h3 className="mini-head">Daylight</h3>
-            <SunBand sun={sun} at={at} hourOf={(d) => localHour(d) + d.getUTCMinutes() / 60} />
-          </section>
-        )}
 
         {/* The weather service's forecast can still start with last night's period just after midnight: skip past days. */}
         {forecast && forecast.days.some((d) => d.date >= today) && (

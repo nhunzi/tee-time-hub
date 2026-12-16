@@ -788,20 +788,20 @@ select {
 .go-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .masthead-in, main, .foot-in { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 
-/* Rain inside the hourly row: a light-blue fill rising from the bottom of each hour, as tall as the chance of rain. */
-.hr { isolation: isolate; border-radius: 6px; overflow: hidden; }
-.hr-fill { position: absolute; left: 1px; right: 1px; bottom: 0; z-index: -1; background: linear-gradient(to top, rgba(91, 155, 208, 0.30), rgba(91, 155, 208, 0.14)); border-radius: 4px 4px 0 0; }
-
-/* Daylight: one bar across 5am-9pm. */
-.daybar { --night: #33415e; --dawn: #e8b75a; --day: #f6e7b8; }
-.daybar-line { margin: 0 0 8px; font-size: 15px; }
-.daybar-line b { font-variant-numeric: tabular-nums; }
-.daybar-bar { position: relative; height: 12px; border-radius: 6px; }
-.daybar-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(19, 38, 26, 0.18); }
-.daybar-axis { position: relative; height: 16px; margin-top: 4px; font-size: 11px; color: var(--muted); }
-.daybar-axis span { position: absolute; transform: translateX(-50%); }
-.daybar-sun { display: flex; gap: 18px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
-.daybar-sun b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.daybar-sun .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.daybar-sun .dot.rise { background: var(--dawn); }
-.daybar-sun .dot.set { background: #d9774a; }
+/* Course weather: one row per hour, like a scorecard. */
+.hlist { margin: 4px 0 0; }
+.hl { display: grid; grid-template-columns: 38px 24px 36px 1fr 66px; align-items: center; gap: 8px; padding: 6px 6px; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.hl:first-child { border-top: 0; }
+.hl-time { font-size: 13px; color: var(--muted); }
+.hl-temp { font-size: 16px; font-weight: 600; }
+.hl-rain { display: flex; align-items: center; gap: 8px; }
+.hl-bar { flex: 1; height: 7px; background: #eef2ef; border-radius: 4px; overflow: hidden; }
+.hl-bar i { display: block; height: 100%; background: #2f6fb3; border-radius: 4px; }
+.hl-pct { width: 30px; text-align: right; font-size: 12px; font-weight: 600; color: #2f6fb3; }
+.hl-wind { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.hl.in { background: #eef6f0; }
+.hl.dark { opacity: 0.45; }
+.hl-sun { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-top: 1px solid var(--rule); font-size: 12px; font-weight: 600; color: #b06a1e; }
+.hl-sun::before, .hl-sun::after { content: ""; flex: 1; height: 1px; background: #f0d9b5; }
+.hl-bar:empty { background: transparent; }
+.hlist { max-width: 560px; }
