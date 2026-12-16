@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { addDays, dayLabel, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
 import RangeSlider from "./RangeSlider";
-import { nearestRegion, REGIONS } from "@/lib/regions";
+import { RECENT_KEY } from "./RememberCourse";
+import { estimateDriveMinutes, milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
 import type { Parsed } from "@/lib/parse";
 
 export type FormState = {
@@ -24,7 +25,7 @@ export type FormState = {
 };
 
 
-export type CourseItem = { id: string; name: string; city: string };
+export type CourseItem = { id: string; name: string; city: string; lat: number; lng: number };
 
 // Lowercase, no punctuation, so "van patten" finds "Van Patten Golf Club".
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -35,6 +36,8 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
   const [text, setText] = useState("");
   const [understood, setUnderstood] = useState<{ key: keyof Parsed; label: string }[]>([]);
   const [note, setNote] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
   const set = (change: Partial<FormState>) => setF((s) => ({ ...s, ...change }));
 
   // Remember town and group size on this phone only (nothing is sent anywhere),
@@ -49,6 +52,13 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
       if (region?.origins.some((o) => o.key === saved.origin)) change.origin = saved.origin;
       if ([1, 2, 3, 4].includes(saved.players)) change.players = saved.players;
       if (Object.keys(change).length) setF((s) => ({ ...s, ...change }));
+    } catch {}
+  }, []);
+
+  // Course pages this phone opened recently (saved by RememberCourse).
+  useEffect(() => {
+    try {
+      setRecent(JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"));
     } catch {}
   }, []);
 
@@ -151,6 +161,26 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     ? courses.filter((c) => words.every((w) => norm(`${c.name} ${c.city}`).includes(w))).slice(0, 5)
     : [];
 
+  // Empty box, tapped: suggest recently viewed courses, or else the closest ones.
+  const start =
+    f.origin === "here" && f.lat != null && f.lng != null
+      ? { lat: f.lat, lng: f.lng, label: "you" }
+      : (() => {
+          const o = region.origins.find((o) => o.key === f.origin) ?? region.origins[0];
+          return { lat: o.lat, lng: o.lng, label: o.label };
+        })();
+  const driveTo = (c: CourseItem) => estimateDriveMinutes(milesBetween(start.lat, start.lng, c.lat, c.lng));
+  const recentCourses = recent.map((id) => courses.find((c) => c.id === id)).filter((c): c is CourseItem => !!c).slice(0, 3);
+  const closest = [...courses]
+    .filter((c) => !recentCourses.includes(c))
+    .sort((a, b) => driveTo(a) - driveTo(b))
+    .slice(0, 5 - recentCourses.length);
+  const groups = [
+    { title: "Recently viewed", list: recentCourses },
+    { title: `Closest to ${start.label}`, list: closest },
+  ].filter((g) => g.list.length);
+  const showSuggestions = focused && !words.length && groups.length > 0;
+
   function query(s: FormState = f): string {
     const f = s;
     const q = new URLSearchParams({ r: f.region, d: f.date, t: `${f.range.from}-${f.range.to}`, p: String(f.players) });
@@ -185,12 +215,30 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            onFocus={() => setFocused(true)}
+            // Short delay so a tap on a suggestion lands before the list closes.
+            onBlur={() => setTimeout(() => setFocused(false), 150)}
+            onKeyDown={(e) => e.key === "Escape" && (e.target as HTMLInputElement).blur()}
             placeholder="Find a course"
             aria-label="Find a course by name"
             enterKeyHint="search"
             autoComplete="off"
           />
         </div>
+        {showSuggestions && (
+          <ul className="finder-hits" aria-label="Suggested courses">
+            {groups.map((g) => [
+              <li className="finder-title" key={g.title}>{g.title}</li>,
+              ...g.list.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/course/${c.id}?${query()}`}>
+                    <b>{c.name}</b> <span>{driveTo(c)} min</span>
+                  </Link>
+                </li>
+              )),
+            ])}
+          </ul>
+        )}
         {matches.length > 0 && (
           <ul className="finder-hits">
             {matches.map((c) => (

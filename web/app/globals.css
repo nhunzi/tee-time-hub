@@ -760,3 +760,4 @@ select {
 .finder-box input::-webkit-search-cancel-button { display: none; }
 .finder .finder-hits { border: 1px solid var(--rule); border-radius: var(--radius); margin-top: 6px; overflow: hidden; }
 .finder .finder-hits li:first-child { border-top: 0; }
+.finder-hits .finder-title { padding: 8px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }

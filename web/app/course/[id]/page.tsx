@@ -1,4 +1,5 @@
 import HidePast from "@/components/HidePast";
+import RememberCourse from "@/components/RememberCourse";
 import ScrollHours from "@/components/ScrollHours";
 import Link from "next/link";
 import JumpNav from "@/components/JumpNav";
@@ -118,6 +119,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   return (
     <div className="course" data-tab={hasSheet ? "times" : "weather"}>
       <HidePast timeZone={region.timeZone} />
+      <RememberCourse id={c.id} />
       <ScrollHours />
       <Link className="back" href={`/results?${query}`}>
         ← All courses

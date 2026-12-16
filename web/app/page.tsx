@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <SearchForm
         initial={initial}
         todays={todays}
-        courses={coursesIn(f.region.key).map((c) => ({ id: c.id, name: c.name, city: c.city })).sort((a, b) => a.name.localeCompare(b.name))}
+        courses={coursesIn(f.region.key).map((c) => ({ id: c.id, name: c.name, city: c.city, lat: c.lat, lng: c.lng })).sort((a, b) => a.name.localeCompare(b.name))}
       />
     </>
   );
