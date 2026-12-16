@@ -1,0 +1,24 @@
+# One query per line. Lines starting with # are skipped.
+# Booking frustrations
+frustrated booking tee time
+tee time booking app problems
+# GolfNow fees
+GolfNow fees
+GolfNow vs booking direct
+# Bots and release times
+tee time bots
+tee times released when
+# Prices
+green fees too expensive
+how much do you pay for a round
+# Slow play
+slow play
+# Why people love golf
+why I love golf
+# How people choose where to play
+how do you choose which course to play
+# Capital Region
+Albany golf course recommendations
+Capital Region golf courses
+Saratoga golf course
+Schenectady golf course
