@@ -92,10 +92,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
       const until = s ? Math.min(18, localHour(s.lastLight) - 1) : 18;
       return {
         date: d.date,
-        // "Today", "Tomorrow", then weekday names ("Friday"): short enough to never cut off.
-        label: d.date === today || d.date === addDays(today, 1)
-          ? dayLabel(d.date, today)
-          : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`)),
+        // "Today", then weekday names ("Thursday"): short enough to never cut off.
+        label: d.date === today ? "Today" : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`)),
         sky: d.sky,
         rain: d.rain,
         low: d.low ?? d.high!,
@@ -298,7 +296,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <section id="weather" className="panel">
         <div className="panel-head">
           <h2>Weather</h2>
-          <span className="panel-sub">Tap a day for its hours</span>
+          <span className="panel-sub">Tap a day to see its hours</span>
         </div>
         {week.length ? (
           <WeekWeather days={week} open={f.date} windows={f.range} />

@@ -840,3 +840,11 @@ select {
 .hs.in .hs-time { color: var(--ink); font-weight: 600; }
 .hs-temp { font-size: 16px; font-weight: 600; }
 .hs-rain { font-size: 14px; font-weight: 600; color: #2f6fb3; height: 17px; }
+/* Make each day read as tappable: a round green button on the right that flips when open. */
+.wk-chev { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #e6f2e9; transform: none; position: relative; justify-self: end; }
+.wk-chev::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: translate(-50%, -70%) rotate(45deg); transition: transform 0.15s; }
+.wk[open] .wk-chev { transform: none; background: var(--green); }
+.wk[open] .wk-chev::after { border-color: #fff; transform: translate(-50%, -30%) rotate(225deg); }
+.wk-row { grid-template-columns: minmax(84px, 1.3fr) 24px 40px 34px 1fr 34px 28px; }
+.wk-row:hover .wk-chev { background: #d3eadb; }
+.wk[open] .wk-row:hover .wk-chev { background: var(--green); }
