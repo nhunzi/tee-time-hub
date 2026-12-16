@@ -112,7 +112,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <details className="sortmenu" data-dismiss>
           <summary>
             <span className="sortmenu-k">Sort</span> <b>{SORT_LABEL[f.sort]}</b>
-            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+            <i className="chev" aria-hidden="true" />
           </summary>
           <div className="sortmenu-list">
             {SORTS.map((g) => {
