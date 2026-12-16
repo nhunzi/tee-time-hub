@@ -137,7 +137,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <small>{ck.endsWith("a") ? "AM" : "PM"}</small>
           </span>
           <span className="tc-holes">
-            {t.holes} holes{wet ? " · rain likely" : ""}
+            {t.holes} holes{wet && <> · <span className="tc-wet">rain likely</span></>}
           </span>
           <span className="tc-foot">
             <span className="tc-spots" aria-label={`${t.players} spots open`}>

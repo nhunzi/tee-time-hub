@@ -918,3 +918,6 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   -webkit-mask: var(--chev) center / 12px 8px no-repeat; mask: var(--chev) center / 12px 8px no-repeat; }
 .wk[open] .wk-chev::after { background: #fff; transform: translate(-50%, -50%) rotate(180deg); }
 .sortmenu > summary { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); }
+/* Tee time cards stay green (tappable); rain shows only as the blue "rain likely" text. */
+.teecard.wet { border-top-color: var(--green); }
+.teecard.wet .tc-holes { color: var(--muted); } .tc-wet { color: #2f6fb3; font-weight: 600; }
