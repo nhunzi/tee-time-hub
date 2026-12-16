@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import Link from "next/link";
 import MastNav from "@/components/MastNav";
+import { CourseNamesProvider } from "@/components/CourseNames";
+import { coursesIn } from "@/lib/courses";
+import { REGIONS } from "@/lib/regions";
 import "./globals.css";
 
 // Two typefaces: Bricolage Grotesque for names and headlines, Public Sans for everything read quickly.
@@ -17,6 +20,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f6f8f4" };
 
+// Names and towns only (a few KB), for instant course loading screens.
+const NAMES = Object.fromEntries(REGIONS.flatMap((r) => coursesIn(r.key)).map((c) => [c.id, { name: c.name, city: c.city }]));
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
@@ -30,7 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <MastNav />
           </div>
         </header>
-        <main>{children}</main>
+        <main>
+          <CourseNamesProvider names={NAMES}>{children}</CourseNamesProvider>
+        </main>
         <footer className="foot">
           <div className="foot-in">
             <p>

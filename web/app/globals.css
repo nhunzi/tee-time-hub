@@ -773,3 +773,5 @@ select {
 .sk-card { height: 120px; }
 @keyframes sk-pulse { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.loading-note { font-size: 14px; color: var(--muted); margin: 14px 0; }
+.course.loading .sk-photo { margin-top: 10px; }
