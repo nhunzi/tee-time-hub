@@ -962,3 +962,18 @@ details.fold > :not(summary) { margin-left: 12px; margin-right: 12px; }
 details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 /* Long Google error text wraps instead of widening the page. */
 .fine code { overflow-wrap: anywhere; white-space: normal; }
+
+/* Weekly picks signup under the results, and its confirm/stop pages */
+.alert-box { margin: 22px 0 6px; padding: 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); }
+.alert-box > b { font-family: var(--serif); font-size: 19px; display: block; }
+.alert-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.alert-box .small { font-size: 13px; margin-top: 8px; }
+.alert-row { display: flex; gap: 8px; margin-top: 12px; }
+.alert-row input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+.alert-row input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; }
+.alert-row .btn { flex: none; }
+.alert-box .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.alert-box .alert-err { color: var(--flag); }
+.alert-box.done { border-color: var(--green); background: #eef6f0; }
+.alert-box.done p { color: var(--ink); }
+.alert-page form { margin: 14px 0; }

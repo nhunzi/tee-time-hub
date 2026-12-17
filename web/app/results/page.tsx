@@ -4,11 +4,13 @@ import Link from "next/link";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
-import { addDays, autoWhen, dayLabel, hourIn, rangeLabel, todayIn } from "@/lib/dates";
+import { addDays, autoWhen, dayLabel, hourIn, rangeLabel, todayIn, weekday } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import CloseOnOutside from "@/components/CloseOnOutside";
 import ShowMoreRows from "@/components/ShowMoreRows";
+import AlertSignup from "@/components/AlertSignup";
+import { DAYS, sendDay } from "@/lib/alerts";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
 import CourseRating from "@/components/CourseRating";
@@ -189,6 +191,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             ))}
           </ol>
           <ShowMoreRows total={results.length} first={FIRST} />
+          <AlertSignup
+            day={weekday(f.date)}
+            dayName={DAYS[weekday(f.date)]}
+            sendName={sendDay(weekday(f.date))}
+            query={query}
+            offSeason={openCount === 0}
+          />
         </>
       )}
 

@@ -4,14 +4,20 @@ export default function Privacy() {
   return (
     <div className="prose">
       <h1>Privacy Policy</h1>
-      <p className="muted">Last updated December 5, 2026</p>
-      <p>There are no accounts on 518 Tee Times, and we don&apos;t ask for your name, email or payment details.</p>
+      <p className="muted">Last updated December 17, 2026</p>
+      <p>There are no accounts on 518 Tee Times, and we don&apos;t ask for your name or payment details. We only ask for an email address if you sign up for weekly picks.</p>
       <h2>What we use</h2>
       <ul>
         <li>Your search (day, time, players, price, starting point) is in the page address so results can load. We don&apos;t keep a history of searches.</li>
-        <li>If you tap &quot;Use my location&quot;, your browser shares your approximate position with this page to measure drive times. It is rounded and placed in the page address; we don&apos;t store it.</li>
+        <li>If you tap &quot;Use my location&quot;, your browser shares your approximate position with this page to measure drive times. It is rounded and placed in the page address; we don&apos;t store it unless you save that search for weekly picks.</li>
         <li>Our host, Vercel, keeps standard server logs (such as IP address and pages requested) for security and reliability.</li>
       </ul>
+      <h2>Weekly picks emails</h2>
+      <p>
+        If you sign up, we keep your email address and the search you saved (day, time, players, price, starting point) to send you one email a week.
+        Nothing is sent until you confirm. We don&apos;t share or sell your address. Every email has a link to stop them, and stopping deletes your address.
+        Emails are sent through our email provider, Resend, which processes your address only to deliver them.
+      </p>
       <h2>Google Maps</h2>
       <p>
         Maps, photos and reviews are loaded from Google Maps Platform, which receives your IP address and usage when you view them.
