@@ -942,3 +942,23 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
    instead of half-faded buttons. */
 .go-bar { background: var(--paper); border-top: 1px solid var(--rule); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .jump { border-bottom-color: var(--rule); }
+
+/* ---------- Quick pass (Dec 17) ---------- */
+/* Closed for the season is a heads-up, not an error: amber instead of red. */
+.notice { border: 0; border-left: 3px solid #c98a1a; background: #fbf3e4; color: #5c4210; padding: 10px 12px; border-radius: 0 var(--radius) var(--radius) 0; }
+.c-note { border-left-color: #c98a1a; background: #fbf3e4; color: #5c4210; border-radius: 0 var(--radius) var(--radius) 0; }
+.c-facts .c-closed { color: #9a5b10; }
+/* Light rules everywhere: course tabs and the Morning/Midday headings. */
+.course .jump { border-bottom: 1px solid var(--rule); }
+.teeblock-head { border-bottom-color: var(--rule); }
+/* Scorecard folds: same look as the other dropdowns (light border, green chevron on the right). */
+details.fold { border: 1px solid var(--rule); border-radius: var(--radius); padding: 0; margin-top: 8px; background: var(--card); }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-weight: 600; color: var(--green); }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; flex: none; width: 12px; height: 8px; background: var(--green);
+  -webkit-mask: var(--chev) center / 12px 8px no-repeat; mask: var(--chev) center / 12px 8px no-repeat; transition: transform 0.15s; }
+details.fold[open] > summary::after { transform: rotate(180deg); }
+details.fold > :not(summary) { margin-left: 12px; margin-right: 12px; }
+details.fold > :last-child:not(summary) { margin-bottom: 10px; }
+/* Long Google error text wraps instead of widening the page. */
+.fine code { overflow-wrap: anywhere; white-space: normal; }
