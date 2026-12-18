@@ -1107,3 +1107,8 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .about-me img { width: 64px; height: 64px; border-radius: 50%; flex: none; object-fit: cover; }
 .about-me p { margin: 0; font-size: 15px; color: var(--muted); }
 .about-me img { width: 88px; height: 88px; }
+/* Nick moves up under the opening line, as a card skimmers can't miss. */
+.about-me { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px; background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
+.about-me img { width: 112px; height: 112px; }
+.about-me p { font-size: 16px; color: var(--ink); line-height: 1.45; }
+.about-me b { font-family: var(--serif); font-size: 18px; }

@@ -1,6 +1,6 @@
 export const metadata = { title: "About · 518 Tee Times" };
 
-// About the app first; who built it is a short note at the end.
+// About the app first, with who built it right under the opening line (people skim).
 export default function About() {
   const email = process.env.CONTACT_EMAIL; // set in Vercel; kept out of the public repo
   return (
@@ -10,6 +10,14 @@ export default function About() {
         518 Tee Times puts every public course in New York&apos;s Capital Region on one screen: open tee times, prices, drive time and
         weather, with a button to book on the course&apos;s own page.
       </p>
+
+      <div className="about-me">
+        <img src="/nick-thumb.jpg" alt="Nick on a golf course" width={112} height={112} />
+        <p>
+          <b>Built by Nick</b>, a golfer from Burnt Hills, New York, so planning a round doesn&apos;t mean checking every
+          course&apos;s tee sheet one by one.
+        </p>
+      </div>
 
       <section className="about-block">
         <h2>What you can count on</h2>
@@ -45,13 +53,6 @@ export default function About() {
         </p>
       </section>
 
-      <section className="about-block about-me">
-        <img src="/nick-thumb.jpg" alt="Nick on a golf course" width={88} height={88} />
-        <p>
-          Built by Nick, a golfer from Burnt Hills, New York, so planning a round doesn&apos;t mean checking every course&apos;s tee
-          sheet one by one.
-        </p>
-      </section>
     </div>
   );
 }
