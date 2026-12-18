@@ -1,7 +1,8 @@
-// Weekly picks: a golfer saves a search and gets its top courses by email two days
-// before the day they usually play. Only the email and the saved search are kept;
-// stopping deletes the row. Without a database or an email key it only logs.
-import { randomUUID } from "node:crypto";
+// Weekly picks: a golfer saves a search and gets its top courses by text (or email)
+// two days before the day they usually play. Only the phone or email and the saved
+// search are kept; stopping deletes the row. Without a database or keys it only logs.
+import { createHash, randomInt, randomUUID } from "node:crypto";
+import { sendSms } from "./sms.ts";
 import { db } from "./db.ts";
 import { readFilters, search, type Result } from "./search.ts";
 import { addDays, longDayLabel, todayIn, weekday } from "./dates.ts";
@@ -9,23 +10,41 @@ import { bookAction } from "./courses.ts";
 import { getRegion } from "./regions.ts";
 
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const LEAD_DAYS = 2; // email goes out this many days before the play day
-export const PICKS = 5;
+export const LEAD_DAYS = 2; // the text goes out this many days before the play day
+export const PICKS = 5; // in an email
+export const TEXT_PICKS = 3; // in a text, to stay within two text segments
 
-export type Alert = { id: string; email: string; query: string; play_day: number; confirmed_at: Date | null };
+export type Alert = {
+  id: string;
+  email: string | null;
+  phone: string | null; // +1XXXXXXXXXX
+  slug: string | null; // short link in texts: /p/<slug>
+  query: string;
+  play_day: number;
+  confirmed_at: Date | null;
+  code_hash: string | null;
+  code_sent_at: Date | null;
+  code_tries: number;
+};
 
 let ready: Promise<unknown> | null = null;
 function table(sql: NonNullable<ReturnType<typeof db>>) {
   ready ??= sql`
     create table if not exists alerts (
       id text primary key,
-      email text not null,
+      email text,
       query text not null,
       play_day smallint not null,
       created_at timestamptz not null default now(),
       confirmed_at timestamptz,
       last_sent date
     )`
+    .then(() => sql`alter table alerts alter column email drop not null`)
+    .then(() => sql`alter table alerts add column if not exists phone text`)
+    .then(() => sql`alter table alerts add column if not exists slug text unique`)
+    .then(() => sql`alter table alerts add column if not exists code_hash text`)
+    .then(() => sql`alter table alerts add column if not exists code_sent_at timestamptz`)
+    .then(() => sql`alter table alerts add column if not exists code_tries smallint not null default 0`)
     .then(() => sql`create index if not exists alerts_day on alerts (play_day) where confirmed_at is not null`)
     .catch((e) => {
       ready = null;
@@ -75,6 +94,76 @@ export async function saveAlert(email: string, query: string, playDay: number): 
   await sql`insert into alerts (id, email, query, play_day) values (${id}, ${e}, ${query}, ${playDay})`;
   return { id, confirmed: false };
 }
+
+// Texts: save the number and search, then text a 6-digit code to type on the page.
+// Confirmed only when the code matches, so nobody can sign up someone else's phone.
+const codeHash = (id: string, code: string) => createHash("sha256").update(`${id}:${code}`).digest("hex");
+const SLUG = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newSlug = () => Array.from({ length: 7 }, () => SLUG[randomInt(SLUG.length)]).join("");
+
+export async function startPhoneAlert(phone: string, query: string, playDay: number): Promise<{ id: string } | { error: string }> {
+  const sql = db();
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  if (!sql) {
+    console.log("phone signup (no database)", playDay, query, "code", code);
+    await sendSms(phone, `518 Tee Times code: ${code}`);
+    return { id: randomUUID() };
+  }
+  await table(sql);
+  const [old] = await sql<Alert[]>`select * from alerts where phone = ${phone} and play_day = ${playDay}`;
+  if (old?.code_sent_at && Date.now() - new Date(old.code_sent_at).getTime() < 30_000) {
+    return { error: "We just sent a code. Wait 30 seconds to send another." };
+  }
+  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from alerts where phone = ${phone} and code_sent_at > now() - interval '1 day'`;
+  if (n >= 5) return { error: "Too many codes for this number today. Try tomorrow." };
+  const id = old?.id ?? randomUUID();
+  if (old) {
+    await sql`update alerts set query = ${query}, code_hash = ${codeHash(id, code)}, code_sent_at = now(), code_tries = 0 where id = ${id}`;
+  } else {
+    await sql`insert into alerts (id, phone, slug, query, play_day, code_hash, code_sent_at) values (${id}, ${phone}, ${newSlug()}, ${query}, ${playDay}, ${codeHash(id, code)}, now())`;
+  }
+  const sent = await sendSms(phone, `518 Tee Times code: ${code}. It confirms your weekly ${DAYS[playDay]} picks.`);
+  if (!sent && process.env.TWILIO_ACCOUNT_SID) return { error: "Couldn't text that number. Check it and try again." };
+  return { id };
+}
+
+export async function verifyPhoneAlert(id: string, code: string): Promise<{ ok: true; alert: Alert } | { error: string }> {
+  const sql = db();
+  if (!sql || !/^[0-9a-f-]{36}$/.test(id) || !/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code." };
+  await table(sql);
+  const [a] = await sql<Alert[]>`select * from alerts where id = ${id}`;
+  if (!a || !a.phone || !a.code_hash || !a.code_sent_at) return { error: "That code expired. Send a new one." };
+  if (a.code_tries >= 5 || Date.now() - new Date(a.code_sent_at).getTime() > 15 * 60_000) return { error: "That code expired. Send a new one." };
+  if (codeHash(id, code) !== a.code_hash) {
+    await sql`update alerts set code_tries = code_tries + 1 where id = ${id}`;
+    return { error: "That code doesn't match." };
+  }
+  const [done] = await sql<Alert[]>`update alerts set confirmed_at = coalesce(confirmed_at, now()), code_hash = null where id = ${id} returning *`;
+  // Carriers require this first message: who we are, how often, how to stop.
+  await sendSms(
+    a.phone,
+    `518 Tee Times: you're set. Every ${sendDay(a.play_day)} evening we'll text the best places to play ${DAYS[a.play_day]}. About 1 msg/week. Msg & data rates may apply. Reply HELP for help, STOP to end.`,
+  );
+  return { ok: true, alert: done };
+}
+
+// A STOP reply (or the stop link) removes every alert for the number.
+export async function deletePhone(phone: string): Promise<number> {
+  const sql = db();
+  if (!sql) return 0;
+  await table(sql);
+  const rows = await sql`delete from alerts where phone = ${phone} returning id`;
+  return rows.length;
+}
+
+export async function alertBySlug(slug: string): Promise<Alert | null> {
+  const sql = db();
+  if (!sql || !/^[A-Za-z0-9]{7}$/.test(slug)) return null;
+  await table(sql);
+  const [a] = await sql<Alert[]>`select * from alerts where slug = ${slug}`;
+  return a ?? null;
+}
+
 
 export async function getAlert(id: string): Promise<Alert | null> {
   const sql = db();
@@ -171,6 +260,19 @@ export function digestEmail(d: Digest, a: { id: string; query: string }, site: s
   return { subject, html, text };
 }
 
+// The weekly text. Plain characters only and about 200-300 characters, so it costs
+// two segments at most. The link opens the full results for that day.
+export function digestText(d: Digest, a: { slug: string | null; query: string }, site: string): string {
+  const f = readFilters(Object.fromEntries(new URLSearchParams(a.query)));
+  const short = (n: string) => n.replace(/\s*\(.*?\)/g, "").replace(/ (Golf Club|Golf Course|Country Club|Golf & CC)$/, "");
+  const head = `518 Tee Times: ${d.dayName.slice(0, 3)} ${longDayLabel(d.date).replace(/^\w+, (\w{3})\w* /, "$1 ")}, ${f.players} player${f.players > 1 ? "s" : ""}`;
+  const lines = d.picks.slice(0, TEXT_PICKS).map((r, i) => `${i + 1}. ${short(r.course.name)} ${r.price.amount != null ? `$${r.price.amount}` : ""}, ${r.drive} min`.replace(" ,", ","));
+  const w = d.picks[0]?.weather;
+  const wx = w ? `${w.temp}F${w.rain >= 30 ? `, ${w.rain}% rain` : w.wind >= 13 ? `, wind ${w.wind}mph` : ", dry"}. ` : "";
+  const link = a.slug ? `${site.replace(/^https?:\/\//, "")}/p/${a.slug}` : d.resultsUrl;
+  return [head, ...lines, `${wx}All ${d.openCount}: ${link}`, "Reply STOP to end"].join("\n");
+}
+
 export function confirmEmail(a: { id: string; query: string; play_day: number }, site: string) {
   const link = `${site}/alerts/confirm?t=${a.id}`;
   const day = DAYS[a.play_day];
@@ -228,7 +330,11 @@ export async function sendDue(site: string): Promise<{ due: number; sent: number
       skipped++;
       continue;
     }
-    const ok = await sendEmail(a.email, digestEmail(d, a, site), `${site}/alerts/stop?t=${a.id}`);
+    const ok = a.phone
+      ? await sendSms(a.phone, digestText(d, a, site))
+      : a.email
+        ? await sendEmail(a.email, digestEmail(d, a, site), `${site}/alerts/stop?t=${a.id}`)
+        : false;
     if (ok) {
       sent++;
       await sql`update alerts set last_sent = ${today} where id = ${a.id}`;
