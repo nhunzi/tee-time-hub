@@ -12,14 +12,10 @@ export default function About() {
         </figure>
         <div className="about-intro">
           <h1>Hi, I&apos;m Nick.</h1>
+          <p>I&apos;m a golfer from Burnt Hills, New York.</p>
           <p>
-            I&apos;m a golfer from Schenectady County. Every time someone in the group chat said &ldquo;let&apos;s play Saturday,&rdquo;
-            I ended up jumping between course tee sheets, trying to find a time that worked for everyone, at a price that made sense, on a
-            day it wasn&apos;t going to rain.
-          </p>
-          <p>
-            So I built 518 Tee Times. Every public course in the Capital Region in one place: open times, price, drive time and weather,
-            with a button that books on the course&apos;s own page.
+            518 Tee Times puts every public course in the Capital Region in one place: open tee times, prices, drive time and weather. You
+            book with the course, on its own page.
           </p>
         </div>
       </section>
@@ -28,34 +24,29 @@ export default function About() {
         <h2>What I promise</h2>
         <ul className="about-list">
           <li>
-            <b>Real prices.</b> Rates come from each course&apos;s own website, with the date I checked. If a course hasn&apos;t posted
-            them, it says so instead of guessing.
+            <b>Real prices.</b> From each course&apos;s own published rates, with the date checked. No rates posted means it says so.
           </li>
           <li>
-            <b>No fees.</b> You always book with the course, on its own booking page or by phone. I never resell tee times.
+            <b>No fees.</b> You book directly with the course.
           </li>
           <li>
-            <b>Rankings aren&apos;t for sale.</b> Recommended weighs price, drive time, weather at your tee time and online booking.
-            Anything paid will be labeled and kept apart from the list.
+            <b>Rankings aren&apos;t for sale.</b> Anything paid is labeled and kept apart from the list.
           </li>
         </ul>
       </section>
 
       <section className="about-block">
-        <h2>Where the information comes from</h2>
-        <p>
-          Rates from each course&apos;s website. Weather from the National Weather Service. Photos and reviews from Google. Courses
-          closed for the season are marked and go to the bottom.
-        </p>
+        <h2>Sources</h2>
+        <p>Rates from course websites. Weather from the National Weather Service. Photos and reviews from Google.</p>
       </section>
 
       <section className="about-block about-courses">
         <h2>Run a course?</h2>
         <p>
-          Something wrong about your course, or want your deals, events or tee times shown?{" "}
+          Something wrong, or want your deals or tee times shown?{" "}
           {email ? (
             <>
-              Email me at <a href={`mailto:${email}`}>{email}</a>. I&apos;ll fix it within 2 business days.
+              Email <a href={`mailto:${email}`}>{email}</a>.
             </>
           ) : (
             <>Contact details are coming soon.</>
