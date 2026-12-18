@@ -4,7 +4,7 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "./db.ts";
-import { sendSms } from "./sms.ts";
+import { lastSmsError, sendSms } from "./sms.ts";
 
 export const SESSION_COOKIE = "tt_session"; // httpOnly: the real login
 export const SIGNED_IN_COOKIE = "tt_in"; // readable by the page, only says "show the Alerts link"
@@ -112,7 +112,10 @@ export async function startLogin(phone: string): Promise<{ ok: true } | { error:
       sends_today = case when login_codes.sends_day = current_date then login_codes.sends_today + 1 else 1 end,
       sends_day = current_date`;
   const sent = await sendSms(phone, `518 Tee Times code: ${code}`);
-  if (!sent && process.env.TWILIO_ACCOUNT_SID) return { error: "Couldn't text that number. Check it and try again." };
+  if (!sent && process.env.TWILIO_ACCOUNT_SID) {
+    const detail = process.env.VERCEL_ENV !== "production" && lastSmsError ? ` (${lastSmsError})` : "";
+    return { error: `Couldn't text that number. Check it and try again.${detail}` };
+  }
   return { ok: true };
 }
 

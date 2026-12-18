@@ -1024,3 +1024,4 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .demo .small { margin: 6px 0; }
 .al-list li:first-child { border-top: 0; }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.alert-err { color: var(--flag); font-size: 15px; margin: 8px 0 0; }

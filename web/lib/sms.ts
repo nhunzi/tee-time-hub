@@ -46,9 +46,21 @@ export async function sendSms(to: string, body: string): Promise<boolean> {
     headers: { Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: form,
   });
-  if (!res.ok) console.error("sms failed:", res.status, await res.text());
+  if (!res.ok) {
+    const body = await res.text();
+    console.error("sms failed:", res.status, body);
+    try {
+      const e = JSON.parse(body);
+      lastSmsError = `Twilio error ${e.code ?? res.status}: ${e.message ?? "unknown"}`;
+    } catch {
+      lastSmsError = `Twilio error ${res.status}`;
+    }
+  }
   return res.ok;
 }
+
+// The last Twilio error, shown on the preview site (never Production) to debug setup.
+export let lastSmsError = "";
 
 // Twilio signs each incoming webhook: HMAC-SHA1 of the URL plus the sorted form
 // fields, keyed with the auth token. Rejects anything not from Twilio.
