@@ -9,7 +9,7 @@ export default function About() {
       <section className="about-hero">
         <figure>
           <img src="/nick-lofoten.jpg" alt="Nick standing by the pin on a green, with the sea and mountains behind" width={720} height={900} />
-          <figcaption>13th green, Lofoten Links, Norway</figcaption>
+          <figcaption>Lofoten Links, Norway</figcaption>
         </figure>
         <div className="about-intro">
           <h2 className="about-hi">Hi, I&apos;m Nick.</h2>
