@@ -10,6 +10,7 @@ export function SignInHere() {
 }
 
 export function SimulateOpening() {
+  const router = useRouter();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   async function run() {
@@ -18,6 +19,7 @@ export function SimulateOpening() {
     const b = await res?.json().catch(() => null);
     setBusy(false);
     setText(b?.ok ? b.text : b?.error ?? "Couldn't run the demo.");
+    router.refresh(); // so the test outbox below shows the new text
   }
   return (
     <div className="demo">
