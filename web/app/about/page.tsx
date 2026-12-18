@@ -46,7 +46,7 @@ export default function About() {
       </section>
 
       <section className="about-block about-me">
-        <img src="/nick-thumb.jpg" alt="Nick on a golf course" width={64} height={64} />
+        <img src="/nick-thumb.jpg" alt="Nick on a golf course" width={88} height={88} />
         <p>
           Built by Nick, a golfer from Burnt Hills, New York, so planning a round doesn&apos;t mean checking every course&apos;s tee
           sheet one by one.

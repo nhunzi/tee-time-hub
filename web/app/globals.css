@@ -1106,3 +1106,4 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .about-me { display: flex; align-items: center; gap: 14px; }
 .about-me img { width: 64px; height: 64px; border-radius: 50%; flex: none; object-fit: cover; }
 .about-me p { margin: 0; font-size: 15px; color: var(--muted); }
+.about-me img { width: 88px; height: 88px; }
