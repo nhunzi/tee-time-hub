@@ -1,0 +1,39 @@
+# To-do
+
+Nick's running list. Newest decisions first in each section. Updated Dec 18, 2026.
+
+## Waiting on Nick
+
+- [ ] **Twilio texting (reminder set for Dec 19, 6pm ET).** Upgrade the Twilio account, buy a toll-free number (~$2/mo), have Claude put the text signup live, then submit toll-free verification yourself (1–3 weeks to approve).
+- [ ] **Decide:** sign-in codes through Twilio Verify (works right away on a paid account, ~5¢ a code) or wait for verification.
+- [ ] **Decide:** turn on preview test mode for texts (codes and alerts show on screen instead of sending).
+- [ ] **Google budget alert.** Google Cloud console → Billing → Budgets & alerts → $10 budget, email at 50/90/100%.
+- [ ] **foreUP** hasn't replied to the partner email. Follow up if nothing by early January.
+- [ ] **Look at the alerts work on the preview** (My alerts, Watch for openings, Saturday text). None of it is live yet.
+
+## Next up (Claude builds)
+
+- [ ] **Make alerts easier to find:** "Watch for openings" in empty-slot notes, on full results cards and near the top of tee times; Alerts link in the header for everyone.
+- [ ] **Cut Google cost before launch:** Google photos on the top 3 result cards only, no Google rating on cards (rating stays on the course page). About 7¢ per search instead of ~27¢.
+
+## Course outreach
+
+- [ ] **Photo permission email to all 41 public courses.** Ask to use 2–3 of their photos on their listing; we store them once, so photos cost nothing per search. Low-stakes first contact before asking about tee times. Claude writes the template, Nick sends from his own email.
+- [ ] Check Wikimedia Commons for free-licence photos of local courses.
+- [ ] Spring: take photos of courses yourself.
+- [ ] One-pager for courses built around tee time alerts (golfers get texted the moment a slot opens; the booking still happens on the course's own page).
+- [ ] Van Patten: pitch only once the pitch is sharp enough to defend.
+- [ ] Ask courses for current rates and season dates (many websites took them down).
+
+## Before any real launch or promotion
+
+- [ ] Turn sample tee times **off** in Production (Vercel env var `SAMPLE_TEE_TIMES`). Currently off, keep it that way.
+- [ ] Google cost fix above shipped.
+- [ ] Texting verified and live; test mode never on in Production.
+- [ ] Schedule the openings check (`/api/watches/check`) once a real tee time feed exists.
+- [ ] Rates: every course shows published rates with source and date, or "Rates not posted".
+
+## Ideas parked
+
+- Course-supplied photos as the long-term photo source.
+- Region-by-region expansion once the Capital Region proves out.
