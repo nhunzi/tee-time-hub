@@ -88,7 +88,7 @@ export default function CoursePlace({ apiKey, placeId, name, city, state, lat, l
           count: p.userRatingCount ?? null,
           url: p.googleMapsURI ?? null,
           address: p.formattedAddress ?? null,
-          photos: (p.photos ?? []).slice(0, 6).map((ph) => ({
+          photos: (p.photos ?? []).slice(0, 3).map((ph) => ({
             url: ph.getURI({ maxWidth: 900 }),
             credit: ph.authorAttributions[0]?.displayName ?? null,
             creditUrl: ph.authorAttributions[0]?.uri ?? null,

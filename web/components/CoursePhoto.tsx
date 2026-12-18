@@ -24,7 +24,7 @@ export default function CoursePhoto({ apiKey, placeId, name, href }: { apiKey: s
     let cancelled = false;
     (async () => {
       try {
-        const place = await getPlace(apiKey, placeId, true);
+        const place = await getPlace(apiKey, placeId);
         const ph = place.photos?.[0];
         if (cancelled) return;
         if (!ph) return setFailed(true);

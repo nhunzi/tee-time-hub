@@ -13,7 +13,6 @@ import AlertSignup from "@/components/AlertSignup";
 import { DAYS, sendDay } from "@/lib/alerts";
 import TimeChips from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
-import CourseRating from "@/components/CourseRating";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
@@ -24,6 +23,8 @@ import { clockIn, sunTimes } from "@/lib/sun";
 const sunHour = (d: Date, timeZone: string) => Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(d));
 
 const FIRST = 10; // courses shown before "Show more"
+// Google charges per photo (about 2.4 cents a card), so only the top cards get one.
+const PHOTO_CARDS = 5;
 
 export const metadata = { title: "Courses · 518 Tee Times" };
 
@@ -187,7 +188,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <>
           <ol className="rows">
             {results.map((r, i) => (
-              <Row key={r.course.id} r={r} f={f} query={query} photoKey={key} ratingKey={key} more={i >= FIRST} />
+              <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < PHOTO_CARDS ? key : null} more={i >= FIRST} />
             ))}
           </ol>
           <ShowMoreRows total={results.length} first={FIRST} />
@@ -209,9 +210,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   );
 }
 
-// The top five courses get a photo (Google charges per photo, so not every row);
-// every course gets its Google rating, loaded as the card scrolls into view.
-function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters; query: string; photoKey: string | null; ratingKey: string | null; more: boolean }) {
+// The top five courses get a Google photo; the rest are text only. No Google rating on cards
+// (it's the costliest field); ratings and reviews live on the course page.
+function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: string; photoKey: string | null; more: boolean }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
@@ -230,7 +231,6 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
       {/* The name gets the full width, so it rarely wraps. */}
       <div className="row-head">
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
-        {ratingKey && c.placeId && <CourseRating apiKey={ratingKey} placeId={c.placeId} withPhotos />}
       </div>
       <div>
         {/* Every listed course is public, so access is only said when it isn't plain "Public". */}
