@@ -14,7 +14,7 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 ## Next up (Claude builds)
 
 - [x] **Make alerts easier to find (on preview Dec 18):** "Watch for openings" in empty-slot notes, on full results cards and near the top of tee times; Alerts link in the header for everyone.
-- [ ] **Cut Google cost before launch:** Google photos on the top 3 result cards only, no Google rating on cards (rating stays on the course page). About 7¢ per search instead of ~27¢.
+- [x] **Cut Google cost (preview Dec 18):** Google photos on the top 5 result cards only, no Google rating on cards, 3 photos on course pages instead of 6. About 12¢ per search and ~4¢ per course page after free tiers. Next step if needed: top 3.
 
 ## Course outreach
 
