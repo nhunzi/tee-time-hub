@@ -12,7 +12,7 @@ export default function About() {
         </figure>
         <div className="about-intro">
           <h1>Hi, I&apos;m Nick.</h1>
-          <p>I&apos;m a golfer from Burnt Hills, New York.</p>
+          <p>I<p>I&apos;m a golfer from Burnt Hills, New York.</p>apos;m a golfer (and runner) from Burnt Hills, New York.</p>
           <p>
             I built 518 Tee Times so planning a round doesn&apos;t mean checking every course&apos;s tee sheet one by one. Open times,
             prices, drive time and weather for every public course in the Capital Region, on one screen.
