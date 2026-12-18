@@ -1087,3 +1087,7 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .about .about-block h2 { text-transform: none; letter-spacing: 0; border: 0; padding: 0; font-size: 22px; }
 .about-block { margin-top: 22px; }
 .about-intro p { font-size: 16px; }
+/* Phones: show the whole photo (no square crop), sized so the intro still starts near the top. */
+@media (max-width: 600px) {
+  .about-hero img { aspect-ratio: auto; object-fit: initial; max-width: 300px; }
+}
