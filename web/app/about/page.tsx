@@ -14,8 +14,8 @@ export default function About() {
           <h1>Hi, I&apos;m Nick.</h1>
           <p>I&apos;m a golfer from Burnt Hills, New York.</p>
           <p>
-            518 Tee Times puts every public course in the Capital Region in one place: open tee times, prices, drive time and weather. You
-            book with the course, on its own page.
+            I built 518 Tee Times so planning a round doesn&apos;t mean checking every course&apos;s tee sheet one by one. Open times,
+            prices, drive time and weather for every public course in the Capital Region, on one screen.
           </p>
         </div>
       </section>
