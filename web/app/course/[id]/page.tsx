@@ -263,6 +263,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
             </nav>
             <TimeRangeNav path={`/course/${c.id}`} query={query} value={f.range} />
           </div>
+          <WatchButton
+            course={{ id: c.id, name: chipName(c.name) }}
+            nearby={nearby}
+            day={weekday(f.date)}
+            from={f.range.from}
+            to={f.range.to}
+            players={f.players}
+          />
 
           {WINDOWS.filter((win) => f.windows.includes(win.key)).map((win) => {
             const lo = Math.max(win.hours[0], f.range.from), hi = Math.min(win.hours[1], f.range.to);
@@ -293,20 +301,12 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   </>
                 ) : (
                   <p className="empty-note">
-                    Nothing open for {f.players} {win.label.toLowerCase()}. Try another time or fewer players.
+                    Nothing open for {f.players} {win.label.toLowerCase()}. <a href="#watch">Text me if one opens</a>
                   </p>
                 )}
               </div>
             );
           })}
-          <WatchButton
-            course={{ id: c.id, name: chipName(c.name) }}
-            nearby={nearby}
-            day={weekday(f.date)}
-            from={f.range.from}
-            to={f.range.to}
-            players={f.players}
-          />
           <p className="fine">Made-up times for testing. Tap one to open the course&apos;s own booking page.</p>
         </section>
       )}

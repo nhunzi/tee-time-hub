@@ -242,7 +242,7 @@ function Row({ r, f, query, photoKey, ratingKey, more }: { r: Result; f: Filters
           {r.open && r.weather && r.weather.rain >= 30 && <span className="row-wet">{r.weather.rain}% rain</span>}
           {r.open && r.weather && r.weather.wind >= 13 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
-        {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} />}
+        {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} />}
         {!r.open && <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">

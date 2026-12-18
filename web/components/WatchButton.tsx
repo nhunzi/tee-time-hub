@@ -2,7 +2,7 @@
 // "Watch for openings" on a course page: pick courses, days, a time window and
 // players, and we text the moment a matching tee time opens.
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PhoneSignIn from "./PhoneSignIn";
 import { useSignedIn } from "./useSignedIn";
 
@@ -16,9 +16,32 @@ const TIMES = [
 
 type Option = { id: string; name: string };
 
-export default function WatchButton({ course, nearby, day, from, to, players: startPlayers }: { course: Option; nearby: Option[]; day: number; from: number; to: number; players: number }) {
-  const signedIn = useSignedIn();
+export default function WatchButton(props: Props) {
+  // Links elsewhere ("Text me if one opens") point at #watch: open the panel and bring it into view.
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash === "#watch") {
+        setOpen(true);
+        requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "start" }));
+      }
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+  return (
+    <div id="watch" ref={ref} className="watch-wrap">
+      <Watch {...props} open={open} setOpen={setOpen} />
+    </div>
+  );
+}
+
+type Props = { course: Option; nearby: Option[]; day: number; from: number; to: number; players: number };
+
+function Watch({ course, nearby, day, from, to, players: startPlayers, open, setOpen }: Props & { open: boolean; setOpen: (v: boolean) => void }) {
+  const signedIn = useSignedIn();
   const [courses, setCourses] = useState<string[]>([course.id]);
   const [days, setDays] = useState<number[]>([day]);
   const [times, setTimes] = useState<number[]>(TIMES.map((t, i) => (t.from < to && t.to > from ? i : -1)).filter((i) => i >= 0));
@@ -48,9 +71,12 @@ export default function WatchButton({ course, nearby, day, from, to, players: st
 
   if (!open) {
     return (
-      <button type="button" className="btn alt watch-open" onClick={() => setOpen(true)}>
-        Watch for openings
-      </button>
+      <div className="watch-bar">
+        <span>Time you want isn&apos;t here? We&apos;ll text you the moment one opens.</span>
+        <button type="button" className="btn alt watch-open" onClick={() => setOpen(true)}>
+          Watch for openings
+        </button>
+      </div>
     );
   }
 

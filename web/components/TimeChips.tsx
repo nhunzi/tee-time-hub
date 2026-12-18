@@ -22,8 +22,13 @@ export function weatherTitle(hours: Hour[], start: string): string | undefined {
   return undefined;
 }
 
-export default function TimeChips({ times, hours, href, show = 4 }: { times: TeeTime[]; hours: Hour[]; href: string; show?: number }) {
-  if (times.length === 0) return <div className="times none">No open times in this window for your group</div>;
+export default function TimeChips({ times, hours, href, watchHref, show = 4 }: { times: TeeTime[]; hours: Hour[]; href: string; watchHref?: string; show?: number }) {
+  if (times.length === 0)
+    return (
+      <div className="times none">
+        No open times for your group{watchHref && <> · <Link href={watchHref} className="watch-link">Text me if one opens</Link></>}
+      </div>
+    );
   return (
     <div className="times">
       {times.slice(0, show).map((t) => (

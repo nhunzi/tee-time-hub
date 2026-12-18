@@ -1027,3 +1027,22 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .alert-err { color: var(--flag); font-size: 15px; margin: 8px 0 0; }
 .test-note { background: #fbf3e4; color: #5c4210; border-radius: var(--radius); padding: 8px 10px; font-size: 14px; margin: 8px 0; }
 .al-section .sms-preview { margin: 8px 0; }
+
+/* Watch for openings sits right under the tee time filters: one quiet line, one button. */
+.watch-wrap { scroll-margin-top: 110px; }
+.watch-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; font-size: 14px; color: var(--muted); }
+.watch-bar span { flex: 1; }
+.watch-bar .watch-open { width: auto; margin: 0; flex: none; padding: 8px 12px; font-size: 14px; }
+.alert-box.watch { margin: 4px 0 14px; }
+.times.none .watch-link, .empty-note a { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 420px) {
+  .watch-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .watch-bar .watch-open { width: 100%; }
+}
+/* Box-in-a-box looked heavy: make it one ruled line with a text button. */
+.watch-bar { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; padding: 12px 0 0; margin: 12px 0 4px; }
+.watch-bar .watch-open { font: inherit; font-weight: 600; font-size: 14px; }
+@media (max-width: 420px) {
+  .watch-bar { flex-direction: row; align-items: center; }
+  .watch-bar .watch-open { width: auto; }
+}
