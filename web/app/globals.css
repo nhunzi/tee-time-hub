@@ -1099,3 +1099,6 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 @media (max-width: 600px) {
   .about-hero img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 4%; }
 }
+/* Page title so people know where they are; "Hi, I'm Nick." keeps its big look as a sub-heading. */
+.about-title { font-family: var(--serif); font-size: 34px; line-height: 1.05; margin: 4px 0 16px; }
+.about .about-intro .about-hi { font-family: var(--serif); font-size: 30px; line-height: 1.05; margin: 4px 0 12px; text-transform: none; letter-spacing: 0; border: 0; padding: 0; }

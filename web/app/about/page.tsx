@@ -5,13 +5,14 @@ export default function About() {
   const email = process.env.CONTACT_EMAIL; // set in Vercel; kept out of the public repo
   return (
     <div className="about">
+      <h1 className="about-title">About</h1>
       <section className="about-hero">
         <figure>
           <img src="/nick-lofoten.jpg" alt="Nick standing by the pin on a green, with the sea and mountains behind" width={720} height={900} />
           <figcaption>13th green, Lofoten Links, Norway</figcaption>
         </figure>
         <div className="about-intro">
-          <h1>Hi, I&apos;m Nick.</h1>
+          <h2 className="about-hi">Hi, I&apos;m Nick.</h2>
           <p>I&apos;m a golfer from Burnt Hills, New York.</p>
           <p>
             I built 518 Tee Times so planning a round doesn&apos;t mean checking every course&apos;s tee sheet one by one. Open times,
