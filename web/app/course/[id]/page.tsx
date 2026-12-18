@@ -1,4 +1,5 @@
 import HidePast from "@/components/HidePast";
+import WatchButton from "@/components/WatchButton";
 import RememberCourse from "@/components/RememberCourse";
 import BookBarReveal from "@/components/BookBarReveal";
 import ScrollHours from "@/components/ScrollHours";
@@ -14,8 +15,8 @@ import WeekWeather, { type WeekDay } from "@/components/WeekWeather";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
-import { bookAction, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
-import { addDays, dayLabel, monthsOf, todayIn, WINDOWS } from "@/lib/dates";
+import { bookAction, coursesIn, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
+import { addDays, dayLabel, monthsOf, todayIn, weekday, WINDOWS } from "@/lib/dates";
 import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
@@ -37,6 +38,9 @@ export async function generateMetadata({ params }: Props) {
 
 // Course page, top to bottom: who/where and Book, then tee times, weather, the
 // course itself (rates, facts, map), and Google reviews. Each block is one panel.
+// "Saratoga Spa State Park (Championship + Par 29)" -> "Saratoga Spa State Park", "Van Patten Golf Club" -> "Van Patten".
+const chipName = (n: string) => n.replace(/\s*\(.*?\)/g, "").replace(/ (Golf Club|Golf Course|Country Club|Golf & CC)$/, "");
+
 export default async function CoursePage({ params, searchParams }: Props) {
   const found = getCourse((await params).id);
   if (!found) notFound();
@@ -53,6 +57,12 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const open = openForSamples(c, f.date);
   const samples = sampleTeeTimesOn();
   const hasSheet = samples && c.bookingMethod === "online" && !!c.bookingUrl && open;
+  // Other courses a golfer might watch alongside this one: the five closest that book online.
+  const nearby = coursesIn(c.region)
+    .filter((o) => o.id !== c.id && o.bookingMethod === "online" && o.bookingUrl)
+    .map((o) => ({ id: o.id, name: chipName(o.name), miles: milesBetween(c.lat, c.lng, o.lat, o.lng) }))
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, 5);
   const sheet = hasSheet ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
@@ -289,6 +299,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
               </div>
             );
           })}
+          <WatchButton
+            course={{ id: c.id, name: chipName(c.name) }}
+            nearby={nearby}
+            day={weekday(f.date)}
+            from={f.range.from}
+            to={f.range.to}
+            players={f.players}
+          />
           <p className="fine">Made-up times for testing. Tap one to open the course&apos;s own booking page.</p>
         </section>
       )}

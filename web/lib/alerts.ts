@@ -1,56 +1,33 @@
-// Weekly picks: a golfer saves a search and gets its top courses by text (or email)
-// two days before the day they usually play. Only the phone or email and the saved
-// search are kept; stopping deletes the row. Without a database or keys it only logs.
-import { createHash, randomInt, randomUUID } from "node:crypto";
-import { sendSms } from "./sms.ts";
-import { db } from "./db.ts";
+// Two kinds of texts, both tied to a phone-number account (lib/auth.ts):
+//
+// 1. Saturday text (named after the golfer's day): two days before the day they
+//    usually play, the 3 best courses for their saved search.
+// 2. Tee time alerts ("Watch"): pick courses, days, a time window and players; we
+//    text the moment a matching time opens. Needs live tee sheets, which come only
+//    from official APIs or a course's consent. Until then it runs on sample tee
+//    times, and openings are simulated from the My alerts page.
+import { randomUUID } from "node:crypto";
+import { accountDb, newSlug } from "./auth.ts";
 import { readFilters, search, type Result } from "./search.ts";
 import { addDays, longDayLabel, todayIn, weekday } from "./dates.ts";
-import { bookAction } from "./courses.ts";
+import { getCourse, type Course } from "./courses.ts";
 import { getRegion } from "./regions.ts";
+import { providerFor, type TeeTime } from "./providers.ts";
+import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn } from "./sampleTeeTimes.ts";
+import { sendSms } from "./sms.ts";
 
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const LEAD_DAYS = 2; // the text goes out this many days before the play day
-export const PICKS = 5; // in an email
-export const TEXT_PICKS = 3; // in a text, to stay within two text segments
+export const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const LEAD_DAYS = 2; // the Saturday text goes out this many days before the play day
+export const TEXT_PICKS = 3;
+const WATCH_DAYS_AHEAD = 7; // how far ahead a watch looks for openings
+const TZ = getRegion(undefined).timeZone;
 
-export type Alert = {
-  id: string;
-  email: string | null;
-  phone: string | null; // +1XXXXXXXXXX
-  slug: string | null; // short link in texts: /p/<slug>
-  query: string;
-  play_day: number;
-  confirmed_at: Date | null;
-  code_hash: string | null;
-  code_sent_at: Date | null;
-  code_tries: number;
-};
+export type SaturdayText = { id: string; user_id: string; play_day: number; query: string; slug: string; paused: boolean; last_sent: Date | null };
+export type Watch = { id: string; user_id: string; course_ids: string[]; play_days: number[]; hour_from: number; hour_to: number; players: number; paused: boolean };
 
-let ready: Promise<unknown> | null = null;
-function table(sql: NonNullable<ReturnType<typeof db>>) {
-  ready ??= sql`
-    create table if not exists alerts (
-      id text primary key,
-      email text,
-      query text not null,
-      play_day smallint not null,
-      created_at timestamptz not null default now(),
-      confirmed_at timestamptz,
-      last_sent date
-    )`
-    .then(() => sql`alter table alerts alter column email drop not null`)
-    .then(() => sql`alter table alerts add column if not exists phone text`)
-    .then(() => sql`alter table alerts add column if not exists slug text unique`)
-    .then(() => sql`alter table alerts add column if not exists code_hash text`)
-    .then(() => sql`alter table alerts add column if not exists code_sent_at timestamptz`)
-    .then(() => sql`alter table alerts add column if not exists code_tries smallint not null default 0`)
-    .then(() => sql`create index if not exists alerts_day on alerts (play_day) where confirmed_at is not null`)
-    .catch((e) => {
-      ready = null;
-      throw e;
-    });
-  return ready;
+export function sendDay(playDay: number): string {
+  return DAYS[(playDay - LEAD_DAYS + 7) % 7];
 }
 
 // The saved search, without the date: the date is picked fresh each week.
@@ -65,136 +42,13 @@ export function cleanQuery(q: string): string {
   return out.toString();
 }
 
-export function sendDay(playDay: number): string {
-  return DAYS[(playDay - LEAD_DAYS + 7) % 7];
-}
+export const hourText = (h: number) => (h === 12 ? "noon" : h === 24 || h === 0 ? "midnight" : h > 12 ? `${h - 12}pm` : `${h}am`);
 
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-export function validEmail(e: string): boolean {
-  return EMAIL.test(e);
-}
-
-// New signup, or a repeat for the same email and day (replaces the search, keeps confirmation).
-export async function saveAlert(email: string, query: string, playDay: number): Promise<{ id: string; confirmed: boolean } | null> {
-  const sql = db();
-  if (!sql) {
-    console.log("alert signup (no database)", playDay, query);
-    return { id: randomUUID(), confirmed: false };
-  }
-  await table(sql);
-  const e = email.trim().toLowerCase();
-  const [old] = await sql<Alert[]>`select * from alerts where email = ${e} and play_day = ${playDay}`;
-  if (old) {
-    await sql`update alerts set query = ${query} where id = ${old.id}`;
-    return { id: old.id, confirmed: !!old.confirmed_at };
-  }
-  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from alerts where email = ${e}`;
-  if (n >= 7) return null; // one per day of the week is plenty
-  const id = randomUUID();
-  await sql`insert into alerts (id, email, query, play_day) values (${id}, ${e}, ${query}, ${playDay})`;
-  return { id, confirmed: false };
-}
-
-// Texts: save the number and search, then text a 6-digit code to type on the page.
-// Confirmed only when the code matches, so nobody can sign up someone else's phone.
-const codeHash = (id: string, code: string) => createHash("sha256").update(`${id}:${code}`).digest("hex");
-const SLUG = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const newSlug = () => Array.from({ length: 7 }, () => SLUG[randomInt(SLUG.length)]).join("");
-
-export async function startPhoneAlert(phone: string, query: string, playDay: number): Promise<{ id: string } | { error: string }> {
-  const sql = db();
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  if (!sql) {
-    console.log("phone signup (no database)", playDay, query, "code", code);
-    await sendSms(phone, `518 Tee Times code: ${code}`);
-    return { id: randomUUID() };
-  }
-  await table(sql);
-  const [old] = await sql<Alert[]>`select * from alerts where phone = ${phone} and play_day = ${playDay}`;
-  if (old?.code_sent_at && Date.now() - new Date(old.code_sent_at).getTime() < 30_000) {
-    return { error: "We just sent a code. Wait 30 seconds to send another." };
-  }
-  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from alerts where phone = ${phone} and code_sent_at > now() - interval '1 day'`;
-  if (n >= 5) return { error: "Too many codes for this number today. Try tomorrow." };
-  const id = old?.id ?? randomUUID();
-  if (old) {
-    await sql`update alerts set query = ${query}, code_hash = ${codeHash(id, code)}, code_sent_at = now(), code_tries = 0 where id = ${id}`;
-  } else {
-    await sql`insert into alerts (id, phone, slug, query, play_day, code_hash, code_sent_at) values (${id}, ${phone}, ${newSlug()}, ${query}, ${playDay}, ${codeHash(id, code)}, now())`;
-  }
-  const sent = await sendSms(phone, `518 Tee Times code: ${code}. It confirms your weekly ${DAYS[playDay]} picks.`);
-  if (!sent && process.env.TWILIO_ACCOUNT_SID) return { error: "Couldn't text that number. Check it and try again." };
-  return { id };
-}
-
-export async function verifyPhoneAlert(id: string, code: string): Promise<{ ok: true; alert: Alert } | { error: string }> {
-  const sql = db();
-  if (!sql || !/^[0-9a-f-]{36}$/.test(id) || !/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code." };
-  await table(sql);
-  const [a] = await sql<Alert[]>`select * from alerts where id = ${id}`;
-  if (!a || !a.phone || !a.code_hash || !a.code_sent_at) return { error: "That code expired. Send a new one." };
-  if (a.code_tries >= 5 || Date.now() - new Date(a.code_sent_at).getTime() > 15 * 60_000) return { error: "That code expired. Send a new one." };
-  if (codeHash(id, code) !== a.code_hash) {
-    await sql`update alerts set code_tries = code_tries + 1 where id = ${id}`;
-    return { error: "That code doesn't match." };
-  }
-  const [done] = await sql<Alert[]>`update alerts set confirmed_at = coalesce(confirmed_at, now()), code_hash = null where id = ${id} returning *`;
-  // Carriers require this first message: who we are, how often, how to stop.
-  await sendSms(
-    a.phone,
-    `518 Tee Times: you're set. Every ${sendDay(a.play_day)} evening we'll text the best places to play ${DAYS[a.play_day]}. About 1 msg/week. Msg & data rates may apply. Reply HELP for help, STOP to end.`,
-  );
-  return { ok: true, alert: done };
-}
-
-// A STOP reply (or the stop link) removes every alert for the number.
-export async function deletePhone(phone: string): Promise<number> {
-  const sql = db();
-  if (!sql) return 0;
-  await table(sql);
-  const rows = await sql`delete from alerts where phone = ${phone} returning id`;
-  return rows.length;
-}
-
-export async function alertBySlug(slug: string): Promise<Alert | null> {
-  const sql = db();
-  if (!sql || !/^[A-Za-z0-9]{7}$/.test(slug)) return null;
-  await table(sql);
-  const [a] = await sql<Alert[]>`select * from alerts where slug = ${slug}`;
-  return a ?? null;
-}
-
-
-export async function getAlert(id: string): Promise<Alert | null> {
-  const sql = db();
-  if (!sql || !/^[0-9a-f-]{36}$/.test(id)) return null;
-  await table(sql);
-  const [a] = await sql<Alert[]>`select * from alerts where id = ${id}`;
-  return a ?? null;
-}
-
-export async function confirmAlert(id: string): Promise<Alert | null> {
-  const sql = db();
-  if (!sql || !/^[0-9a-f-]{36}$/.test(id)) return null;
-  await table(sql);
-  const [a] = await sql<Alert[]>`update alerts set confirmed_at = coalesce(confirmed_at, now()) where id = ${id} returning *`;
-  return a ?? null;
-}
-
-export async function deleteAlert(id: string): Promise<boolean> {
-  const sql = db();
-  if (!sql || !/^[0-9a-f-]{36}$/.test(id)) return false;
-  await table(sql);
-  const rows = await sql`delete from alerts where id = ${id} returning id`;
-  return rows.length > 0;
-}
-
-// Plain words for the saved search: "2 players · 2pm–6pm · under $50 · from Saratoga Springs".
+// Plain words for a saved search: "2 players · 2pm–6pm · under $50 · from Saratoga Springs".
 export function describe(query: string): string {
   const f = readFilters(Object.fromEntries(new URLSearchParams(query)));
-  const hr = (h: number) => (h === 12 ? "noon" : h > 12 ? `${h - 12}pm` : `${h}am`);
   const parts = [`${f.players} player${f.players > 1 ? "s" : ""}`];
-  if (f.range.from > 6 || f.range.to < 20) parts.push(`${hr(f.range.from)}–${hr(f.range.to)}`);
+  if (f.range.from > 6 || f.range.to < 20) parts.push(`${hourText(f.range.from)}–${hourText(f.range.to)}`);
   if (f.maxPrice) parts.push(`under $${f.maxPrice}`);
   if (f.holes) parts.push(`${f.holes} holes`);
   if (f.maxDrive) parts.push(`within ${f.maxDrive} min`);
@@ -202,145 +56,254 @@ export function describe(query: string): string {
   return parts.join(" · ");
 }
 
-export type Digest = { date: string; dayName: string; picks: Result[]; openCount: number; resultsUrl: string };
+// ---------- Saturday text ----------
 
-export async function buildDigest(query: string, date: string, site: string): Promise<Digest> {
+// One per day of the week; saving again for the same day replaces the search.
+export async function saveSaturdayText(userId: string, query: string, playDay: number): Promise<SaturdayText | null> {
+  const sql = await accountDb();
+  if (!sql) return null;
+  const [t] = await sql<SaturdayText[]>`
+    insert into saturday_texts (id, user_id, play_day, query, slug) values (${randomUUID()}, ${userId}, ${playDay}, ${query}, ${newSlug()})
+    on conflict (user_id, play_day) do update set query = excluded.query, paused = false
+    returning *`;
+  return t;
+}
+
+export type Digest = { date: string; dayName: string; picks: Result[]; openCount: number };
+
+export async function buildDigest(query: string, date: string): Promise<Digest> {
   const f = readFilters({ ...Object.fromEntries(new URLSearchParams(query)), d: date });
   const { results, openCount } = await search(f);
-  const picks = results.filter((r) => r.open).slice(0, PICKS);
-  return { date, dayName: DAYS[weekday(date)], picks, openCount, resultsUrl: `${site}/results?${query}&d=${date}` };
+  return { date, dayName: DAYS[weekday(date)], picks: results.filter((r) => r.open).slice(0, TEXT_PICKS), openCount };
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const bareSite = (site: string) => site.replace(/^https?:\/\//, "");
+const shortName = (n: string) => n.replace(/\s*\(.*?\)/g, "").replace(/ (Golf Club|Golf Course|Country Club|Golf & CC)$/, "");
+const monthDay = (date: string) => longDayLabel(date).replace(/^\w+, (\w{3})\w* /, "$1 "); // "Dec 19"
 
-// Email HTML: inline styles only (mail apps drop stylesheets), Fairway colours, no images.
-export function digestEmail(d: Digest, a: { id: string; query: string }, site: string): { subject: string; html: string; text: string } {
-  const where = describe(a.query);
-  const stop = `${site}/alerts/stop?t=${a.id}`;
-  const subject = `${d.dayName} golf: ${d.picks.length} picks for ${longDayLabel(d.date).replace(/^\w+, /, "")}`;
-  const rows = d.picks
-    .map((r) => {
-      const c = r.course;
-      const price = r.price.amount != null ? `$${r.price.amount}` : "Rates not posted";
-      const wx = r.weather ? `${r.weather.temp}°${r.weather.rain >= 30 ? ` · ${r.weather.rain}% rain` : r.weather.wind >= 13 ? ` · wind ${r.weather.wind} mph` : ""}` : "";
-      const book = bookAction(c);
-      const page = `${site}/course/${c.id}?${a.query}&d=${d.date}`;
-      const btn = book.href
-        ? `<a href="${esc(book.href)}" style="display:inline-block;background:#1f7a3e;color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:10px">${esc(book.label)}</a>`
-        : "";
-      return `<tr><td style="padding:14px 0;border-top:1px solid #dfe6dc">
-        <a href="${esc(page)}" style="color:#13261a;font-size:17px;font-weight:700;text-decoration:none">${esc(c.name)}</a>
-        <div style="color:#56645a;font-size:14px;margin-top:3px">${esc(c.city)} · ${r.drive} min drive${wx ? ` · ${wx}` : ""}</div>
-      </td><td style="padding:14px 0 14px 12px;border-top:1px solid #dfe6dc;text-align:right;white-space:nowrap">
-        <div style="color:#13261a;font-size:18px;font-weight:700;margin-bottom:6px">${price}</div>${btn}
-      </td></tr>`;
-    })
-    .join("");
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f8f4;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#13261a">
-<div style="max-width:560px;margin:0 auto;padding:24px 18px">
-  <div style="font-size:15px;font-weight:700;color:#1f7a3e;margin-bottom:14px">518 Tee Times</div>
-  <h1 style="font-size:24px;margin:0 0 4px">Where to play ${esc(longDayLabel(d.date))}</h1>
-  <div style="color:#56645a;font-size:14px;margin-bottom:10px">${esc(where)}</div>
-  <table style="width:100%;border-collapse:collapse">${rows}</table>
-  <p style="margin:18px 0"><a href="${esc(d.resultsUrl)}" style="color:#1f7a3e;font-weight:600">See all ${d.openCount} open courses</a></p>
-  <p style="color:#56645a;font-size:12px;line-height:1.5;border-top:1px solid #dfe6dc;padding-top:12px">
-    You get this every ${sendDay(weekday(d.date))} because you asked for ${d.dayName} picks on 518 Tee Times.
-    Prices are each course's posted rates. <a href="${esc(stop)}" style="color:#56645a">Stop these emails</a>
-  </p>
-</div></body></html>`;
-  const text = [
-    `Where to play ${longDayLabel(d.date)}`,
-    where,
-    "",
-    ...d.picks.map((r) => `${r.course.name} · ${r.price.amount != null ? `$${r.price.amount}` : "Rates not posted"} · ${r.drive} min · ${site}/course/${r.course.id}?${a.query}&d=${d.date}`),
-    "",
-    `All open courses: ${d.resultsUrl}`,
-    `Stop these emails: ${stop}`,
-  ].join("\n");
-  return { subject, html, text };
-}
-
-// The weekly text. Plain characters only and about 200-300 characters, so it costs
-// two segments at most. The link opens the full results for that day.
-export function digestText(d: Digest, a: { slug: string | null; query: string }, site: string): string {
-  const f = readFilters(Object.fromEntries(new URLSearchParams(a.query)));
-  const short = (n: string) => n.replace(/\s*\(.*?\)/g, "").replace(/ (Golf Club|Golf Course|Country Club|Golf & CC)$/, "");
-  const head = `518 Tee Times: ${d.dayName.slice(0, 3)} ${longDayLabel(d.date).replace(/^\w+, (\w{3})\w* /, "$1 ")}, ${f.players} player${f.players > 1 ? "s" : ""}`;
-  const lines = d.picks.slice(0, TEXT_PICKS).map((r, i) => `${i + 1}. ${short(r.course.name)} ${r.price.amount != null ? `$${r.price.amount}` : ""}, ${r.drive} min`.replace(" ,", ","));
+// Plain characters only (see lib/sms.ts), about 200 characters: two text segments.
+export function digestText(d: Digest, t: { slug: string; query: string }, site: string): string {
+  const f = readFilters(Object.fromEntries(new URLSearchParams(t.query)));
+  const head = `518 Tee Times: ${SHORT_DAYS[weekday(d.date)]} ${monthDay(d.date)}, ${f.players} player${f.players > 1 ? "s" : ""}`;
+  const lines = d.picks.map((r, i) => `${i + 1}. ${shortName(r.course.name)}${r.price.amount != null ? ` $${r.price.amount}` : ""}, ${r.drive} min`);
   const w = d.picks[0]?.weather;
   const wx = w ? `${w.temp}F${w.rain >= 30 ? `, ${w.rain}% rain` : w.wind >= 13 ? `, wind ${w.wind}mph` : ", dry"}. ` : "";
-  const link = a.slug ? `${site.replace(/^https?:\/\//, "")}/p/${a.slug}` : d.resultsUrl;
-  return [head, ...lines, `${wx}All ${d.openCount}: ${link}`, "Reply STOP to end"].join("\n");
+  return [head, ...lines, `${wx}All ${d.openCount}: ${bareSite(site)}/p/${t.slug}`, "Reply STOP to end"].join("\n");
 }
 
-export function confirmEmail(a: { id: string; query: string; play_day: number }, site: string) {
-  const link = `${site}/alerts/confirm?t=${a.id}`;
-  const day = DAYS[a.play_day];
-  const subject = `Confirm your ${day} golf picks`;
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f8f4;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#13261a">
-<div style="max-width:560px;margin:0 auto;padding:24px 18px">
-  <div style="font-size:15px;font-weight:700;color:#1f7a3e;margin-bottom:14px">518 Tee Times</div>
-  <p style="font-size:16px">Every ${sendDay(a.play_day)} evening we'll email the best places to play that ${day}: ${esc(describe(a.query))}.</p>
-  <p><a href="${esc(link)}" style="display:inline-block;background:#1f7a3e;color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:10px">Yes, send them</a></p>
-  <p style="color:#56645a;font-size:12px">If you didn't ask for this, ignore this email and nothing will be sent.</p>
-</div></body></html>`;
-  const text = `Every ${sendDay(a.play_day)} evening we'll email the best places to play that ${day}: ${describe(a.query)}.\n\nConfirm: ${link}\n\nIf you didn't ask for this, ignore this email.`;
-  return { subject, html, text };
-}
-
-// Resend (resend.com). Needs RESEND_API_KEY and ALERTS_FROM in Vercel; logs otherwise.
-export async function sendEmail(to: string, m: { subject: string; html: string; text: string }, stopUrl?: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.log("email (no RESEND_API_KEY):", m.subject);
-    return false;
-  }
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.ALERTS_FROM ?? "518 Tee Times <picks@518teetimes.com>",
-      to,
-      subject: m.subject,
-      html: m.html,
-      text: m.text,
-      headers: stopUrl ? { "List-Unsubscribe": `<${stopUrl}>` } : undefined,
-    }),
-  });
-  if (!res.ok) console.error("email failed:", res.status, await res.text());
-  return res.ok;
-}
-
-// The daily job: everyone whose play day is LEAD_DAYS from today, not yet sent today.
-export async function sendDue(site: string): Promise<{ due: number; sent: number; skipped: number }> {
-  const sql = db();
+// The daily job: every Saturday text whose play day is LEAD_DAYS away, not sent yet today.
+export async function sendSaturdayTexts(site: string): Promise<{ due: number; sent: number; skipped: number }> {
+  const sql = await accountDb();
   if (!sql) return { due: 0, sent: 0, skipped: 0 };
-  await table(sql);
-  const today = todayIn(getRegion(undefined).timeZone);
+  const today = todayIn(TZ);
   const date = addDays(today, LEAD_DAYS);
-  const due = await sql<Alert[]>`
-    select * from alerts
-    where confirmed_at is not null and play_day = ${weekday(date)} and (last_sent is null or last_sent < ${today})`;
+  const due = await sql<(SaturdayText & { phone: string })[]>`
+    select t.*, u.phone from saturday_texts t join users u on u.id = t.user_id
+    where not t.paused and t.play_day = ${weekday(date)} and (t.last_sent is null or t.last_sent < ${today})`;
   let sent = 0;
   let skipped = 0;
-  for (const a of due) {
-    const d = await buildDigest(a.query, date, site);
-    // Nothing open (off season): send nothing rather than an empty email.
+  for (const t of due) {
+    const d = await buildDigest(t.query, date);
     if (d.picks.length === 0) {
-      skipped++;
+      skipped++; // off season: nothing open, so send nothing
       continue;
     }
-    const ok = a.phone
-      ? await sendSms(a.phone, digestText(d, a, site))
-      : a.email
-        ? await sendEmail(a.email, digestEmail(d, a, site), `${site}/alerts/stop?t=${a.id}`)
-        : false;
-    if (ok) {
+    if (await sendSms(t.phone, digestText(d, t, site))) {
       sent++;
-      await sql`update alerts set last_sent = ${today} where id = ${a.id}`;
+      await sql`update saturday_texts set last_sent = ${today} where id = ${t.id}`;
     }
   }
   return { due: due.length, sent, skipped };
+}
+
+export async function saturdayTextBySlug(slug: string): Promise<SaturdayText | null> {
+  const sql = await accountDb();
+  if (!sql || !/^[A-Za-z0-9]{7}$/.test(slug)) return null;
+  const [t] = await sql<SaturdayText[]>`select * from saturday_texts where slug = ${slug}`;
+  return t ?? null;
+}
+
+// ---------- Tee time alerts (watches) ----------
+
+export type WatchInput = { courseIds: string[]; days: number[]; from: number; to: number; players: number };
+
+export function cleanWatch(b: unknown): WatchInput | null {
+  const o = b as Record<string, unknown>;
+  const courseIds = Array.isArray(o?.courseIds) ? [...new Set(o.courseIds.filter((id): id is string => typeof id === "string" && !!getCourse(id)))] : [];
+  const days = Array.isArray(o?.days) ? [...new Set(o.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
+  const from = Number(o?.from);
+  const to = Number(o?.to);
+  const players = Number(o?.players);
+  if (!courseIds.length || courseIds.length > 10 || !days.length) return null;
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 5 || to > 21 || from >= to) return null;
+  if (!Number.isInteger(players) || players < 1 || players > 4) return null;
+  return { courseIds, days, from, to, players };
+}
+
+// Open times at a course on a day for this many players, inside the hours.
+// A real provider when the course has one, else sample tee times when they're on.
+async function openTimes(c: Course, date: string, players: number, from: number, to: number): Promise<TeeTime[]> {
+  const provider = providerFor(c);
+  let sheet: TeeTime[] = [];
+  if (provider) sheet = await provider.teeTimes(c, date, players);
+  else if (sampleTeeTimesOn() && openForSamples(c, date)) sheet = sampleSheet(c, date, todayIn(TZ), nowMinuteIn(TZ));
+  return sheet.filter((t) => {
+    const h = Number(t.start.slice(11, 13)) + Number(t.start.slice(14, 16)) / 60;
+    return t.players >= players && h >= from && h < to;
+  });
+}
+
+function watchDates(w: { play_days: number[] }): string[] {
+  const today = todayIn(TZ);
+  return Array.from({ length: WATCH_DAYS_AHEAD }, (_, i) => addDays(today, i)).filter((d) => w.play_days.includes(weekday(d)));
+}
+
+// Saves a watch and records what's already open, so only new openings are texted.
+export async function saveWatch(userId: string, w: WatchInput): Promise<Watch | null> {
+  const sql = await accountDb();
+  if (!sql) return null;
+  // The same watch twice (a double tap, or saving again) keeps the first one.
+  const [same] = await sql<Watch[]>`
+    select * from watches where user_id = ${userId} and course_ids @> ${w.courseIds} and course_ids <@ ${w.courseIds}
+      and play_days = ${w.days} and hour_from = ${w.from} and hour_to = ${w.to} and players = ${w.players}`;
+  if (same) {
+    if (same.paused) await sql`update watches set paused = false where id = ${same.id}`;
+    return same;
+  }
+  const [watch] = await sql<Watch[]>`
+    insert into watches (id, user_id, course_ids, play_days, hour_from, hour_to, players)
+    values (${randomUUID()}, ${userId}, ${w.courseIds}, ${w.days}, ${w.from}, ${w.to}, ${w.players}) returning *`;
+  await recordOpenings(watch, false);
+  return watch;
+}
+
+type Opening = { slug: string; course: Course; date: string; time: string; spots: number };
+
+// Finds open times this watch hasn't seen before and stores them. Returns the new ones.
+async function recordOpenings(w: Watch, notify: boolean): Promise<Opening[]> {
+  const sql = await accountDb();
+  if (!sql) return [];
+  const fresh: Opening[] = [];
+  for (const id of w.course_ids) {
+    const c = getCourse(id);
+    if (!c) continue;
+    for (const date of watchDates(w)) {
+      for (const t of await openTimes(c, date, w.players, w.hour_from, w.hour_to)) {
+        const slug = newSlug(8);
+        const rows = await sql`
+          insert into watch_slots (slug, watch_id, course_id, tee_date, tee_time, texted)
+          values (${slug}, ${w.id}, ${id}, ${date}, ${t.start.slice(11, 16)}, ${notify})
+          on conflict (watch_id, course_id, tee_date, tee_time) do nothing returning slug`;
+        if (rows.length) fresh.push({ slug, course: c, date, time: t.start.slice(11, 16), spots: t.players });
+      }
+    }
+  }
+  return fresh;
+}
+
+const clock = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+};
+
+// "518 Tee Times: Eagle Crest, Sat Dec 19 / 8:10am just opened for 2. First to book gets it: ..."
+export function watchText(o: Opening[], players: number, site: string): string {
+  const first = o[0];
+  const times = o.slice(0, 3).map((x) => clock(x.time)).join(", ");
+  const more = o.length > 3 ? ` +${o.length - 3} more` : "";
+  return [
+    `518 Tee Times: ${shortName(first.course.name)}, ${SHORT_DAYS[weekday(first.date)]} ${monthDay(first.date)}`,
+    `${times}${more} just opened for ${players}. First to book gets it:`,
+    `${bareSite(site)}/o/${first.slug}`,
+    "Reply STOP to end",
+  ].join("\n");
+}
+
+// One text per course per day, listing up to 3 new times.
+async function textOpenings(phone: string, w: Watch, fresh: Opening[], site: string): Promise<string[]> {
+  const groups = new Map<string, Opening[]>();
+  for (const o of fresh) groups.set(`${o.course.id}|${o.date}`, [...(groups.get(`${o.course.id}|${o.date}`) ?? []), o]);
+  const texts: string[] = [];
+  for (const g of groups.values()) {
+    const body = watchText(g.sort((a, b) => a.time.localeCompare(b.time)), w.players, site);
+    await sendSms(phone, body);
+    texts.push(body);
+  }
+  return texts;
+}
+
+// The check job: every active watch, every course, every matching day. Meant to run
+// every few minutes once a live tee sheet feed exists; samples never change on their
+// own, so with samples this finds nothing new.
+export async function checkWatches(site: string): Promise<{ watches: number; texts: number }> {
+  const sql = await accountDb();
+  if (!sql) return { watches: 0, texts: 0 };
+  const all = await sql<(Watch & { phone: string })[]>`select w.*, u.phone from watches w join users u on u.id = w.user_id where not w.paused`;
+  let texts = 0;
+  for (const w of all) {
+    const fresh = await recordOpenings(w, true);
+    if (fresh.length) texts += (await textOpenings(w.phone, w, fresh, site)).length;
+  }
+  return { watches: all.length, texts };
+}
+
+// Demo only (sample tee times on): pretend a time opened on the user's first active
+// watch and send the exact text a real opening would.
+export async function simulateOpening(userId: string, site: string): Promise<string | null> {
+  const sql = await accountDb();
+  if (!sql || !sampleTeeTimesOn()) return null;
+  const [w] = await sql<(Watch & { phone: string })[]>`
+    select w.*, u.phone from watches w join users u on u.id = w.user_id
+    where w.user_id = ${userId} and not w.paused order by w.created_at limit 1`;
+  if (!w) return null;
+  const c = getCourse(w.course_ids[0]);
+  const date = watchDates(w)[0];
+  if (!c || !date) return null;
+  const taken = new Set((await openTimes(c, date, 1, 0, 24)).map((t) => t.start.slice(11, 16)));
+  const gap = c.holes < 18 ? 10 : 9;
+  const start = (date === todayIn(TZ) ? Math.max(w.hour_from * 60, nowMinuteIn(TZ) + 30) : w.hour_from * 60) + gap;
+  const hhmm = (x: number) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+  let m = start;
+  while (m < w.hour_to * 60 && taken.has(hhmm(m))) m += gap;
+  if (m >= w.hour_to * 60) m = start;
+  const slug = newSlug(8);
+  await sql`
+    insert into watch_slots (slug, watch_id, course_id, tee_date, tee_time, texted) values (${slug}, ${w.id}, ${c.id}, ${date}, ${hhmm(m)}, true)
+    on conflict (watch_id, course_id, tee_date, tee_time) do update set texted = true, slug = excluded.slug`;
+  const [texted] = await textOpenings(w.phone, w, [{ slug, course: c, date, time: hhmm(m), spots: w.players }], site);
+  return texted;
+}
+
+export async function slotBySlug(slug: string): Promise<{ course_id: string; tee_date: Date | string; players: number } | null> {
+  const sql = await accountDb();
+  if (!sql || !/^[A-Za-z0-9]{8}$/.test(slug)) return null;
+  const [s] = await sql<{ course_id: string; tee_date: Date | string; players: number }[]>`
+    select s.course_id, s.tee_date, w.players from watch_slots s join watches w on w.id = s.watch_id where s.slug = ${slug}`;
+  return s ?? null;
+}
+
+// ---------- My alerts page ----------
+
+export async function alertsFor(userId: string): Promise<{ texts: SaturdayText[]; watches: Watch[] }> {
+  const sql = await accountDb();
+  if (!sql) return { texts: [], watches: [] };
+  const texts = await sql<SaturdayText[]>`select * from saturday_texts where user_id = ${userId} order by play_day`;
+  const watches = await sql<Watch[]>`select * from watches where user_id = ${userId} order by created_at`;
+  return { texts, watches };
+}
+
+export async function setPaused(kind: "text" | "watch", id: string, userId: string, paused: boolean) {
+  const sql = await accountDb();
+  if (!sql) return;
+  if (kind === "text") await sql`update saturday_texts set paused = ${paused} where id = ${id} and user_id = ${userId}`;
+  else await sql`update watches set paused = ${paused} where id = ${id} and user_id = ${userId}`;
+}
+
+export async function removeAlert(kind: "text" | "watch", id: string, userId: string) {
+  const sql = await accountDb();
+  if (!sql) return;
+  if (kind === "text") await sql`delete from saturday_texts where id = ${id} and user_id = ${userId}`;
+  else await sql`delete from watches where id = ${id} and user_id = ${userId}`;
 }
 
 export function siteUrl(req?: Request): string {

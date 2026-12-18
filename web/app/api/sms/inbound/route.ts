@@ -1,9 +1,9 @@
 // Twilio calls this when someone texts our number. STOP (and the other standard
-// opt-out words) deletes every alert for that number. Twilio itself sends the
+// opt-out words) deletes the account and every alert for that number. Twilio itself sends the
 // STOP and HELP replies and blocks further texts, so this only cleans up our side.
 // In Twilio, set the number's "A message comes in" webhook to
 // https://518teetimes.com/api/sms/inbound (HTTP POST).
-import { deletePhone } from "@/lib/alerts";
+import { deleteUserByPhone } from "@/lib/auth";
 import { normalizePhone, validTwilioSignature } from "@/lib/sms";
 
 const STOP_WORDS = ["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "OPTOUT", "REVOKE"];
@@ -21,8 +21,8 @@ export async function POST(req: Request) {
   const word = (params.Body ?? "").trim().toUpperCase();
   const phone = normalizePhone(params.From ?? "");
   if (phone && STOP_WORDS.includes(word)) {
-    const n = await deletePhone(phone);
-    console.log("sms stop: removed", n);
+    await deleteUserByPhone(phone);
+    console.log("sms stop: account removed");
   }
   return EMPTY.clone();
 }

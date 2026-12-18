@@ -47,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               booking page; we never add fees.
             </p>
             <nav>
+              <Link href="/alerts">Alerts</Link>
               <Link href="/about">About</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/privacy">Privacy</Link>

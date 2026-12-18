@@ -20,11 +20,11 @@ export default function Terms() {
         <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Google Maps/Google Earth Additional Terms of Service</a>{" "}
         and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.
       </p>
-      <h2>Weekly picks texts</h2>
+      <h2>Alert texts</h2>
       <p>
-        If you sign up for weekly picks by text, 518 Tee Times sends about one automated text a week, on the evening you chose, listing places to play.
-        You confirm your number with a code first. Message and data rates may apply. Reply STOP to end at any time, or HELP for help.
-        Carriers aren&apos;t liable for delayed or undelivered messages.
+        If you turn on alerts, 518 Tee Times sends automated texts: a weekly text on the evening you chose, and a text when a tee time opens at courses you watch.
+        How often depends on the alerts you set. You confirm your number with a code first. Message and data rates may apply. Reply STOP to end at any time, or HELP for help.
+        An opening alert doesn&apos;t hold the time for you: the course&apos;s own booking page decides who gets it. Carriers aren&apos;t liable for delayed or undelivered messages.
       </p>
       <h2>No warranty</h2>
       <p>The site is provided as is. We aren&apos;t liable for missed tee times, price differences, weather or course conditions.</p>
