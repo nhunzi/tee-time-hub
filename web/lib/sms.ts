@@ -2,6 +2,35 @@
 // TWILIO_FROM (the approved number, or a Messaging Service id starting "MG") in
 // Vercel. Without them it only logs, so the app runs anywhere.
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { db } from "./db.ts";
+
+// Test mode (preview only, never Production): texts go to a "test outbox" table
+// shown on the Alerts page instead of to phones, and sign-in codes show on screen.
+// For trying the whole flow before a texting number is approved.
+// Turned on by SMS_TEST_MODE=1 in Vercel's Preview environment.
+export function smsTestMode(): boolean {
+  return process.env.SMS_TEST_MODE === "1" && process.env.VERCEL_ENV !== "production";
+}
+
+let outboxReady: Promise<unknown> | null = null;
+async function toOutbox(to: string, text: string): Promise<boolean> {
+  const sql = db();
+  if (!sql) return true;
+  outboxReady ??= sql`create table if not exists test_outbox (
+    id bigserial primary key, phone text not null, body text not null, sent_at timestamptz not null default now())`;
+  await outboxReady;
+  await sql`insert into test_outbox (phone, body) values (${to}, ${text})`;
+  return true;
+}
+
+export async function testOutbox(phone: string): Promise<{ body: string; sent_at: Date }[]> {
+  const sql = db();
+  if (!sql || !smsTestMode()) return [];
+  outboxReady ??= sql`create table if not exists test_outbox (
+    id bigserial primary key, phone text not null, body text not null, sent_at timestamptz not null default now())`;
+  await outboxReady;
+  return sql<{ body: string; sent_at: Date }[]>`select body, sent_at from test_outbox where phone = ${phone} order by id desc limit 10`;
+}
 
 // US numbers only: "(518) 555-0123", "518.555.0123", "+1 518 555 0123" -> "+15185550123".
 export function normalizePhone(input: string): string | null {
@@ -35,6 +64,7 @@ export async function sendSms(to: string, body: string): Promise<boolean> {
   const token = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM;
   const text = gsmSafe(body);
+  if (smsTestMode()) return toOutbox(to, text);
   if (!sid || !token || !from) {
     console.log(`sms (no Twilio keys) to ${to.slice(0, 5)}…: ${text}`);
     return false;

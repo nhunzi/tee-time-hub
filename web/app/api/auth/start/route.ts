@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!phone) return Response.json({ ok: false, error: "Enter a 10-digit US mobile number." }, { status: 400 });
   try {
     const r = await startLogin(phone);
-    return "error" in r ? Response.json({ ok: false, error: r.error }, { status: 400 }) : Response.json({ ok: true });
+    return "error" in r ? Response.json({ ok: false, error: r.error }, { status: 400 }) : Response.json({ ok: true, testCode: r.testCode });
   } catch (e) {
     console.error("login start failed:", (e as Error).message);
     return Response.json({ ok: false, error: "Couldn't send a code. Try again in a minute." }, { status: 500 });

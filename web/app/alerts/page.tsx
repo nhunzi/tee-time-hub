@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { currentUser, deleteUserByPhone, signOut } from "@/lib/auth";
 import { alertsFor, describe, DAYS, hourText, removeAlert, sendDay, setPaused, SHORT_DAYS } from "@/lib/alerts";
 import { getCourse } from "@/lib/courses";
-import { prettyPhone } from "@/lib/sms";
+import { prettyPhone, smsTestMode, testOutbox } from "@/lib/sms";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import { SignInHere, SimulateOpening } from "@/components/AlertsClient";
 
@@ -58,6 +58,7 @@ export default async function Alerts() {
     );
   }
   const { texts, watches } = await alertsFor(user.id);
+  const outbox = await testOutbox(user.phone);
   return (
     <div className="alerts-page">
       <h1>Alerts</h1>
@@ -105,6 +106,22 @@ export default async function Alerts() {
           <p className="muted">None yet. Search a day, then tap <b>Text me Saturday picks</b> (or your day) under the results.</p>
         )}
       </section>
+
+      {smsTestMode() && (
+        <section className="al-section">
+          <h2>Test outbox</h2>
+          <p className="test-note">Test mode (preview only): texts land here instead of your phone, newest first.</p>
+          {outbox.length ? (
+            outbox.map((m, i) => (
+              <div key={i} className="sms-preview">
+                {m.body}
+              </div>
+            ))
+          ) : (
+            <p className="muted">No texts yet.</p>
+          )}
+        </section>
+      )}
 
       <section className="al-section al-account">
         <p className="muted">Signed in as {prettyPhone(user.phone)}</p>

@@ -17,6 +17,7 @@ export default function PhoneSignIn({ button = "Text me a code", onDone }: { but
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [testCode, setTestCode] = useState(""); // preview test mode only
 
   async function post(url: string, body: object) {
     setBusy(true);
@@ -34,7 +35,9 @@ export default function PhoneSignIn({ button = "Text me a code", onDone }: { but
   async function sendCode(e?: React.FormEvent<HTMLFormElement>) {
     e?.preventDefault();
     const website = (e?.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value;
-    if (await post("/api/auth/start", { phone, website })) {
+    const b = await post("/api/auth/start", { phone, website });
+    if (b) {
+      setTestCode(b.testCode ?? "");
       setCode("");
       setStep("code");
     }
@@ -49,6 +52,7 @@ export default function PhoneSignIn({ button = "Text me a code", onDone }: { but
     return (
       <form className="signin" onSubmit={checkCode}>
         <p className="signin-lead">We texted a 6-digit code to {phone}.</p>
+        {testCode && <p className="test-note">Test mode (preview only): no text was sent. Your code is <b>{testCode}</b>.</p>}
         <div className="alert-row">
           <input
             className="code"
