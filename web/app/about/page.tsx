@@ -13,13 +13,13 @@ export default function About() {
         <div className="about-intro">
           <h1>Hi, I&apos;m Nick.</h1>
           <p>
-            I&apos;m a golfer from Schenectady County. I spent a couple of years on the grounds crew at Van Patten, so I&apos;ve seen how
-            much work goes into a course before the first tee time of the day.
+            I&apos;m a golfer from Schenectady County. Every time someone in the group chat said &ldquo;let&apos;s play Saturday,&rdquo;
+            I ended up jumping between course tee sheets, trying to find a time that worked for everyone, at a price that made sense, on a
+            day it wasn&apos;t going to rain.
           </p>
           <p>
-            I built 518 Tee Times because deciding where to play on a Saturday still means checking ten course websites, a weather app and
-            the group chat. This puts every public course in the Capital Region in one place: price, drive time, weather and a button to
-            book.
+            So I built 518 Tee Times. Every public course in the Capital Region in one place: open times, price, drive time and weather,
+            with a button that books on the course&apos;s own page.
           </p>
         </div>
       </section>
