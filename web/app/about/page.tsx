@@ -1,26 +1,27 @@
 export const metadata = { title: "About · 518 Tee Times" };
 
-// About the app first, with who built it right under the opening line (people skim).
+// Nick's own page: who built this, why, and what it promises. First person on purpose.
 export default function About() {
   const email = process.env.CONTACT_EMAIL; // set in Vercel; kept out of the public repo
   return (
     <div className="about">
-      <h1>About</h1>
-      <p className="about-lede">
-        518 Tee Times puts every public course in New York&apos;s Capital Region on one screen: open tee times, prices, drive time and
-        weather, with a button to book on the course&apos;s own page.
-      </p>
-
-      <div className="about-me">
-        <img src="/nick-thumb.jpg" alt="Nick on a golf course" width={112} height={112} />
-        <p>
-          <b>Built by Nick</b>, a golfer from Burnt Hills, New York, so planning a round doesn&apos;t mean checking every
-          course&apos;s tee sheet one by one.
-        </p>
-      </div>
+      <section className="about-hero">
+        <figure>
+          <img src="/nick-lofoten.jpg" alt="Nick standing by the pin on a green, with the sea and mountains behind" width={720} height={900} />
+          <figcaption>13th green, Lofoten Links, Norway</figcaption>
+        </figure>
+        <div className="about-intro">
+          <h1>Hi, I&apos;m Nick.</h1>
+          <p>I&apos;m a golfer from Burnt Hills, New York.</p>
+          <p>
+            I built 518 Tee Times so planning a round doesn&apos;t mean checking every course&apos;s tee sheet one by one. Open times,
+            prices, drive time and weather for every public course in the Capital Region, on one screen.
+          </p>
+        </div>
+      </section>
 
       <section className="about-block">
-        <h2>What you can count on</h2>
+        <h2>What I promise</h2>
         <ul className="about-list">
           <li>
             <b>Real prices.</b> From each course&apos;s own published rates, with the date checked. No rates posted means it says so.
@@ -52,7 +53,6 @@ export default function About() {
           )}
         </p>
       </section>
-
     </div>
   );
 }
