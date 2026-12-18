@@ -123,7 +123,7 @@ export default async function Alerts() {
         </section>
       )}
 
-      <section className="al-section al-account">
+      <section id="account" className="al-section al-account">
         <p className="muted">Signed in as {prettyPhone(user.phone)}</p>
         <form action={leave} className="al-actions">
           <button className="linkish" name="do" value="sign-out">Sign out</button>
