@@ -3,6 +3,7 @@
 // (Google doesn't allow storing its photos) and credited to the photographer.
 import { useEffect, useRef, useState } from "react";
 import { getPlace } from "@/lib/placeCache";
+import { bestPhotos } from "@/lib/placePhotos";
 
 type Shot = { url: string; credit: string | null; creditUrl: string | null };
 
@@ -25,11 +26,11 @@ export default function CoursePhoto({ apiKey, placeId, name, href }: { apiKey: s
     (async () => {
       try {
         const place = await getPlace(apiKey, placeId);
-        const ph = place.photos?.[0];
+        const ph = bestPhotos(place)[0];
         if (cancelled) return;
         if (!ph) return setFailed(true);
         setShot({
-          url: ph.getURI({ maxWidth: 900, maxHeight: 500 }),
+          url: ph.getURI({ maxWidth: 1600 }), // Google charges the same at any size; sharp on big screens
           credit: ph.authorAttributions[0]?.displayName ?? null,
           creditUrl: ph.authorAttributions[0]?.uri ?? null,
         });

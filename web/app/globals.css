@@ -1102,3 +1102,6 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 /* Page title so people know where they are; "Hi, I'm Nick." keeps its big look as a sub-heading. */
 .about-title { font-family: var(--serif); font-size: 34px; line-height: 1.05; margin: 4px 0 16px; }
 .about .about-intro .about-hi { font-family: var(--serif); font-size: 30px; line-height: 1.05; margin: 4px 0 12px; text-transform: none; letter-spacing: 0; border: 0; padding: 0; }
+/* Card photos: a 2:1 frame instead of a fixed 170px strip, which turned wide screens into a thin
+   letterbox and cut off the subject. Centred slightly low, where the course usually is. */
+.row-photo img, .row-photo-wait { height: auto; aspect-ratio: 2 / 1; object-position: 50% 60%; }

@@ -1,5 +1,6 @@
 /// <reference types="google.maps" />
 "use client";
+import { bestPhotos } from "@/lib/placePhotos";
 // Google content for a course page: satellite map, photos, rating and up to 5 reviews.
 // Loaded live in the browser on every visit. Google's terms don't allow storing it.
 
@@ -88,8 +89,8 @@ export default function CoursePlace({ apiKey, placeId, name, city, state, lat, l
           count: p.userRatingCount ?? null,
           url: p.googleMapsURI ?? null,
           address: p.formattedAddress ?? null,
-          photos: (p.photos ?? []).slice(0, 3).map((ph) => ({
-            url: ph.getURI({ maxWidth: 900 }),
+          photos: bestPhotos(p).slice(0, 3).map((ph) => ({
+            url: ph.getURI({ maxWidth: 1600 }),
             credit: ph.authorAttributions[0]?.displayName ?? null,
             creditUrl: ph.authorAttributions[0]?.uri ?? null,
           })),
