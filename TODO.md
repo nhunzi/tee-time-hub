@@ -27,7 +27,7 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 
 ## Before any real launch or promotion
 
-- [ ] Turn sample tee times **off** in Production (Vercel env var `SAMPLE_TEE_TIMES`). Currently off, keep it that way.
+- [ ] Turn sample tee times **off** in Production (Vercel env var `SAMPLE_TEE_TIMES`). Back ON in Production since Dec 18 at Nick's request for demos.
 - [ ] Google cost fix above shipped.
 - [ ] Texting verified and live; test mode never on in Production.
 - [ ] Schedule the openings check (`/api/watches/check`) once a real tee time feed exists.
