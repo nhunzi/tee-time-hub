@@ -1062,3 +1062,27 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .menu-panel li a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--green); }
 .menu-foot { border-top: 1px solid var(--rule); background: var(--paper); padding: 10px 16px; font-size: 14px; }
 .menu-foot a { color: var(--green); font-weight: 600; }
+
+/* About: Nick's photo leads, then short first-person sections. */
+.about { max-width: 680px; margin: 0 auto; padding: 20px 0 40px; }
+.about-hero { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+.about-hero figure { margin: 0; }
+.about-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.about-hero figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.about-intro h1 { font-family: var(--serif); font-size: 36px; line-height: 1.05; margin: 4px 0 12px; }
+.about-intro p, .about-block p { font-size: 16px; line-height: 1.55; margin: 0 0 12px; }
+.about-block { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 18px; }
+.about-block h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 10px; }
+.about-list { list-style: none; margin: 0; padding: 0; }
+.about-list li { font-size: 16px; line-height: 1.5; padding: 10px 0; }
+.about-list li + li { border-top: 1px solid var(--rule); }
+.about-list b { color: var(--ink); }
+.about-courses a { color: var(--green); font-weight: 600; }
+@media (max-width: 600px) {
+  .about-hero { grid-template-columns: 1fr; gap: 16px; }
+  .about-hero img { aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 30%; }
+  .about-intro h1 { font-size: 32px; }
+}
+/* The global h2 is a small-caps label with a rule; About reads as prose instead. */
+.about .about-block h2 { text-transform: none; letter-spacing: 0; border: 0; padding: 0; font-size: 22px; }
+.about-block { margin-top: 22px; }

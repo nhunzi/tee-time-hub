@@ -1,36 +1,67 @@
 export const metadata = { title: "About · 518 Tee Times" };
 
+// Nick's own page: who built this, why, and what it promises. First person on purpose.
 export default function About() {
   const email = process.env.CONTACT_EMAIL; // set in Vercel; kept out of the public repo
   return (
-    <div className="prose">
-      <h1>About</h1>
-      <p>
-        518 Tee Times is built by Nick, a golfer in Glenville, because finding where to play shouldn&apos;t mean checking ten course
-        websites in the group chat. It covers every public course in New York&apos;s Capital Region, from the big names to the
-        phone-only nines.
-      </p>
-      <h2>How courses are ordered</h2>
-      <ul>
-        <li>Recommended weighs price, drive time, weather at your tee time, and whether you can book online. Nobody can pay to rank higher.</li>
-        <li>Any paid feature will always be labeled and shown apart from the list.</li>
-        <li>Courses closed for the season go to the bottom.</li>
-      </ul>
-      <h2>Where the information comes from</h2>
-      <ul>
-        <li>Rates come from each course&apos;s own website, with the date we checked. If a course hasn&apos;t posted rates, we say so instead of guessing.</li>
-        <li>Weather is from the National Weather Service.</li>
-        <li>Booking always happens with the course: its own booking page or its phone. We never resell tee times or add fees.</li>
-      </ul>
-      <h2>For courses</h2>
-      <p>
-        Something wrong about your course? Want your deals, events or live tee times shown?{" "}
-        {email ? (
-          <>Email <a href={`mailto:${email}`}>{email}</a> and it&apos;s fixed within 2 business days.</>
-        ) : (
-          <>Contact details are coming soon.</>
-        )}
-      </p>
+    <div className="about">
+      <section className="about-hero">
+        <figure>
+          <img src="/nick-lofoten.jpg" alt="Nick standing by the pin on a green, with the sea and mountains behind" width={720} height={900} />
+          <figcaption>13th green, Lofoten Links, Norway</figcaption>
+        </figure>
+        <div className="about-intro">
+          <h1>Hi, I&apos;m Nick.</h1>
+          <p>
+            I&apos;m a golfer from Schenectady County. I spent a couple of years on the grounds crew at Van Patten, so I&apos;ve seen how
+            much work goes into a course before the first tee time of the day.
+          </p>
+          <p>
+            I built 518 Tee Times because deciding where to play on a Saturday still means checking ten course websites, a weather app and
+            the group chat. This puts every public course in the Capital Region in one place: price, drive time, weather and a button to
+            book.
+          </p>
+        </div>
+      </section>
+
+      <section className="about-block">
+        <h2>What I promise</h2>
+        <ul className="about-list">
+          <li>
+            <b>Real prices.</b> Rates come from each course&apos;s own website, with the date I checked. If a course hasn&apos;t posted
+            them, it says so instead of guessing.
+          </li>
+          <li>
+            <b>No fees.</b> You always book with the course, on its own booking page or by phone. I never resell tee times.
+          </li>
+          <li>
+            <b>Rankings aren&apos;t for sale.</b> Recommended weighs price, drive time, weather at your tee time and online booking.
+            Anything paid will be labeled and kept apart from the list.
+          </li>
+        </ul>
+      </section>
+
+      <section className="about-block">
+        <h2>Where the information comes from</h2>
+        <p>
+          Rates from each course&apos;s website. Weather from the National Weather Service. Photos and reviews from Google. Courses
+          closed for the season are marked and go to the bottom.
+        </p>
+      </section>
+
+      <section className="about-block about-courses">
+        <h2>Run a course?</h2>
+        <p>
+          Something wrong about your course, or want your deals, events or tee times shown?{" "}
+          {email ? (
+            <>
+              Email me at <a href={`mailto:${email}`}>{email}</a>. I&apos;ll fix it within 2 business days.
+            </>
+          ) : (
+            <>Contact details are coming soon.</>
+          )}
+        </p>
+      </section>
     </div>
   );
 }
