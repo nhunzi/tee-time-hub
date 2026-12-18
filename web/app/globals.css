@@ -1095,3 +1095,7 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 @media (max-width: 600px) {
   .about-hero img { max-width: none; width: 100%; }
 }
+/* Phones: a slightly wide crop from the flag down to the hips, so the photo doesn't fill the screen. */
+@media (max-width: 600px) {
+  .about-hero img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 4%; }
+}
