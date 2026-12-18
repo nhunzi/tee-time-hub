@@ -1091,3 +1091,7 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 @media (max-width: 600px) {
   .about-hero img { aspect-ratio: auto; object-fit: initial; max-width: 300px; }
 }
+/* Phones: whole photo, full column width (a narrower one sat off to the left). */
+@media (max-width: 600px) {
+  .about-hero img { max-width: none; width: 100%; }
+}
