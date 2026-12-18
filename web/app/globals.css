@@ -1099,3 +1099,10 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 @media (max-width: 600px) {
   .about-hero img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 4%; }
 }
+
+/* About v2: the app leads; Nick is a small signed note at the end. */
+.about > h1 { font-family: var(--serif); font-size: 34px; line-height: 1.05; margin: 4px 0 10px; }
+.about-lede { font-size: 17px; line-height: 1.5; margin: 0; }
+.about-me { display: flex; align-items: center; gap: 14px; }
+.about-me img { width: 64px; height: 64px; border-radius: 50%; flex: none; object-fit: cover; }
+.about-me p { margin: 0; font-size: 15px; color: var(--muted); }
