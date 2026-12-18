@@ -9,7 +9,7 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 - [ ] **Decide:** turn on preview test mode for texts (codes and alerts show on screen instead of sending).
 - [ ] **Google budget alert.** Google Cloud console → Billing → Budgets & alerts → $10 budget, email at 50/90/100%.
 - [ ] **foreUP** hasn't replied to the partner email. Follow up if nothing by early January.
-- [ ] **Look at the alerts work on the preview** (My alerts, Watch for openings, Saturday text). None of it is live yet.
+- [ ] **Look at the alerts work on the preview** (My alerts, Watch for openings, Saturday text). Live since Dec 18; texts fail until Twilio is upgraded.
 
 ## Next up (Claude builds)
 
