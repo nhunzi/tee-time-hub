@@ -265,7 +265,7 @@ export function WeeklyPicksForm({
         <Phone save={save} />
       ) : (
         <>
-          <p>Every {sendName} evening, a text with the 3 best {only ? "of your courses" : "places to play"} {DAY_LONG[day]}.</p>
+          <p>Every {sendName} evening, a text with who has open tee times {DAY_LONG[day]}{only ? " at your courses" : ""}, and the price.</p>
           <div className="w-group">
             <span className="w-label">Day you play</span>
             <Chips items={DAY_SHORT.map((d, i) => ({ key: i, label: d }))} on={(k) => day === k} onTap={setDay} />
@@ -275,14 +275,16 @@ export function WeeklyPicksForm({
             <Chips wide items={[{ key: "any", label: "Any course" }, { key: "only", label: "Only courses I pick" }]} on={(k) => (k === "only") === only} onTap={(k) => setOnly(k === "only")} />
             {only && <CoursePicker courses={courses} picked={mine} setPicked={setMine} suggested={[]} />}
           </div>
+          {!only && (
           <div className="w-group">
-            <span className="w-label">{only ? "Drive times from" : "From"}</span>
+            <span className="w-label">Near</span>
             <select className="w-select" value={town} onChange={(e) => setTown(e.target.value)}>
               {towns.map((t) => (
                 <option key={t.key} value={t.key}>{t.label}</option>
               ))}
             </select>
           </div>
+          )}
           <div className="w-group">
             <span className="w-label">Tee time</span>
             <TimePicker from={win.from} to={win.to} step={60} min={6 * 60} max={20 * 60} set={(from, to) => setWin({ from, to })} />

@@ -11,8 +11,8 @@ export const KINDS = {
   },
   picks: {
     name: "Weekly picks",
-    promise: "Tell us the day you play. Two days before, we text you the 3 best places to go.",
-    sample: "518 Tee Times: {day}, 2 players\n1. Van Patten $45, 18 min\n2. Eagle Crest $52, 22 min\n3. Town of Colonie $38, 15 min\n34F, dry. All 23: 518teetimes.com/p/k9m",
+    promise: "Tell us the day you play. Two days before, we text you who still has open tee times, and the price.",
+    sample: "518 Tee Times: {day}, 2 players\n1. Van Patten 8:10am, 9:40am, 10:20am +4 - $45\n2. Eagle Crest 7:50am, 11:30am - $52\n3. Town of Colonie 12:10pm - $38\nAll open: 518teetimes.com/p/k9m",
     button: "Get weekly picks",
   },
 } as const;

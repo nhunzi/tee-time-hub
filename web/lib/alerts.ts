@@ -76,7 +76,12 @@ export type Digest = { date: string; dayName: string; picks: Result[]; openCount
 export async function buildDigest(query: string, date: string): Promise<Digest> {
   const f = readFilters({ ...Object.fromEntries(new URLSearchParams(query)), d: date });
   const { results, openCount } = await search(f);
-  return { date, dayName: DAYS[weekday(date)], picks: results.filter((r) => r.open).slice(0, TEXT_PICKS), openCount };
+  // Availability first: courses with a time open for the group, in Recommended order.
+  // Courses without a tee sheet to read (times null) only fill in after them.
+  const open = results.filter((r) => r.open && r.times?.length !== 0);
+  const withTimes = open.filter((r) => r.times?.length);
+  const picks = [...withTimes, ...open.filter((r) => !r.times)].slice(0, TEXT_PICKS);
+  return { date, dayName: DAYS[weekday(date)], picks, openCount };
 }
 
 const bareSite = (site: string) => site.replace(/^https?:\/\//, "");
@@ -87,10 +92,12 @@ const monthDay = (date: string) => longDayLabel(date).replace(/^\w+, (\w{3})\w* 
 export function digestText(d: Digest, t: { slug: string; query: string }, site: string): string {
   const f = readFilters(Object.fromEntries(new URLSearchParams(t.query)));
   const head = `518 Tee Times: ${SHORT_DAYS[weekday(d.date)]} ${monthDay(d.date)}, ${f.players} player${f.players > 1 ? "s" : ""}`;
-  const lines = d.picks.map((r, i) => `${i + 1}. ${shortName(r.course.name)}${r.price.amount != null ? ` $${r.price.amount}` : ""}${r.drive != null ? `, ${r.drive} min` : ""}`);
-  const w = d.picks[0]?.weather;
-  const wx = w ? `${w.temp}F${w.rain >= 30 ? `, ${w.rain}% rain` : w.wind >= 13 ? `, wind ${w.wind}mph` : ", dry"}. ` : "";
-  return [head, ...lines, `${wx}All ${d.openCount}: ${bareSite(site)}/p/${t.slug}`, "Reply STOP to end"].join("\n");
+  // Each pick: the open times (first three), then the price. Availability is what these golfers want.
+  const lines = d.picks.map((r, i) => {
+    const times = r.times?.length ? ` ${r.times.slice(0, 3).map((x) => clock(x.start.slice(11, 16))).join(", ")}${r.times.length > 3 ? ` +${r.times.length - 3}` : ""}` : "";
+    return `${i + 1}. ${shortName(r.course.name)}${times}${r.price.amount != null ? ` - $${r.price.amount}` : ""}`;
+  });
+  return [head, ...lines, `All open: ${bareSite(site)}/p/${t.slug}`, "Reply STOP to end"].join("\n");
 }
 
 // The daily job: every Saturday text whose play day is LEAD_DAYS away, not sent yet today.

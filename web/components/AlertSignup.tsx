@@ -41,7 +41,7 @@ export default function AlertSignup({ day, dayName, sendName, query, offSeason }
     <div className="alert-box">
       <b>Play most {dayName}s?</b>
       <p>
-        Get <b>weekly picks</b>: every {sendName} evening, a text with the 3 best places to play for this search.{offSeason && " Starts when courses open."}
+        Get <b>weekly picks</b>: every {sendName} evening, a text with who has open tee times for this search, and the price.{offSeason && " Starts when courses open."}
       </p>
       <SampleText kind="picks" day={dayName.slice(0, 3)} />
       {asking ? (
