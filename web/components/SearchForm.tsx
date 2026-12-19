@@ -112,7 +112,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     }
     if (p.sort) {
       change.sort = p.sort;
-      const names = { recommended: "Recommended first", price: "Cheapest first", distance: "Closest first", weather: "Best weather first" };
+      const names = { recommended: "Recommended first", price: "Cheapest first", distance: "Closest first" };
       chips.push({ key: "sort", label: names[p.sort] });
     }
     if (chips.length) {

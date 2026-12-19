@@ -12,7 +12,7 @@ export type Parsed = {
   maxPrice?: number;
   holes?: 9 | 18;
   maxDrive?: number;
-  sort?: "recommended" | "price" | "distance" | "weather";
+  sort?: "recommended" | "price" | "distance";
   origin?: string; // origin key
 };
 
@@ -90,7 +90,6 @@ export function parseQuery(text: string, today: string, origins: Origin[] = []):
   const cheap = /\bcheap\b|\bcheapest\b|\bbudget\b|\binexpensive\b|\bbargain\b|\bdeal\b/.test(t);
   const nice = /\bnice\b|\bgood\b|\bbest\b|\bgreat\b|\bupscale\b|\bfancy\b|\bsplurge\b/.test(t);
   if (/\bclosest\b|\bnearest\b/.test(t)) out.sort = "distance";
-  else if (/best weather|\bcalm\b|\bno wind\b|\bdry\b/.test(t)) out.sort = "weather";
   else if (cheap && !nice) out.sort = "price";
   else if (nice) out.sort = "recommended";
 

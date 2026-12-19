@@ -28,6 +28,14 @@
    "twilight": null,
    "cartIncluded": true,
    "cartFee": 20,
+   "changes": [
+    {
+     "days": "weekend",
+     "from": 720,
+     "amount": 50
+    }
+   ],
+   "weekendDays": null,
    "source": "vanpattengolf.com",
    "sourceUrl": "https://www.vanpattengolf.com/golf",
    "checked": "2026-12-11"
@@ -1011,6 +1019,12 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": [
+    5,
+    6,
+    0
+   ],
    "source": "mohawkrivercc.com",
    "sourceUrl": "https://www.mohawkrivercc.com/rates--steph",
    "checked": "2026-12-09"
@@ -1301,6 +1315,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "pioneerhillsgolf.com",
    "sourceUrl": "https://www.pioneerhillsgolf.com/rates",
    "checked": "2026-12-09"
@@ -1565,6 +1581,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "stadiumgolfclub.com",
    "sourceUrl": "https://stadiumgolfclub.com/golf-course/rates/",
    "checked": "2026-12-09"
@@ -1757,6 +1775,12 @@
    "twilight": null,
    "cartIncluded": true,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": [
+    5,
+    6,
+    0
+   ],
    "source": "fairwaysofhalfmoon.com",
    "sourceUrl": "https://fairwaysofhalfmoon.com/",
    "checked": "2026-12-13"
@@ -2709,6 +2733,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": 20,
+   "changes": [],
+   "weekendDays": null,
    "source": "smgc.golf",
    "sourceUrl": "https://smgc.golf/fees/",
    "checked": "2026-12-11"
@@ -3053,6 +3079,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "mechanicvillegolfclub.com",
    "sourceUrl": "https://www.mechanicvillegolfclub.com/rates",
    "checked": "2026-12-09"
@@ -3419,6 +3447,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": 19,
+   "changes": [],
+   "weekendDays": null,
    "source": "saratogaspagolf.com",
    "sourceUrl": "https://www.saratogaspagolf.com/golf/championship-rates",
    "checked": "2026-12-11"
@@ -4134,6 +4164,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "millroadacres.com",
    "sourceUrl": "https://www.millroadacres.com/golf",
    "checked": "2026-12-09"
@@ -4336,6 +4368,8 @@
    "twilight": 140,
    "cartIncluded": null,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "golfsaratoga.com",
    "sourceUrl": "https://www.golfsaratoga.com/golf-services-1",
    "checked": "2026-12-11"
@@ -4642,6 +4676,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "briarcreekgolfclub.com",
    "sourceUrl": "https://briarcreekgolfclub.com/daily-rates/",
    "checked": "2026-12-09"
@@ -4835,6 +4871,8 @@
    "twilight": 32,
    "cartIncluded": true,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "golfamsterdammuni.com",
    "sourceUrl": "https://www.golfamsterdammuni.com/rates-pricing",
    "checked": "2026-12-09"
@@ -5896,6 +5934,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "troyny.gov",
    "sourceUrl": "https://troyny.gov/1411/Frear-Park-Golf-Course",
    "checked": "2026-12-09"
@@ -6160,6 +6200,14 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": 20,
+   "changes": [
+    {
+     "days": "weekend",
+     "from": 780,
+     "amount": 40
+    }
+   ],
+   "weekendDays": null,
    "source": "brookhavengolfcourse.com",
    "sourceUrl": "https://brookhavengolfcourse.com/",
    "checked": "2026-12-13"
@@ -6368,6 +6416,8 @@
    "twilight": null,
    "cartIncluded": null,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "caphills.com",
    "sourceUrl": "https://www.caphills.com/course/rates",
    "checked": "2026-12-09"
@@ -6632,6 +6682,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": 18,
+   "changes": [],
+   "weekendDays": null,
    "source": "windyhillsgolf.com",
    "sourceUrl": "https://windyhillsgolf.com/rates/",
    "checked": "2026-12-11"
@@ -6832,6 +6884,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "hollandmeadowsgolfcourse.com",
    "sourceUrl": "https://www.hollandmeadowsgolfcourse.com/rates/",
    "checked": "2026-12-09"
@@ -7058,6 +7112,14 @@
    "twilight": 35,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [
+    {
+     "days": "all",
+     "from": 840,
+     "amount": 35
+    }
+   ],
+   "weekendDays": null,
    "source": "airwaymeadowsgolf.com",
    "sourceUrl": "https://www.airwaymeadowsgolf.com/rates/",
    "checked": "2026-12-09"
@@ -7520,6 +7582,14 @@
    "twilight": 18,
    "cartIncluded": false,
    "cartFee": 18,
+   "changes": [
+    {
+     "days": "all",
+     "from": 900,
+     "amount": 18
+    }
+   ],
+   "weekendDays": null,
    "source": "battenkillcc.com",
    "sourceUrl": "https://battenkillcc.com/rates/",
    "checked": "2026-12-11"
@@ -7650,6 +7720,14 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [
+    {
+     "days": "weekend",
+     "from": 720,
+     "amount": 33
+    }
+   ],
+   "weekendDays": null,
    "source": "halesmillscountryclub.com",
    "sourceUrl": "https://www.halesmillscountryclub.com/golf/",
    "checked": "2026-12-09"
@@ -8229,6 +8307,8 @@
    "twilight": null,
    "cartIncluded": true,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "foxrungolf.club",
    "sourceUrl": "https://www.foxrungolf.club/golf",
    "checked": "2026-12-09"
@@ -8560,6 +8640,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": 26,
+   "changes": [],
+   "weekendDays": null,
    "source": "oprgolf.com",
    "sourceUrl": "https://oprgolf.com/?page_id=58",
    "checked": "2026-12-11"
@@ -8603,6 +8685,14 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [
+    {
+     "days": "weekend",
+     "from": 840,
+     "amount": 30
+    }
+   ],
+   "weekendDays": null,
    "source": "burdenlakecountryclub.com",
    "sourceUrl": "https://www.burdenlakecountryclub.com/golf-rates-weekly-specials",
    "checked": "2026-12-09"
@@ -9178,7 +9268,9 @@
    "weekend": 60,
    "twilight": null,
    "cartIncluded": false,
-   "cartFee": null,
+   "cartFee": 20,
+   "changes": [],
+   "weekendDays": null,
    "source": "hilandparkcc.com",
    "sourceUrl": "https://www.hilandparkcc.com/rates-and-fees",
    "checked": "2026-12-13"
@@ -9469,6 +9561,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "baymeadows.golf",
    "sourceUrl": "https://baymeadows.golf/tee-times-and-reservations/",
    "checked": "2026-12-11"
@@ -9837,6 +9931,8 @@
    "twilight": null,
    "cartIncluded": false,
    "cartFee": null,
+   "changes": [],
+   "weekendDays": null,
    "source": "golfcobleskill.com",
    "sourceUrl": "https://golfcobleskill.com/rates/",
    "checked": "2026-12-09"

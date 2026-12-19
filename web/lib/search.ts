@@ -8,8 +8,8 @@ import { defaultOrigin, estimateDriveMinutes, getRegion, milesBetween, type Orig
 import { difficulty } from "./difficulty.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
-export type Sort = "recommended" | "price" | "distance" | "weather" | "earliest" | "latest" | "times" | "easiest" | "hardest";
-const SORT_KEYS: Sort[] = ["recommended", "price", "distance", "weather", "earliest", "latest", "times", "easiest", "hardest"];
+export type Sort = "recommended" | "price" | "distance" | "earliest";
+const SORT_KEYS: Sort[] = ["recommended", "price", "distance", "earliest"];
 
 export type Filters = {
   region: Region;
@@ -146,7 +146,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
       const hour = Number(t.start.slice(11, 13));
       return inWindows(hour, f.range) && t.players >= f.players;
     }) ?? null;
-    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.windows), weather: null, hours: [], times, reason: "" };
+    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.range), weather: null, hours: [], times, reason: "" };
   });
   rows = rows.filter(
     (r) =>
@@ -185,28 +185,18 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   const bestWeather = Math.min(...rows.map((r) => weatherPenalty(r.weather)));
   const by: Record<Sort, (a: Result, b: Result) => number> = {
     recommended: (a, b) => recommendedCost(a, typical, f.holes === 9, bestWeather) - recommendedCost(b, typical, f.holes === 9, bestWeather),
-    price: (a, b) => (a.price.best ?? 9999) - (b.price.best ?? 9999) || a.drive - b.drive,
+    // Lowest price uses the card's headline: the price at the start of your hours.
+    price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || a.drive - b.drive,
     distance: (a, b) => a.drive - b.drive,
-    weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
     earliest: (a, b) => firstTime(a).localeCompare(firstTime(b)) || a.drive - b.drive,
-    latest: (a, b) => lastTime(b).localeCompare(lastTime(a)) || a.drive - b.drive,
-    times: (a, b) => (b.times?.length ?? -1) - (a.times?.length ?? -1) || a.drive - b.drive,
-    easiest: (a, b) => (slopeOf(a) ?? 999) - (slopeOf(b) ?? 999) || a.drive - b.drive,
-    hardest: (a, b) => (slopeOf(b) ?? -1) - (slopeOf(a) ?? -1) || a.drive - b.drive,
   };
   rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);
   return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length, strip };
 }
 
-// Sort helpers: courses with no tee times (or no rating) go last.
+// Courses with no tee times go last in Earliest.
 const firstTime = (r: Result) => r.times?.[0]?.start ?? "~";
-const lastTime = (r: Result) => r.times?.at(-1)?.start ?? "";
-function slopeOf(r: Result): number | null {
-  const d = difficulty(r.course);
-  if (!d) return null;
-  return d.tee?.slope ?? (d.level === "beginner" ? 100 : null);
-}
 
 // A short plain reason per row, only for what the card doesn't already say:
 // the cheapest course, a nearly full sheet, a course that may be closed.

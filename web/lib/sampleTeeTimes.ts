@@ -10,7 +10,7 @@
 // so busy courses, weekends, prime mornings and the next day or two fill up first.
 // See sampleSheet for what else makes a sheet look real (intervals, sunset, blocks).
 // The numbers are fixed by course, date and time (seeded), so a reload shows the same sheet.
-import { inSeason, type Course, type Price } from "./courses.ts";
+import { inSeason, priceAt, type Course, type Price } from "./courses.ts";
 import { isWeekend } from "./dates.ts";
 import type { TeeTime } from "./providers.ts";
 import { sunTimes } from "./sun.ts";
@@ -132,8 +132,7 @@ export function sampleSheet(c: Course, date: string, today: string, nowMinute: n
     const r = rand(`${c.id}|${date}|${m}|n`);
     // Taken slots: mostly full foursomes; the rest leave 1 or 2 spots (singles fill these).
     const booked = r < taken * 0.8 ? 4 : r < taken ? 2 + Math.floor(rand(`${c.id}|${date}|${m}|k`) * 2) : rand(`${c.id}|${date}|${m}|e`) < 0.3 ? 1 + Math.floor(rand(`${c.id}|${date}|${m}|j`) * 2) : 0;
-    const twilight = m >= 15 * 60 && p.twilight != null;
-    const price = p.kind ? (twilight ? p.twilight : weekend ? p.weekend : p.weekday) ?? p.low : null;
+    const price = priceAt(c, date, m);
     out.push({ start: `${date}T${hhmm(m)}`, players: 4 - booked, holes: nine ? 9 : 18, price, bookUrl: c.bookingUrl });
   }
   return out;
@@ -160,7 +159,8 @@ export function samplePrice(c: Course): Price {
   weekday = Math.round(weekday);
   const weekend = weekday + (demand >= 0.6 ? 10 : 6);
   const twilight = Math.round(weekday * 0.7);
-  return { kind: "sample", low: twilight, high: weekend, weekday, weekend, twilight, source: null, sourceUrl: null, checked: null };
+  const changes = [{ days: "all" as const, from: 15 * 60, amount: twilight }];
+  return { kind: "sample", low: twilight, high: weekend, weekday, weekend, twilight, changes, cartFee: 20, source: null, sourceUrl: null, checked: null };
 }
 
 // The course with a sample price filled in, when samples are on and it has no posted rates.

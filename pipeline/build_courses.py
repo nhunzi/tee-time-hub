@@ -287,11 +287,36 @@ def cart_flag(value):
     return None
 
 
+def parse_time_rates(text, course_id):
+    """time_rates column: price changes during the day, separated by ";".
+    Each is "<days> <HH:MM> <price>": from that time on, on those days, a round costs <price>.
+    days is all, weekday or weekend. Example: "weekend 12:00 50; all 16:00 35".
+    Returns [{"days": "weekend", "from": 720, "amount": 50}, ...] sorted by time (from = minutes after midnight).
+    """
+    out = []
+    for part in (text or "").split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.fullmatch(r"(all|weekday|weekend)\s+(\d{1,2}):(\d{2})\s+\$?(\d+(?:\.\d+)?)", part)
+        if not m:
+            print(f"capital-region-rates.csv: {course_id} time_rates part not understood: {part!r}")
+            continue
+        out.append({"days": m[1], "from": int(m[2]) * 60 + int(m[3]), "amount": int(float(m[4]))})
+    return sorted(out, key=lambda x: x["from"])
+
+
+WEEKEND_DAYS = {"": None, "sat-sun": [6, 0], "fri-sun": [5, 6, 0]}  # 0 = Sunday, as in JavaScript
+
+
 def apply_rates(courses):
     """data/capital-region-rates.csv: published rates and season dates, filled in by hand.
 
     A row counts once any of weekday, weekend or twilight is filled. Rates need
     source_url (the course's own rates page) and checked (YYYY-MM-DD).
+    time_rates: prices that change during the day (see parse_time_rates); leave blank when the
+    course doesn't post a start time, and the app shows no time-of-day price.
+    weekend_days: blank for Saturday-Sunday, or "fri-sun" for courses whose weekend rate starts Friday.
     """
     path = os.path.join(DATA, "capital-region-rates.csv")
     by_id = {c["id"]: c for c in courses}
@@ -319,6 +344,8 @@ def apply_rates(courses):
                 "weekday": fees.get("weekday"), "weekend": fees.get("weekend"), "twilight": fees.get("twilight"),
                 "cartIncluded": cart_flag(r.get("cart_included")),
                 "cartFee": int(float(r["cart_fee"])) if r.get("cart_fee") else None,
+                "changes": parse_time_rates(r.get("time_rates"), r["id"]),
+                "weekendDays": WEEKEND_DAYS.get((r.get("weekend_days") or "").strip().lower()),
                 "source": host, "sourceUrl": r["source_url"], "checked": r["checked"],
             }
             n += 1

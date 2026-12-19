@@ -15,7 +15,7 @@ import WeekWeather, { type WeekDay } from "@/components/WeekWeather";
 import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
-import { bookAction, coursesIn, directionsUrl, getCourse, layoutLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
+import { bookAction, cartText, coursesIn, directionsUrl, getCourse, layoutLabel, minuteLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
 import { addDays, dayLabel, monthsOf, todayIn, weekday, WINDOWS } from "@/lib/dates";
 import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
@@ -67,7 +67,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
   const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
-  const now = priceFor(c, f.date, f.windows);
+  const now = priceFor(c, f.date, f.range);
   const p = c.price;
   const query = filtersToQuery(f);
   const key = googleKey();
@@ -187,7 +187,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
         <p className="c-facts">
           <b>{now.amount != null ? `$${now.amount}` : "Rates not posted"}</b>
-          {now.amount != null && <small> / player{c.price.cartIncluded ? " · with cart" : ""}</small>}
+          {now.amount != null && <small> / player · {cartText(now.cart).toLowerCase()}{now.later && ` · $${now.later.amount} from ${minuteLabel(now.later.from)}`}</small>}
           <span className="dot">·</span>
           <b>{drive}</b>
           <small> min drive</small>
@@ -347,16 +347,28 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   <b>${p.weekend}</b>
                 </li>
               )}
-              {p.twilight != null && (
+              {(p.changes ?? []).map((ch) => (
+                <li key={`${ch.days}${ch.from}`}>
+                  <span>{ch.days === "all" ? "Any day" : ch.days === "weekend" ? "Weekend" : "Weekday"} from {minuteLabel(ch.from)}</span>
+                  <b>${ch.amount}</b>
+                </li>
+              ))}
+              {/* A twilight rate whose start time the course doesn't post: shown here only, never on cards. */}
+              {p.twilight != null && !(p.changes ?? []).some((ch) => ch.amount === p.twilight) && (
                 <li>
-                  <span>Twilight</span>
+                  <span>Twilight*</span>
                   <b>${p.twilight}</b>
                 </li>
               )}
+              <li>
+                <span>Cart</span>
+                <b className={p.cartIncluded || p.cartFee != null ? undefined : "rates-text"}>{p.cartIncluded ? "Included" : p.cartFee != null ? `+$${p.cartFee}` : "Not posted"}</b>
+              </li>
             </ul>
             <p className="fine">
-              Per player.
-              {p.kind === "posted" && p.cartIncluded != null && (p.cartIncluded ? " Cart included." : " Cart not included.")}
+              Per player, 18 holes.
+              {p.weekendDays?.includes(5) && " Weekend rates start Friday."}
+              {p.twilight != null && !(p.changes ?? []).some((ch) => ch.amount === p.twilight) && " *Twilight start time not posted."}
               {p.source && (
                 <>
                   {" "}
@@ -444,7 +456,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <div className="bookbar">
           <span className="bookbar-text">
             <b>{c.name}</b>
-            {now.amount != null && <span>${now.amount}{c.price.cartIncluded ? " with cart" : ""}</span>}
+            {now.amount != null && <span>${now.amount} · {cartText(now.cart).toLowerCase()}</span>}
           </span>
           <TrackedLink className="btn" href={book.href} newTab={book.kind !== "call"} tap={tap(book.kind)}>
             {book.kind === "call" ? "Call" : book.label}

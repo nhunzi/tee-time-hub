@@ -4,7 +4,7 @@ import ScrollHours from "@/components/ScrollHours";
 import Link from "next/link";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
-import { bookAction, layoutLabel, offSeasonAction, opensText } from "@/lib/courses";
+import { bookAction, layoutLabel, offSeasonAction, opensText, cartText, minuteLabel } from "@/lib/courses";
 import { addDays, autoWhen, dayLabel, hourIn, rangeLabel, todayIn, weekday } from "@/lib/dates";
 import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
@@ -29,30 +29,16 @@ const PHOTO_CARDS = 5;
 
 export const metadata = { title: "Courses · 518 Tee Times" };
 
-// Sort menu, grouped like a booking site's "Sort by". `times` = needs tee sheets.
+// Sort menu. Four plain orders; difficulty and dry weather are filters, and the time
+// window already picks morning or evening. `times` = only offered when tee sheets show.
 const SORTS: { group: string; items: { key: Sort; label: string; hint: string; times?: boolean }[] }[] = [
-  { group: "", items: [{ key: "recommended", label: "Recommended", hint: "Price plus drive time, with weather as the tiebreak" }] },
   {
-    group: "Price and drive",
+    group: "",
     items: [
-      { key: "price", label: "Lowest price", hint: "Cheapest green fee for your time" },
+      { key: "recommended", label: "Recommended", hint: "Price plus drive time, with weather as the tiebreak" },
+      { key: "price", label: "Lowest price", hint: "Cheapest price at your time" },
       { key: "distance", label: "Shortest drive", hint: "Closest to you first" },
-    ],
-  },
-  { group: "Conditions", items: [{ key: "weather", label: "Best weather", hint: "Driest and calmest at your time" }] },
-  {
-    group: "Tee times",
-    items: [
-      { key: "earliest", label: "Earliest tee time", hint: "Get out first", times: true },
-      { key: "latest", label: "Latest tee time", hint: "Play later in the day", times: true },
-      { key: "times", label: "Most times open", hint: "The most choice for your group", times: true },
-    ],
-  },
-  {
-    group: "The course",
-    items: [
-      { key: "easiest", label: "Easiest first", hint: "Lowest slope rating first" },
-      { key: "hardest", label: "Hardest first", hint: "Highest slope rating first" },
+      { key: "earliest", label: "Earliest tee time", hint: "First open time for your group", times: true },
     ],
   },
 ];
@@ -262,9 +248,10 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
       <div className="row-side">
         {p.amount != null ? (
           <>
+            {/* Every card: the price at your time, then the cart line, then a price change inside your hours. */}
             <div className="price">${p.amount}</div>
-            <div className="price-note">{c.price.cartIncluded ? `${p.label.toLowerCase().replace(/ rate$/, "")} · with cart` : p.label.toLowerCase()}</div>
-            {p.twilight != null && <div className="price-twi">${p.twilight} after 4pm</div>}
+            <div className="price-note">{cartText(p.cart)}</div>
+            {p.later && <div className="price-twi">${p.later.amount} from {minuteLabel(p.later.from)}</div>}
           </>
         ) : (
           <div className="price-note">Rates not posted</div>

@@ -1138,3 +1138,4 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
   .row-foot .more-word { display: none; }
   .row-foot .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; }
 }
+.rates b.rates-text { font-size: 17px; }

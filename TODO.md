@@ -4,6 +4,8 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 
 ## Waiting on Nick
 
+- [ ] **Rates: fill the gaps.** Cart fee for the 10 walking courses that don't post one (shows "Cart not posted"), and for Fairways, Fox Run and Amsterdam (cart included, fee unknown). Twilight start times for Saratoga National ($140) and Amsterdam ($32). Pioneer Hills' "$25 after 5pm" needs the hole count before it goes in `time_rates`.
+
 - [ ] **Twilio texting (reminder set for Dec 19, 6pm ET).** Upgrade the Twilio account, buy a toll-free number (~$2/mo), have Claude put the text signup live, then submit toll-free verification yourself (1–3 weeks to approve).
 - [ ] **Decide:** sign-in codes through Twilio Verify (works right away on a paid account, ~5¢ a code) or wait for verification.
 - [x] Preview test mode for texts is ON (Dec 18): codes show on screen, texts land in the Test outbox on /alerts. Never on in Production.

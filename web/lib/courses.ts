@@ -1,6 +1,8 @@
 // Course records come from data/courses.json, built by pipeline/build_courses.py.
 import data from "@/data/courses.json";
-import { isWeekend, type TimeWindow } from "./dates.ts";
+import { weekday, type Range } from "./dates.ts";
+
+export type PriceChange = { days: "all" | "weekday" | "weekend"; from: number; amount: number };
 
 export type Price = {
   kind: "posted" | "sample" | null; // posted = the course's own published rates; sample = made up for Preview; null = not collected
@@ -11,6 +13,10 @@ export type Price = {
   twilight: number | null;
   cartIncluded?: boolean;
   cartFee?: number | null; // posted cart fee per player, 18 holes
+  // Prices that change during the day, from the course's own rates page (time_rates in the
+  // rates CSV): from minute `from` (after midnight) on, on those days, a round costs `amount`.
+  changes?: PriceChange[];
+  weekendDays?: number[] | null; // days the weekend rate applies (0 = Sunday); null = Sat and Sun
   source: string | null;
   sourceUrl: string | null;
   checked: string | null; // YYYY-MM-DD
@@ -71,20 +77,67 @@ export function coursesIn(region: string): Course[] {
 // most tee times in the hours cost. When the hours reach twilight and the course posts a
 // cheaper twilight rate, that comes along separately ("$39 after 4pm"). `best` is the
 // lowest price actually on offer in the hours, used for sorting and the price limit.
-export type DayPrice = { amount: number | null; kind: Price["kind"]; label: string; twilight: number | null; best: number | null };
+// The price for one round, worked out for the searched day and hours:
+//   amount = the price at the start of the hours searched (the card's headline)
+//   later  = a different price that starts inside those hours, e.g. twilight at 4pm in a 2-5pm search
+//   best   = the lower of the two (the max-price filter uses it)
+//   cart   = "included", a posted per-player fee, or null when the course doesn't post one
+export type DayPrice = {
+  amount: number | null;
+  kind: Price["kind"];
+  later: { amount: number; from: number } | null;
+  best: number | null;
+  cart: "included" | number | null;
+};
 
-export function priceFor(c: Course, date: string, windows: TimeWindow | TimeWindow[]): DayPrice {
-  const list = Array.isArray(windows) ? windows : [windows];
+// Is the weekend rate in force on this date at this course? Most courses: Saturday and Sunday.
+export function courseWeekend(c: Course, date: string): boolean {
+  const days = c.price.weekendDays ?? [6, 0];
+  return days.includes(weekday(date));
+}
+
+// The price of a round starting at `minute` (after midnight) on `date`. null when no rates are posted.
+export function priceAt(c: Course, date: string, minute: number): number | null {
   const p = c.price;
-  if (!p.kind) return { amount: null, kind: null, label: "Rates not posted", twilight: null, best: null };
-  const pre = "";
-  const weekend = isWeekend(date);
-  const standard = (weekend ? p.weekend : p.weekday) ?? p.low ?? null;
-  const twilight = list.includes("twilight") && p.twilight && (standard == null || p.twilight < standard) ? p.twilight : null;
-  // Only twilight hours searched: the twilight rate is the price.
-  if (twilight != null && list.length === 1) return { amount: twilight, kind: p.kind, label: `${pre}twilight rate`, twilight: null, best: twilight };
-  const best = twilight != null && standard != null ? Math.min(standard, twilight) : standard ?? twilight;
-  return { amount: standard ?? twilight, kind: p.kind, label: `${pre}${weekend ? "weekend" : "weekday"} rate`, twilight: standard == null ? null : twilight, best };
+  if (!p.kind) return null;
+  const weekend = courseWeekend(c, date);
+  let price = (weekend ? p.weekend : p.weekday) ?? p.low ?? null;
+  for (const ch of p.changes ?? []) {
+    const applies = ch.days === "all" || (ch.days === "weekend") === weekend;
+    if (applies && ch.from <= minute) price = ch.amount;
+  }
+  return price;
+}
+
+export function priceFor(c: Course, date: string, range: Range): DayPrice {
+  const p = c.price;
+  const cart = p.cartIncluded ? "included" : p.cartFee ?? null;
+  if (!p.kind) return { amount: null, kind: null, later: null, best: null, cart };
+  const start = Math.round(range.from * 60);
+  const end = Math.round(range.to * 60);
+  const amount = priceAt(c, date, start);
+  let later: DayPrice["later"] = null;
+  for (const ch of p.changes ?? []) {
+    if (ch.from <= start || ch.from >= end) continue;
+    const at = priceAt(c, date, ch.from);
+    if (at != null && at !== amount) {
+      later = { amount: at, from: ch.from };
+      break;
+    }
+  }
+  const best = later && amount != null ? Math.min(amount, later.amount) : amount;
+  return { amount, kind: p.kind, later, best, cart };
+}
+
+// "4pm", "12:30pm" for a minute after midnight.
+export function minuteLabel(m: number): string {
+  const h = Math.floor(m / 60), mm = m % 60;
+  return `${h % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+}
+
+// The cart line under a price: "+$20 cart", "Cart included", "Cart not posted".
+export function cartText(cart: DayPrice["cart"]): string {
+  return cart === "included" ? "Cart included" : cart != null ? `+$${cart} cart` : "Cart not posted";
 }
 
 // Is the course in season on this date? Uses the course's own dates when confirmed,
