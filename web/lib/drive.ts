@@ -4,7 +4,14 @@
 // The table is a grid of points about half a mile apart over the region. For each point
 // it holds the minutes to every course by the fastest road route (typical speeds, no live
 // traffic). A lookup takes the grid point nearest the golfer's start.
-import capitalRegion from "@/data/drive/capital-region.json";
+//
+// TEMPORARY: until the table for a region has been built (web/data/drive/<region>.json),
+// drive times fall back to the old rough estimate (straight line x 1.3 at 38 mph), the
+// same numbers the site showed before. Delete the fallback once the table is in the repo.
+import fs from "node:fs";
+import path from "node:path";
+import { COURSES } from "./courses.ts";
+import { milesBetween } from "./regions.ts";
 
 type Table = {
   region: string;
@@ -18,18 +25,20 @@ type Table = {
   minutes: string; // base64, rows * cols * courses bytes; 255 = no route
 };
 
-const TABLES: Record<string, Table> = { "capital-region": capitalRegion as Table };
-const decoded = new Map<string, { bytes: Uint8Array; index: Map<string, number> }>();
+type Loaded = { t: Table; bytes: Uint8Array; index: Map<string, number> } | null;
+const loaded = new Map<string, Loaded>();
 
-function load(region: string) {
-  let d = decoded.get(region);
-  if (!d) {
-    const t = TABLES[region];
-    if (!t) return null;
-    d = { bytes: Uint8Array.from(Buffer.from(t.minutes, "base64")), index: new Map(t.courses.map((id, i) => [id, i])) };
-    decoded.set(region, d);
+function load(region: string): Loaded {
+  if (loaded.has(region)) return loaded.get(region)!;
+  let out: Loaded = null;
+  try {
+    const t = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "drive", `${region}.json`), "utf8")) as Table;
+    out = { t, bytes: Uint8Array.from(Buffer.from(t.minutes, "base64")), index: new Map(t.courses.map((id, i) => [id, i])) };
+  } catch {
+    out = null; // no table built yet for this region
   }
-  return { t: TABLES[region], ...d };
+  loaded.set(region, out);
+  return out;
 }
 
 // Minutes by road from (lat, lng) to each course, or null for courses with no route
@@ -37,7 +46,10 @@ function load(region: string) {
 export function driveMinutes(region: string, lat: number, lng: number): Map<string, number | null> {
   const out = new Map<string, number | null>();
   const L = load(region);
-  if (!L) return out;
+  if (!L) {
+    for (const c of COURSES) if (c.region === region) out.set(c.id, Math.round(((milesBetween(lat, lng, c.lat, c.lng) * 1.3) / 38) * 60 + 4));
+    return out;
+  }
   const { t, bytes, index } = L;
   const r0 = Math.round((lat - t.south) / t.step_lat);
   const c0 = Math.round((lng - t.west) / t.step_lng);
