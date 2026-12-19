@@ -4,7 +4,7 @@
 // where the golfer was.
 //   Opening alert: text me the moment a time opens at these courses.
 //   Weekly picks:  text me the best places to play on my day, every week.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PhoneSignIn from "./PhoneSignIn";
 import { useSignedIn } from "./useSignedIn";
 
@@ -57,34 +57,56 @@ function Phone({ save }: { save: () => void }) {
 }
 
 
-// Every course in a list to tick, several at once. The search box only narrows the
-// list. Suggested courses (the one you were on, its neighbours) come first.
+// A dropdown of every course to tick, several at once. Closed, it shows what's
+// picked; tap it to open the list; tap outside (or Done) to close. The search box
+// narrows the list. Suggested courses (the one you were on, its neighbours) come first.
 function CoursePicker({ courses, picked, setPicked, suggested }: { courses: Option[]; picked: string[]; setPicked: (v: string[]) => void; suggested: string[] }) {
+  const [open, setOpen] = useState(false);
   const [find, setFind] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const name = (cid: string) => courses.find((c) => c.id === cid)?.name ?? cid;
   const q = find.trim().toLowerCase();
   const rank = (id: string) => (suggested.includes(id) ? suggested.indexOf(id) : suggested.length);
   const list = courses
     .filter((c) => !q || c.name.toLowerCase().includes(q))
     .sort((x, y) => rank(x.id) - rank(y.id) || x.name.localeCompare(y.name));
+  const summary = !picked.length ? "Pick courses" : picked.length <= 2 ? picked.map(name).join(", ") : `${name(picked[0])}, ${name(picked[1])} +${picked.length - 2} more`;
   return (
-    <div className="cpick">
-      <div className="cpick-top">
-        <input className="w-find" type="search" placeholder="Search courses" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search courses" />
-        <span className="cpick-count">
-          {picked.length} picked{picked.length > 0 && <> · <button type="button" className="linkish" onClick={() => setPicked([])}>Clear</button></>}
-        </span>
-      </div>
-      <ul className="cpick-list">
-        {list.map((c) => (
-          <li key={c.id}>
-            <label>
-              <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked(toggle(picked, c.id))} />
-              <span>{c.name}</span>
-            </label>
-          </li>
-        ))}
-        {!list.length && <li className="cpick-none">No course matches “{find}”.</li>}
-      </ul>
+    <div className="cpick" ref={box}>
+      <button type="button" className={`cpick-field${picked.length ? "" : " empty"}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{summary}</span>
+        <i className="cpick-chev" aria-hidden />
+      </button>
+      {open && (
+        <div className="cpick-pop">
+          <div className="cpick-top">
+            <input className="w-find" type="search" placeholder="Search courses" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search courses" />
+          </div>
+          <ul className="cpick-list">
+            {list.map((c) => (
+              <li key={c.id}>
+                <label>
+                  <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked(toggle(picked, c.id))} />
+                  <span>{c.name}</span>
+                </label>
+              </li>
+            ))}
+            {!list.length && <li className="cpick-none">No course matches “{find}”.</li>}
+          </ul>
+          <div className="cpick-foot">
+            <span>{picked.length} picked{picked.length > 0 && <> · <button type="button" className="linkish" onClick={() => setPicked([])}>Clear</button></>}</span>
+            <button type="button" className="btn" onClick={() => setOpen(false)}>Done</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
