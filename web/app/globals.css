@@ -1338,3 +1338,7 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
   .course #cp-hero .photos img { height: 260px; }
 }
 @media (min-width: 960px) { .c-main .week, .c-main .week .hlist, .c-main ol.days, .c-main .hlist { max-width: none; } }
+
+/* Wide screens: header and footer keep one width on every page, so the logo doesn't jump
+   between search and results. Content stays narrow where it reads better. */
+@media (min-width: 960px) { .masthead-in, .foot-in { max-width: 1180px; } }
