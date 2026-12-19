@@ -312,3 +312,32 @@ export function siteUrl(req?: Request): string {
   const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   return prod ? `https://${prod}` : "http://localhost:3000";
 }
+
+// ---------- Editing ----------
+
+// Changes an opening alert. What's open right now is recorded again, so only times
+// that open after the edit are texted.
+export async function updateWatch(userId: string, id: string, w: WatchInput): Promise<Watch | null> {
+  const sql = await accountDb();
+  if (!sql) return null;
+  const [watch] = await sql<Watch[]>`
+    update watches set course_ids = ${w.courseIds}, play_days = ${w.days}, hour_from = ${w.from}, hour_to = ${w.to}, players = ${w.players}, paused = false
+    where id = ${id} and user_id = ${userId} returning *`;
+  if (!watch) return null;
+  await sql`delete from watch_slots where watch_id = ${id}`;
+  await recordOpenings(watch, false);
+  return watch;
+}
+
+// Changes weekly picks: the search, and maybe the day. One per day, so moving it onto
+// a day that already has one is refused.
+export async function updateSaturdayText(userId: string, id: string, query: string, playDay: number): Promise<SaturdayText | "taken" | null> {
+  const sql = await accountDb();
+  if (!sql) return null;
+  const [other] = await sql`select id from saturday_texts where user_id = ${userId} and play_day = ${playDay} and id <> ${id}`;
+  if (other) return "taken";
+  const [t] = await sql<SaturdayText[]>`
+    update saturday_texts set query = ${query}, play_day = ${playDay}, paused = false
+    where id = ${id} and user_id = ${userId} returning *`;
+  return t ?? null;
+}

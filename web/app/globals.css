@@ -1342,3 +1342,19 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 /* Wide screens: header and footer keep one width on every page, so the logo doesn't jump
    between search and results. Content stays narrow where it reads better. */
 @media (min-width: 960px) { .masthead-in, .foot-in { max-width: 1180px; } }
+
+/* Alerts hub: first-visit choice, section heads with "+ New", course search in the form. */
+.al-start { display: grid; gap: 12px; margin-top: 18px; }
+@media (min-width: 640px) { .al-start { grid-template-columns: 1fr 1fr; } }
+.al-kind { padding: 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+.al-kind b { font: 600 19px/1.2 var(--serif), Georgia, serif; }
+.al-kind p { margin: 0 0 6px; color: var(--muted); font-size: 15px; flex: 1; }
+.al-kind .btn { align-self: flex-start; }
+.al-head { display: flex; align-items: baseline; justify-content: space-between; }
+.al-head .linkish { font-weight: 600; }
+.al-list li .alert-box { margin: 0; }
+.w-find, .w-select { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+.w-matches { margin-top: 6px; }
+.w-matches button { background: var(--card); }
+.watch-bar.on b { color: var(--green); }
+.alerts-page .al-section h2 { font: 600 21px/1.2 var(--serif), Georgia, serif; text-transform: none; letter-spacing: -0.01em; border: 0; padding: 0; margin: 0 0 8px; }

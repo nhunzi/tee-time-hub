@@ -1,10 +1,12 @@
 // My alerts: everything a golfer has turned on, with pause and delete, plus sign
 // out and "delete my number". This page is the whole account; there's no profile.
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, deleteUserByPhone, signOut } from "@/lib/auth";
 import { alertsFor, describe, DAYS, hourText, removeAlert, sendDay, setPaused, SHORT_DAYS } from "@/lib/alerts";
-import { getCourse } from "@/lib/courses";
+import { coursesIn, getCourse } from "@/lib/courses";
+import { getRegion } from "@/lib/regions";
+import { courseName } from "@/lib/courseName";
+import AlertsHub, { type NewAlert } from "@/components/AlertsHub";
 import { prettyPhone, smsTestMode, testOutbox } from "@/lib/sms";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import { SignInHere, SimulateOpening } from "@/components/AlertsClient";
@@ -31,27 +33,30 @@ async function leave(form: FormData) {
   redirect("/alerts");
 }
 
-function Actions({ kind, id, paused }: { kind: "text" | "watch"; id: string; paused: boolean }) {
-  return (
-    <form action={act} className="al-actions">
-      <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="id" value={id} />
-      <button className="linkish" name="do" value={paused ? "resume" : "pause"}>{paused ? "Resume" : "Pause"}</button>
-      <button className="linkish danger" name="do" value="delete">Delete</button>
-    </form>
-  );
-}
-
 const days = (d: number[]) =>
   d.length === 7 ? "Every day" : d.join() === "1,2,3,4,5" ? "Weekdays" : d.join() === "0,6" ? "Weekends" : d.map((x) => SHORT_DAYS[x]).join(", ");
 
-export default async function Alerts() {
+// "/alerts?new=opening&c=a,b&d=6&from=13&to=16&p=2" or "/alerts?new=weekly&day=6&q=...":
+// opened from a course page or the results, with a new alert already filled in.
+function readStart(sp: Record<string, string | undefined>): NewAlert {
+  const n = (v: string | undefined, d: number) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
+  if (sp.new === "opening") {
+    const courseIds = (sp.c ?? "").split(",").filter((id) => getCourse(id)).slice(0, 10);
+    const days = (sp.d ?? "6").split(",").map(Number).filter((d) => d >= 0 && d <= 6);
+    return { kind: "opening", input: { courseIds, days: days.length ? days : [6], from: n(sp.from, 6), to: n(sp.to, 20), players: n(sp.p, 2) } };
+  }
+  if (sp.new === "weekly") return { kind: "weekly", day: n(sp.day, 6), query: sp.q ?? "" };
+  return null;
+}
+
+export default async function Alerts({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
   const user = await currentUser();
   if (!user) {
     return (
       <div className="prose alerts-page">
         <h1>Alerts</h1>
-        <p>Get a text the moment a tee time opens at the courses you pick, or every week with the best places to play.</p>
+        <p>Two kinds of texts: an <b>opening alert</b> the moment a tee time opens at the courses you pick, and <b>weekly picks</b> with the best places to play on the day you play.</p>
         <p className="muted">Sign in with your mobile number. No password: we text you a code.</p>
         <SignInHere />
       </div>
@@ -59,53 +64,44 @@ export default async function Alerts() {
   }
   const { texts, watches } = await alertsFor(user.id);
   const outbox = await testOutbox(user.phone);
+  const region = getRegion(undefined);
+  // Courses you can get an opening alert for: the ones that book online.
+  const courses = coursesIn(region.key)
+    .filter((c) => c.bookingMethod === "online" && c.bookingUrl)
+    .map((c) => ({ id: c.id, name: courseName(c.name) }))
+    .sort((x, y) => x.name.localeCompare(y.name));
   return (
     <div className="alerts-page">
       <h1>Alerts</h1>
 
-      <section className="al-section">
-        <h2>Tee time alerts</h2>
-        {watches.length ? (
-          <ul className="al-list">
-            {watches.map((w) => (
-              <li key={w.id} className={w.paused ? "paused" : ""}>
-                <b>{w.course_ids.map((id) => getCourse(id)?.name.replace(/\s*\(.*?\)/g, "") ?? id).join(", ")}</b>
-                <span className="al-meta">
-                  {days(w.play_days)} · {hourText(w.hour_from)}–{hourText(w.hour_to)} · {w.players} player{w.players > 1 ? "s" : ""}
-                  {w.paused && <> · <em>Paused</em></>}
-                </span>
-                <Actions kind="watch" id={w.id} paused={w.paused} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">None yet. Open a course and tap <b>Watch for openings</b> under its tee times.</p>
-        )}
-        {sampleTeeTimesOn() && watches.some((w) => !w.paused) && <SimulateOpening />}
-      </section>
-
-      <section className="al-section">
-        <h2>Weekly texts</h2>
-        {texts.length ? (
-          <ul className="al-list">
-            {texts.map((t) => (
-              <li key={t.id} className={t.paused ? "paused" : ""}>
-                <b>Your {DAYS[t.play_day]} text</b>
-                <span className="al-meta">
-                  {sendDay(t.play_day)} evenings · {describe(t.query)}
-                  {t.paused && <> · <em>Paused</em></>}
-                </span>
-                <span className="al-meta">
-                  <Link href={`/results?${t.query}`}>See this search</Link>. To change it, search again and tap Text me {DAYS[t.play_day]} picks.
-                </span>
-                <Actions kind="text" id={t.id} paused={t.paused} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">None yet. Search a day, then tap <b>Text me Saturday picks</b> (or your day) under the results.</p>
-        )}
-      </section>
+      <AlertsHub
+        watches={watches.map((w) => ({
+          id: w.id,
+          courseIds: w.course_ids,
+          days: w.play_days,
+          from: w.hour_from,
+          to: w.hour_to,
+          players: w.players,
+          paused: w.paused,
+          title: w.course_ids.map((id) => courseName(getCourse(id)?.name ?? id)).join(", "),
+          meta: `${days(w.play_days)} · ${hourText(w.hour_from)}–${hourText(w.hour_to)} · ${w.players} player${w.players > 1 ? "s" : ""}`,
+        }))}
+        picks={texts.map((t) => ({
+          id: t.id,
+          day: t.play_day,
+          query: t.query,
+          paused: t.paused,
+          title: `${DAYS[t.play_day]} picks`,
+          meta: `Texted ${sendDay(t.play_day)} evenings · ${describe(t.query)}`,
+          href: `/results?${t.query}`,
+        }))}
+        courses={courses}
+        region={region.key}
+        towns={region.origins.map((o) => ({ key: o.key, label: o.label }))}
+        start={readStart(sp)}
+        act={act}
+      />
+      {sampleTeeTimesOn() && watches.some((w) => !w.paused) && <SimulateOpening />}
 
       {smsTestMode() && (
         <section className="al-section">

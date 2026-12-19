@@ -249,7 +249,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             </p>
           )}
           {f.full && full.length === 0 && <p className="empty">No course is full at your time.</p>}
-          {f.full && full.length > 0 && <p className="lobby-note">Booked up at your time. Get a text if a spot opens.</p>}
+          {f.full && full.length > 0 && <p className="lobby-note">
+              Booked up at your time.{" "}
+              <Link href={`/alerts?new=opening&c=${full.slice(0, 10).map((r) => r.course.id).join(",")}&d=${weekday(f.date)}&from=${f.range.from}&to=${f.range.to}&p=${f.players}`}>
+                Text me if a spot opens
+              </Link>
+            </p>}
           <ol className="rows">
             {ranked.map((r, i) => (
               <Fragment key={r.course.id}>

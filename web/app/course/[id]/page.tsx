@@ -25,6 +25,9 @@ import { getRegion, milesBetween } from "@/lib/regions";
 import { driveMinutes } from "@/lib/drive";
 import StartPicker from "@/components/StartPicker";
 import { cookies } from "next/headers";
+import { currentUser } from "@/lib/auth";
+import { alertsFor, hourText, SHORT_DAYS } from "@/lib/alerts";
+import { courseName } from "@/lib/courseName";
 import { filtersToQuery, readFilters, START_COOKIE } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
 
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: Props) {
 // Course page, top to bottom: who/where and Book, then tee times, weather, the
 // course itself (rates, facts, map), and Google reviews. Each block is one panel.
 // "Saratoga Spa State Park (Championship + Par 29)" -> "Saratoga Spa State Park", "Van Patten Golf Club" -> "Van Patten".
-const chipName = (n: string) => n.replace(/\s*\(.*?\)/g, "").replace(/ (Golf Club|Golf Course|Country Club|Golf & CC)$/, "");
+const chipName = courseName;
 
 export default async function CoursePage({ params, searchParams }: Props) {
   const found = getCourse((await params).id);
@@ -65,6 +68,17 @@ export default async function CoursePage({ params, searchParams }: Props) {
     .map((o) => ({ id: o.id, name: chipName(o.name), miles: milesBetween(c.lat, c.lng, o.lat, o.lng) }))
     .sort((a, b) => a.miles - b.miles)
     .slice(0, 5);
+  // For the alert form's search box, and whether this golfer already has an alert here.
+  const watchable = coursesIn(c.region)
+    .filter((o) => o.bookingMethod === "online" && o.bookingUrl)
+    .map((o) => ({ id: o.id, name: chipName(o.name) }))
+    .sort((x, y) => x.name.localeCompare(y.name));
+  const user = hasSheet ? await currentUser() : null;
+  const watching = user
+    ? (await alertsFor(user.id)).watches
+        .filter((w) => !w.paused && w.course_ids.includes(c.id))
+        .map((w) => ({ id: w.id, meta: `${w.play_days.length === 7 ? "every day" : w.play_days.map((d) => SHORT_DAYS[d]).join(", ")} · ${hourText(w.hour_from)}–${hourText(w.hour_to)} · ${w.players} player${w.players > 1 ? "s" : ""}` }))
+    : [];
   const sheet = hasSheet ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
@@ -303,6 +317,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
           <WatchButton
             course={{ id: c.id, name: chipName(c.name) }}
             nearby={nearby}
+            courses={watchable}
+            watching={watching}
             day={weekday(f.date)}
             from={f.range.from}
             to={f.range.to}
