@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import HidePast from "@/components/HidePast";
 import ScrollHours from "@/components/ScrollHours";
 import Link from "next/link";
@@ -188,7 +189,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <>
           <ol className="rows">
             {results.map((r, i) => (
-              <Row key={r.course.id} r={r} f={f} query={query} photoKey={i < PHOTO_CARDS ? key : null} more={i >= FIRST} />
+              <Fragment key={r.course.id}>
+                {/* A labelled break where the photos stop, so a plain card isn't read as part of the photo above it. */}
+                {key && i === PHOTO_CARDS && <li className="rows-break" aria-hidden="true">More courses</li>}
+                <Row r={r} f={f} query={query} photoKey={i < PHOTO_CARDS ? key : null} more={i >= FIRST} />
+              </Fragment>
             ))}
           </ol>
           <ShowMoreRows total={results.length} first={FIRST} />

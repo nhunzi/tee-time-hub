@@ -1124,3 +1124,8 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .row-foot .times { gap: 5px; }
 .row-foot .times .time { padding: 5px 8px; }
 .row-foot .times .more { padding: 0 0 0 3px; white-space: nowrap; }
+/* More air between results than inside one, so each photo clearly sits with the name under it. */
+.row { padding: 22px 0 18px; }
+.row-photo { margin-bottom: 4px; }
+.row.no-photo { padding: 18px 0 16px; }
+.rows-break { font: 600 12px/1 var(--sans, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 22px 0 8px; border-bottom: 1px solid var(--rule); }
