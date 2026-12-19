@@ -1149,3 +1149,13 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .start-line { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
 .c-facts .start-picker { display: block; margin-top: 4px; }
 .start-picker select { border-radius: 0; -webkit-appearance: none; appearance: none; }
+
+/* From: "Use my location" sits on the label line, small, instead of a big link beside the box.
+   Day: the month reads as part of the label ("DAY · DECEMBER"), not a different style. */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; }
+.label-link { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--green); cursor: pointer; }
+.label-link:hover { text-decoration: underline; }
+.home-form .label-month { font-weight: inherit; text-transform: inherit; letter-spacing: inherit; color: var(--muted); margin-left: 2px; }
+.label-row > label { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.home-form .label-row { margin-bottom: 6px; }
+.home-form .label-row > label { color: var(--muted); font-size: 11px; }

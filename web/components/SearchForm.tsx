@@ -278,7 +278,12 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
 
       <form onSubmit={submit} className="home-form">
         <div className="field">
-          <label htmlFor="from">From</label>
+          <div className="label-row">
+            <label htmlFor="from">From</label>
+            {f.origin !== "" && f.origin !== "here" && (
+              <button type="button" className="label-link" onClick={() => useMyLocation()}>Use my location</button>
+            )}
+          </div>
           <div className="loc">
             <select
               id="from"
@@ -301,15 +306,12 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
                 </optgroup>
               ))}
             </select>
-            {f.origin !== "" && f.origin !== "here" && (
-              <button type="button" className="linkish" onClick={() => useMyLocation()}>Use my location</button>
-            )}
           </div>
         </div>
 
         <div className="field">
           <span className="label">
-            Day <span className="label-month">{monthsOf(days)}</span>
+            Day <span className="label-month">· {monthsOf(days)}</span>
           </span>
           <div className="tiles">
             {days.map((d) => (
