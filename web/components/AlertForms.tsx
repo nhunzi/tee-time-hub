@@ -13,14 +13,6 @@ export type OpeningInput = { courseIds: string[]; days: number[]; from: number; 
 
 const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const TIMES = [
-  { label: "Morning", from: 6, to: 10 },
-  { label: "Midday", from: 10, to: 13 },
-  { label: "Afternoon", from: 13, to: 16 },
-  { label: "Twilight", from: 16, to: 20 },
-];
-const timesFor = (from: number, to: number) => TIMES.map((t, i) => (t.from < to && t.to > from ? i : -1)).filter((i) => i >= 0);
-const hoursFor = (times: number[]) => (times.length ? { from: Math.min(...times.map((i) => TIMES[i].from)), to: Math.max(...times.map((i) => TIMES[i].to)) } : null);
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 // Posts to the API. A 401 means "sign in first": the form then asks for the phone
@@ -97,6 +89,34 @@ function CoursePicker({ courses, picked, setPicked, suggested }: { courses: Opti
   );
 }
 
+const clockText = (m: number) => {
+  const h = Math.floor(m / 60), mm = m % 60;
+  return `${h % 12 || 12}:${String(mm).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+};
+
+// From and To, as two plain selects (the phone's own wheel on iPhone). Narrow, like
+// 8:00 to 8:30am for one tee time, or wide, like 6am to 1pm. Minutes after midnight.
+function TimePicker({ from, to, set, step, min = 5 * 60, max = 21 * 60 }: { from: number; to: number; set: (from: number, to: number) => void; step: number; min?: number; max?: number }) {
+  const opts = Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => min + i * step);
+  return (
+    <div className="tpick">
+      <label>
+        <span>From</span>
+        <select className="w-select" value={from} onChange={(e) => { const f = Number(e.target.value); set(f, Math.max(to, f + step)); }}>
+          {opts.slice(0, -1).map((m) => <option key={m} value={m}>{clockText(m)}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>To</span>
+        <select className="w-select" value={to} onChange={(e) => { const t = Number(e.target.value); set(Math.min(from, t - step), t); }}>
+          {opts.slice(1).map((m) => <option key={m} value={m}>{clockText(m)}</option>)}
+        </select>
+      </label>
+      <button type="button" className="linkish" onClick={() => set(min === 5 * 60 ? 6 * 60 : min, max === 21 * 60 ? 20 * 60 : max)}>Any time</button>
+    </div>
+  );
+}
+
 // ---------- Opening alert ----------
 
 export function OpeningAlertForm({
@@ -116,16 +136,15 @@ export function OpeningAlertForm({
 }) {
   const [picked, setPicked] = useState<string[]>(initial.courseIds);
   const [days, setDays] = useState<number[]>(initial.days);
-  const [times, setTimes] = useState<number[]>(timesFor(initial.from, initial.to));
+  const snap = (m: number) => Math.round(m / 15) * 15;
+  const [win, setWin] = useState({ from: snap(initial.from), to: snap(initial.to) });
   const [players, setPlayers] = useState(initial.players);
   const s = useSave("/api/watches", onSaved);
 
   function save() {
-    const hours = hoursFor(times);
     if (!picked.length) return s.setError("Pick at least one course.");
     if (!days.length) return s.setError("Pick at least one day.");
-    if (!hours) return s.setError("Pick a time of day.");
-    s.send({ id, courseIds: picked, days, from: hours.from, to: hours.to, players });
+    s.send({ id, courseIds: picked, days, from: win.from, to: win.to, players });
   }
 
   return (
@@ -144,8 +163,8 @@ export function OpeningAlertForm({
             <Chips items={DAY_SHORT.map((d, i) => ({ key: i, label: d }))} on={(k) => days.includes(k)} onTap={(k) => setDays(toggle(days, k))} />
           </div>
           <div className="w-group">
-            <span className="w-label">Time</span>
-            <Chips wide items={TIMES.map((t, i) => ({ key: i, label: t.label }))} on={(k) => times.includes(k)} onTap={(k) => setTimes(toggle(times, k))} />
+            <span className="w-label">Tee time</span>
+            <TimePicker from={win.from} to={win.to} step={15} set={(from, to) => setWin({ from, to })} />
           </div>
           <div className="w-group">
             <span className="w-label">Players</span>
@@ -192,7 +211,7 @@ export function WeeklyPicksForm({
   const [t0, t1] = (q0.get("t") ?? "6-20").split("-").map(Number);
   const [day, setDay] = useState(initialDay);
   const [town, setTown] = useState(q0.get("o") ?? towns[0]?.key ?? "");
-  const [times, setTimes] = useState<number[]>(timesFor(t0 || 6, t1 || 20));
+  const [win, setWin] = useState({ from: (t0 || 6) * 60, to: (t1 || 20) * 60 });
   const [players, setPlayers] = useState(Number(q0.get("p")) || 2);
   const [holes, setHoles] = useState(Number(q0.get("h")) || 0);
   const [mine, setMine] = useState<string[]>((q0.get("c") ?? "").split(",").filter(Boolean));
@@ -201,8 +220,6 @@ export function WeeklyPicksForm({
   const sendName = DAY_LONG[(day + 5) % 7]; // the text goes out two days before
 
   function save() {
-    const hours = hoursFor(times);
-    if (!hours) return s.setError("Pick a time of day.");
     if (only && !mine.length) return s.setError("Pick at least one course, or choose Any course.");
     // Keep the rest of a search made on the results page (max price, drive...), change what the form shows.
     const q = new URLSearchParams(initialQuery);
@@ -210,7 +227,7 @@ export function WeeklyPicksForm({
     q.delete("lat");
     q.delete("lng");
     q.set("o", town);
-    q.set("t", `${hours.from}-${hours.to}`);
+    q.set("t", `${win.from / 60}-${win.to / 60}`);
     q.set("p", String(players));
     if (holes) q.set("h", String(holes));
     else q.delete("h");
@@ -245,8 +262,8 @@ export function WeeklyPicksForm({
             </select>
           </div>
           <div className="w-group">
-            <span className="w-label">Time</span>
-            <Chips wide items={TIMES.map((t, i) => ({ key: i, label: t.label }))} on={(k) => times.includes(k)} onTap={(k) => setTimes(toggle(times, k))} />
+            <span className="w-label">Tee time</span>
+            <TimePicker from={win.from} to={win.to} step={60} min={6 * 60} max={20 * 60} set={(from, to) => setWin({ from, to })} />
           </div>
           <div className="w-group">
             <span className="w-label">Players</span>

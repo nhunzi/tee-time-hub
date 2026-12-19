@@ -25,7 +25,7 @@ const WATCH_DAYS_AHEAD = 7; // how far ahead a watch looks for openings
 const TZ = getRegion(undefined).timeZone;
 
 export type SaturdayText = { id: string; user_id: string; play_day: number; query: string; slug: string; paused: boolean; last_sent: Date | null };
-export type Watch = { id: string; user_id: string; course_ids: string[]; play_days: number[]; hour_from: number; hour_to: number; players: number; paused: boolean };
+export type Watch = { id: string; user_id: string; course_ids: string[]; play_days: number[]; hour_from: number; hour_to: number; min_from: number | null; min_to: number | null; players: number; paused: boolean };
 
 export function sendDay(playDay: number): string {
   return DAYS[(playDay - LEAD_DAYS + 7) % 7];
@@ -127,7 +127,19 @@ export async function saturdayTextBySlug(slug: string): Promise<SaturdayText | n
 
 // ---------- Tee time alerts (watches) ----------
 
+// from and to are minutes after midnight: 480 = 8:00am.
 export type WatchInput = { courseIds: string[]; days: number[]; from: number; to: number; players: number };
+
+// A watch's window in minutes (older rows only have whole hours).
+export const watchFrom = (w: Pick<Watch, "min_from" | "hour_from">) => w.min_from ?? w.hour_from * 60;
+export const watchTo = (w: Pick<Watch, "min_to" | "hour_to">) => w.min_to ?? w.hour_to * 60;
+
+// "8am", "8:30am", "noon", "12:15pm".
+export function minuteText(m: number): string {
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h === 12 && !mm) return "noon";
+  return `${h % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+}
 
 export function cleanWatch(b: unknown): WatchInput | null {
   const o = b as Record<string, unknown>;
@@ -137,12 +149,12 @@ export function cleanWatch(b: unknown): WatchInput | null {
   const to = Number(o?.to);
   const players = Number(o?.players);
   if (!courseIds.length || courseIds.length > 10 || !days.length) return null;
-  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 5 || to > 21 || from >= to) return null;
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 5 * 60 || to > 21 * 60 || from >= to) return null;
   if (!Number.isInteger(players) || players < 1 || players > 4) return null;
   return { courseIds, days, from, to, players };
 }
 
-// Open times at a course on a day for this many players, inside the hours.
+// Open times at a course on a day for this many players, inside the window (minutes).
 // A real provider when the course has one, else sample tee times when they're on.
 async function openTimes(c: Course, date: string, players: number, from: number, to: number): Promise<TeeTime[]> {
   const provider = providerFor(c);
@@ -150,8 +162,8 @@ async function openTimes(c: Course, date: string, players: number, from: number,
   if (provider) sheet = await provider.teeTimes(c, date, players);
   else if (sampleTeeTimesOn() && openForSamples(c, date)) sheet = sampleSheet(c, date, todayIn(TZ), nowMinuteIn(TZ));
   return sheet.filter((t) => {
-    const h = Number(t.start.slice(11, 13)) + Number(t.start.slice(14, 16)) / 60;
-    return t.players >= players && h >= from && h < to;
+    const m = Number(t.start.slice(11, 13)) * 60 + Number(t.start.slice(14, 16));
+    return t.players >= players && m >= from && m < to;
   });
 }
 
@@ -167,14 +179,14 @@ export async function saveWatch(userId: string, w: WatchInput): Promise<Watch | 
   // The same watch twice (a double tap, or saving again) keeps the first one.
   const [same] = await sql<Watch[]>`
     select * from watches where user_id = ${userId} and course_ids @> ${w.courseIds} and course_ids <@ ${w.courseIds}
-      and play_days = ${w.days} and hour_from = ${w.from} and hour_to = ${w.to} and players = ${w.players}`;
+      and play_days = ${w.days} and coalesce(min_from, hour_from * 60) = ${w.from} and coalesce(min_to, hour_to * 60) = ${w.to} and players = ${w.players}`;
   if (same) {
     if (same.paused) await sql`update watches set paused = false where id = ${same.id}`;
     return same;
   }
   const [watch] = await sql<Watch[]>`
-    insert into watches (id, user_id, course_ids, play_days, hour_from, hour_to, players)
-    values (${randomUUID()}, ${userId}, ${w.courseIds}, ${w.days}, ${w.from}, ${w.to}, ${w.players}) returning *`;
+    insert into watches (id, user_id, course_ids, play_days, hour_from, hour_to, min_from, min_to, players)
+    values (${randomUUID()}, ${userId}, ${w.courseIds}, ${w.days}, ${Math.floor(w.from / 60)}, ${Math.ceil(w.to / 60)}, ${w.from}, ${w.to}, ${w.players}) returning *`;
   await recordOpenings(watch, false);
   return watch;
 }
@@ -190,7 +202,7 @@ async function recordOpenings(w: Watch, notify: boolean): Promise<Opening[]> {
     const c = getCourse(id);
     if (!c) continue;
     for (const date of watchDates(w)) {
-      for (const t of await openTimes(c, date, w.players, w.hour_from, w.hour_to)) {
+      for (const t of await openTimes(c, date, w.players, watchFrom(w), watchTo(w))) {
         const slug = newSlug(8);
         const rows = await sql`
           insert into watch_slots (slug, watch_id, course_id, tee_date, tee_time, texted)
@@ -261,13 +273,13 @@ export async function simulateOpening(userId: string, site: string): Promise<str
   const c = getCourse(w.course_ids[0]);
   const date = watchDates(w)[0];
   if (!c || !date) return null;
-  const taken = new Set((await openTimes(c, date, 1, 0, 24)).map((t) => t.start.slice(11, 16)));
+  const taken = new Set((await openTimes(c, date, 1, 0, 24 * 60)).map((t) => t.start.slice(11, 16)));
   const gap = c.holes < 18 ? 10 : 9;
-  const start = (date === todayIn(TZ) ? Math.max(w.hour_from * 60, nowMinuteIn(TZ) + 30) : w.hour_from * 60) + gap;
+  const start = date === todayIn(TZ) ? Math.max(watchFrom(w), nowMinuteIn(TZ) + 30) : watchFrom(w);
   const hhmm = (x: number) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
   let m = start;
-  while (m < w.hour_to * 60 && taken.has(hhmm(m))) m += gap;
-  if (m >= w.hour_to * 60) m = start;
+  while (m < watchTo(w) && taken.has(hhmm(m))) m += gap;
+  if (m >= watchTo(w)) m = start;
   const slug = newSlug(8);
   await sql`
     insert into watch_slots (slug, watch_id, course_id, tee_date, tee_time, texted) values (${slug}, ${w.id}, ${c.id}, ${date}, ${hhmm(m)}, true)
@@ -323,7 +335,8 @@ export async function updateWatch(userId: string, id: string, w: WatchInput): Pr
   const sql = await accountDb();
   if (!sql) return null;
   const [watch] = await sql<Watch[]>`
-    update watches set course_ids = ${w.courseIds}, play_days = ${w.days}, hour_from = ${w.from}, hour_to = ${w.to}, players = ${w.players}, paused = false
+    update watches set course_ids = ${w.courseIds}, play_days = ${w.days}, hour_from = ${Math.floor(w.from / 60)}, hour_to = ${Math.ceil(w.to / 60)},
+      min_from = ${w.from}, min_to = ${w.to}, players = ${w.players}, paused = false
     where id = ${id} and user_id = ${userId} returning *`;
   if (!watch) return null;
   await sql`delete from watch_slots where watch_id = ${id}`;

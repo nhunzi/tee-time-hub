@@ -26,7 +26,7 @@ import { driveMinutes } from "@/lib/drive";
 import StartPicker from "@/components/StartPicker";
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/auth";
-import { alertsFor, hourText, SHORT_DAYS } from "@/lib/alerts";
+import { alertsFor, minuteText, SHORT_DAYS, watchFrom, watchTo } from "@/lib/alerts";
 import { courseName } from "@/lib/courseName";
 import { filtersToQuery, readFilters, START_COOKIE } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
@@ -77,7 +77,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const watching = user
     ? (await alertsFor(user.id)).watches
         .filter((w) => !w.paused && w.course_ids.includes(c.id))
-        .map((w) => ({ id: w.id, meta: `${w.play_days.length === 7 ? "every day" : w.play_days.map((d) => SHORT_DAYS[d]).join(", ")} · ${hourText(w.hour_from)}–${hourText(w.hour_to)} · ${w.players} player${w.players > 1 ? "s" : ""}` }))
+        .map((w) => ({ id: w.id, meta: `${w.play_days.length === 7 ? "every day" : w.play_days.map((d) => SHORT_DAYS[d]).join(", ")} · ${minuteText(watchFrom(w))}–${minuteText(watchTo(w))} · ${w.players} player${w.players > 1 ? "s" : ""}` }))
     : [];
   const sheet = hasSheet ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
   const book = open ? bookAction(c) : offSeasonAction(c);

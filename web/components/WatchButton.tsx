@@ -12,7 +12,7 @@ type Props = {
   courses: Option[]; // every course that can be watched, for the form's search box
   watching: { id: string; meta: string }[]; // this golfer's alerts that include this course
   day: number;
-  from: number;
+  from: number; // hours, from the page's time slider
   to: number;
   players: number;
 };
@@ -49,7 +49,7 @@ export default function WatchButton({ course, nearby, courses, watching, day, fr
       <OpeningAlertForm
         courses={courses}
         suggested={[course.id, ...nearby.map((n) => n.id)]}
-        initial={{ courseIds: [course.id], days: [day], from, to, players }}
+        initial={{ courseIds: [course.id], days: [day], from: from * 60, to: to * 60, players }}
         onSaved={() => setSaved(true)}
         onCancel={() => setOpen(false)}
       />

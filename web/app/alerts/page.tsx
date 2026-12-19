@@ -2,7 +2,7 @@
 // out and "delete my number". This page is the whole account; there's no profile.
 import { redirect } from "next/navigation";
 import { currentUser, deleteUserByPhone, signOut } from "@/lib/auth";
-import { alertsFor, describe, DAYS, hourText, removeAlert, sendDay, setPaused, SHORT_DAYS } from "@/lib/alerts";
+import { alertsFor, describe, DAYS, minuteText, removeAlert, sendDay, setPaused, SHORT_DAYS, watchFrom, watchTo } from "@/lib/alerts";
 import { coursesIn, getCourse } from "@/lib/courses";
 import { getRegion } from "@/lib/regions";
 import { courseName } from "@/lib/courseName";
@@ -43,7 +43,7 @@ function readStart(sp: Record<string, string | undefined>): NewAlert {
   if (sp.new === "opening") {
     const courseIds = (sp.c ?? "").split(",").filter((id) => getCourse(id)).slice(0, 10);
     const days = (sp.d ?? "6").split(",").map(Number).filter((d) => d >= 0 && d <= 6);
-    return { kind: "opening", input: { courseIds, days: days.length ? days : [6], from: n(sp.from, 6), to: n(sp.to, 20), players: n(sp.p, 2) } };
+    return { kind: "opening", input: { courseIds, days: days.length ? days : [6], from: n(sp.from, 6) * 60, to: n(sp.to, 20) * 60, players: n(sp.p, 2) } };
   }
   if (sp.new === "weekly") return { kind: "weekly", day: n(sp.day, 6), query: sp.q ?? "" };
   return null;
@@ -79,12 +79,12 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<R
           id: w.id,
           courseIds: w.course_ids,
           days: w.play_days,
-          from: w.hour_from,
-          to: w.hour_to,
+          from: watchFrom(w),
+          to: watchTo(w),
           players: w.players,
           paused: w.paused,
           title: w.course_ids.map((id) => courseName(getCourse(id)?.name ?? id)).join(", "),
-          meta: `${days(w.play_days)} · ${hourText(w.hour_from)}–${hourText(w.hour_to)} · ${w.players} player${w.players > 1 ? "s" : ""}`,
+          meta: `${days(w.play_days)} · ${minuteText(watchFrom(w))}–${minuteText(watchTo(w))} · ${w.players} player${w.players > 1 ? "s" : ""}`,
         }))}
         picks={texts.map((t) => ({
           id: t.id,

@@ -52,7 +52,7 @@ export default function AlertsHub({
     router.replace("/alerts", { scroll: false });
     router.refresh();
   };
-  const blankOpening: OpeningInput = start?.kind === "opening" ? start.input : { courseIds: [], days: [6], from: 6, to: 13, players: 2 };
+  const blankOpening: OpeningInput = start?.kind === "opening" ? start.input : { courseIds: [], days: [6], from: 7 * 60, to: 10 * 60, players: 2 };
   const firstTime = !watches.length && !picks.length;
 
   return (

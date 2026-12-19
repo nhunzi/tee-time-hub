@@ -1370,3 +1370,9 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .cpick-list input { width: 20px; height: 20px; accent-color: var(--green); flex: none; margin: 0; }
 .cpick-list label:has(input:checked) { background: #eef6f0; font-weight: 600; }
 .cpick-none { padding: 10px 12px; color: var(--muted); font-size: 14px; }
+
+/* From / To tee time in the alert forms. */
+.tpick { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.tpick label { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 110px; font-size: 13px; color: var(--muted); }
+.tpick .w-select { margin-top: 0; font-size: 16px; padding: 10px; }
+.tpick .linkish { padding-bottom: 12px; }

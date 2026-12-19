@@ -63,6 +63,10 @@ export function accountTables(sql: Sql) {
         paused boolean not null default false,
         created_at timestamptz not null default now()
       )`;
+      // Exact times (minutes after midnight), so an alert can be 8:00-8:30am. The hour
+      // columns stay filled (rounded out) for older code and rows.
+      await t`alter table watches add column if not exists min_from smallint`;
+      await t`alter table watches add column if not exists min_to smallint`;
       await t`create table if not exists watch_slots (
         slug text primary key,
         watch_id text not null references watches(id) on delete cascade,
