@@ -38,7 +38,7 @@ import urllib.request
 import numpy as np
 import osmium
 from scipy.sparse import csr_matrix
-from scipy.sparse.csgraph import dijkstra
+from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -180,7 +180,11 @@ def main(region):
     mid = math.radians((box[0] + box[2]) / 2)
     def xy(lat, lng):
         return np.column_stack([np.asarray(lng) * 69.17 * math.cos(mid), np.asarray(lat) * 69.0])
-    tree = cKDTree(xy(pts[:, 0], pts[:, 1]))
+    # Snap only to the main road network: a course or grid point next to an isolated bit
+    # of road (a private drive, a parking lot drawn on its own) would get no route at all.
+    _, label = connected_components(rev, directed=True, connection="weak")
+    main_net = np.flatnonzero(label == np.bincount(label).argmax())
+    tree = cKDTree(xy(pts[main_net, 0], pts[main_net, 1]))
 
     s, w, n, e = box
     step_lat = GRID_MILES / 69.0
@@ -191,6 +195,7 @@ def main(region):
     glng = w + np.arange(cols) * step_lng
     LAT, LNG = np.meshgrid(glat, glng, indexing="ij")
     gd, gi = tree.query(xy(LAT.ravel(), LNG.ravel()))
+    gi = main_net[gi]
     on_road = gd <= MAX_SNAP_MILES
     access = gd / ACCESS_MPH * 60
 
@@ -198,11 +203,11 @@ def main(region):
     for k, c in enumerate(courses):
         # A course is reached at the road point nearest its location (its entrance, roughly).
         cd, ci = tree.query(xy([c["lat"]], [c["lng"]]))
-        dist = dijkstra(rev, indices=int(ci[0]))
+        dist = dijkstra(rev, indices=int(main_net[ci[0]]))
         minutes = dist[gi] + access + cd[0] / ACCESS_MPH * 60
         ok = on_road & np.isfinite(minutes) & (minutes < 254.5)
         out[ok, k] = np.round(minutes[ok]).astype(np.uint8)
-        print(f"{k + 1}/{len(courses)} {c['name']}: {ok.sum():,} grid points")
+        print(f"{k + 1}/{len(courses)} {c['name']}: {ok.sum():,} grid points, entrance {cd[0]:.2f} mi from the road")
 
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, f"{region}.json")
