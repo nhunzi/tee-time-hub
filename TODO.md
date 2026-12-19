@@ -41,3 +41,4 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 
 - Course-supplied photos as the long-term photo source.
 - Region-by-region expansion once the Capital Region proves out.
+- **Pace tag: quick, normal or slow round** (Nick, Dec 19). Golfers care whether it'll be slow, not the exact minutes. Build only once real tee sheets are connected (course consent or a booking platform): how full the sheet is, tee interval and outings are what make one course slower than another. Day, time and weather alone say nothing new. Show no tag when we don't know. Possible pitch to courses: "we show golfers when you're quiet." Background: no public per-course round-time data exists. Published averages: USGA/Three45 GPS study (40,460 rounds, 4:17 average), USGA GPS study (4:09). Tagmarshal has per-course data, but private (worth an email once we have traffic). Later, a "how long was your round?" text after a Book tap could calibrate it.
