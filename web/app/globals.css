@@ -1279,3 +1279,5 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
   .bar .sortmenu > summary { padding: 7px 10px; }
   .lobby a { padding: 6px 10px; }
 }
+/* The sidebar scrolls with the page: a sticky sidebar taller than the window got stuck. */
+@media (min-width: 960px) { .rside { position: static; } }
