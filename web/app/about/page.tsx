@@ -38,7 +38,7 @@ export default function About() {
 
       <section className="about-block">
         <h2>Sources</h2>
-        <p>Rates from course websites. Weather from the National Weather Service. Photos and reviews from Google.</p>
+        <p>Rates from course websites. Weather from the National Weather Service. Photos and reviews from Google. Drive times on OpenStreetMap roads (© OpenStreetMap contributors), at typical speeds without live traffic.</p>
       </section>
 
       <section className="about-block about-courses">

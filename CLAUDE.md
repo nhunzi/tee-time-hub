@@ -27,8 +27,6 @@ The owner is Nick, a data scientist (Python, Postgres/SQL). He does very little 
 
 ## Known problems to fix before launch
 
-- **Drive times are still an estimate** (straight line x 1.3 at 38 mph). Nick chose to keep showing it (Dec 19) until the real road table from `pipeline/drive_times.py` lands; `web/lib/drive.ts` switches over automatically once `web/data/drive/capital-region.json` exists. See TODO.md.
-
 - **Google cost per search is unacceptable (Nick, Dec 2026).** Results cards load a Google photo and rating for every card shown (10 at a time, more on "Show more"). At Google's list prices that is about 2.7 cents a card (rating = Place Details Enterprise, $20 per 1,000; photo = $7 per 1,000), so about 25-30 cents per search once the free 1,000 a month runs out. Nowhere near realistic. Accepted only while the site is in friends-testing. Before any launch or promotion, cut it to a few cents per search or less: no Google ratings on result cards, Google photos on the top few cards at most, and course-supplied photos (free to store) as the real fix. Google content stays on the course page.
 
 ## Stack
@@ -61,6 +59,7 @@ API keys go in Vercel environment variables, never in the repo (the repo is publ
 - `data/phoenix-courses.json` / `.csv`: 147 Phoenix-area courses (137 non-private). Coordinates and prices are estimates and must be replaced with geocoded locations and real published rates. Booking system verified only for the City of Phoenix munis (TeeItUp, GolfNow's engine), Papago (Quick18) and GCU (foreUP); the rest are unknown. Some GolfNow facility IDs are filled in.
 - `data/capital-region-courses.csv`: 56 Capital Region courses (41 public) with booking systems and booking URLs mostly verified. Coordinates are town centres until `pipeline/osm_coords.py` runs.
 - `data/capital-region-rates.csv`: published rates and season dates, filled by hand from course websites. The only source of prices. Cards show one format: the price at the searched time, then a cart line ("+$20 cart", "Cart included", "Cart not posted"). `time_rates` holds prices that change during the day ("weekend 12:00 50; all 14:00 35"); blank means the course posts no start time, and nothing time-based is shown. `weekend_days` is "fri-sun" for courses whose weekend rate starts Friday.
+- `web/data/drive/<region>.json`: drive times on real roads, built by `pipeline/drive_times.py` from Geofabrik's OpenStreetMap extract (typical speeds, no live traffic). A region without a table shows no drive times.
 - Private clubs are excluded from search.
 
 ## Legacy site
