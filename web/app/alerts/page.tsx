@@ -44,7 +44,7 @@ function readStart(sp: Record<string, string | undefined>): NewAlert {
   if (sp.new === "opening") {
     const courseIds = (sp.c ?? "").split(",").filter((id) => getCourse(id)).slice(0, 10);
     const days = (sp.d ?? "6").split(",").map(Number).filter((d) => d >= 0 && d <= 6);
-    return { kind: "opening", input: { courseIds, days: days.length ? days : [6], from: n(sp.from, 6) * 60, to: n(sp.to, 20) * 60, players: n(sp.p, 2) } };
+    return { kind: "opening", input: { courseIds, days: days.length ? days : [6], ...(n(sp.from, 6) <= 6 && n(sp.to, 20) >= 20 ? { from: 8 * 60, to: 10 * 60 } : { from: n(sp.from, 6) * 60, to: n(sp.to, 20) * 60 }), players: n(sp.p, 2) } };
   }
   if (sp.new === "weekly") return { kind: "weekly", day: n(sp.day, 6), query: sp.q ?? "" };
   return null;

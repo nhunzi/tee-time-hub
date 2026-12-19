@@ -53,7 +53,7 @@ export default function AlertsHub({
     router.replace("/alerts", { scroll: false });
     router.refresh();
   };
-  const blankOpening: OpeningInput = start?.kind === "opening" ? start.input : { courseIds: [], days: [6], from: 7 * 60, to: 10 * 60, players: 2 };
+  const blankOpening: OpeningInput = start?.kind === "opening" ? start.input : { courseIds: [], days: [6], from: 8 * 60, to: 10 * 60, players: 2 };
 
   // Each kind gets its own section: what it does, the text you'd get, your alerts, a button.
   // A form opens inside its section, in place of the button (new) or the row (edit).

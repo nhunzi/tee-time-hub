@@ -6,6 +6,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { OpeningAlertForm, type Option } from "./AlertForms";
 
+// The alert's starting window. The page's "any time" (6am to 8pm) is too wide for an
+// alert, so it starts at 8 to 10am instead; a window narrowed on the page is kept.
+const ANY = { from: 6, to: 20 };
+const DEFAULT_WINDOW = { from: 8 * 60, to: 10 * 60 };
+function startWindow(from: number, to: number) {
+  return from <= ANY.from && to >= ANY.to ? DEFAULT_WINDOW : { from: from * 60, to: to * 60 };
+}
+
 type Props = {
   course: Option;
   nearby: Option[];
@@ -49,7 +57,7 @@ export default function WatchButton({ course, nearby, courses, watching, day, fr
       <OpeningAlertForm
         courses={courses}
         suggested={[course.id, ...nearby.map((n) => n.id)]}
-        initial={{ courseIds: [course.id], days: [day], from: from * 60, to: to * 60, players }}
+        initial={{ courseIds: [course.id], days: [day], ...startWindow(from, to), players }}
         onSaved={() => setSaved(true)}
         onCancel={() => setOpen(false)}
       />
