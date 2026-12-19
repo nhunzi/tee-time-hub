@@ -42,8 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COURSES = os.path.join(ROOT, "web", "data", "courses.json")
 CACHE = os.path.join(ROOT, "pipeline", ".cache")
 OUT_DIR = os.path.join(ROOT, "web", "data", "drive")
-# Overpass servers, tried in turn when one is busy.
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
+# The main Overpass server. (The public mirrors were returning errors in Dec 2026.)
+OVERPASS = ["https://overpass-api.de/api/interpreter"]
 
 # south, west, north, east: courses plus room around them for golfers driving in.
 BOXES = {"capital-region": (42.30, -74.70, 43.55, -73.15)}
@@ -82,7 +82,7 @@ def fetch_tile(s, w, n, e):
 way["highway"~"^({kinds})$"]["access"!~"private|no"]({s},{w},{n},{e});
 (._;>;);
 out body qt;"""
-    for attempt in range(6):
+    for attempt in range(10):
         try:
             req = urllib.request.Request(OVERPASS[attempt % len(OVERPASS)], data=urllib.parse.urlencode({"data": query}).encode(),
                                          headers={"User-Agent": "tee-time-hub-pipeline/1.0"})
@@ -93,8 +93,8 @@ out body qt;"""
             json.dump(data, open(path, "w"))
             return data
         except Exception as err:  # Overpass is busy now and then; wait and retry
-            print(f"  tile retry {attempt + 1}: {err}")
-            time.sleep(10 * (attempt + 1))
+            print(f"  tile retry {attempt + 1}: {str(err)[:80]}")
+            time.sleep(min(30 * (attempt + 1), 120))  # busy server: wait longer each time
     raise SystemExit("Overpass kept failing; try again later.")
 
 
