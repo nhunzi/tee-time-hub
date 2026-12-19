@@ -50,6 +50,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   const f = readFilters(params, (await cookies()).get(START_COOKIE)?.value);
   const { results, weatherLoaded, openCount, strip } = await search(f);
+  // Like a poker lobby: courses you can book at your time are ranked; full ones and closed ones
+  // are listed apart below, so they're easy to find but never take a spot in the ranking.
+  const isFull = (r: Result) => r.open && r.times != null && r.times.length === 0;
+  const bookable = results.filter((r) => r.open && !isFull(r));
+  const full = results.filter(isFull);
+  const closed = results.filter((r) => !r.open);
   const today = todayIn(f.region.timeZone);
   const w = rangeLabel(f.range);
   const query = filtersToQuery(f);
@@ -138,6 +144,13 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </details>
         <CloseOnOutside />
       </div>
+      {full.length > 0 && bookable.length > 0 && (
+        <p className="full-line">
+          <span className="full-k">Full at your time</span>{" "}
+          {full.slice(0, 3).map((r) => shortName(r.course.name)).join(", ")}
+          {full.length > 3 && ` +${full.length - 3}`} · <a href="#full">See them</a>
+        </p>
+      )}
 
       {strip.length >= 3 && (() => {
         const inW = strip.filter((h) => inWindows(h.hour, f.range));
@@ -192,8 +205,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
       ) : (
         <>
+          {bookable.length === 0 && full.length > 0 && (
+            <p className="empty">Every open course is full for your time. Try another time or day, or get a text if one opens.</p>
+          )}
           <ol className="rows">
-            {results.map((r, i) => (
+            {bookable.map((r, i) => (
               <Fragment key={r.course.id}>
                 {/* A labelled break where the photos stop, so a plain card isn't read as part of the photo above it. */}
                 {key && i === PHOTO_CARDS && <li className="rows-break" aria-hidden="true">More courses</li>}
@@ -201,7 +217,23 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               </Fragment>
             ))}
           </ol>
-          <ShowMoreRows total={results.length} first={FIRST} />
+          <ShowMoreRows total={bookable.length} first={FIRST} />
+          {full.length > 0 && (
+            <section className="lite" id="full">
+              <h2 className="lite-h">Full at your time <span>{full.length}</span></h2>
+              <ol className="lite-rows">
+                {full.map((r) => <LiteRow key={r.course.id} r={r} f={f} query={query} />)}
+              </ol>
+            </section>
+          )}
+          {closed.length > 0 && (
+            <section className="lite" id="closed">
+              <h2 className="lite-h">Closed for the season <span>{closed.length}</span></h2>
+              <ol className="lite-rows">
+                {closed.map((r) => <LiteRow key={r.course.id} r={r} f={f} query={query} />)}
+              </ol>
+            </section>
+          )}
           <AlertSignup
             day={weekday(f.date)}
             dayName={DAYS[weekday(f.date)]}
@@ -217,6 +249,36 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         {!weatherLoaded && openCount > 0 && ` No forecast for ${w.label.toLowerCase()} ${dayLabel(f.date, today).toLowerCase()}: the time may have passed, or it's beyond the 7-day forecast.`}
       </p>
     </>
+  );
+}
+
+// "Saratoga Spa State Park (Championship + Par 29)" -> "Saratoga Spa State Park"; "Van Patten Golf Club" -> "Van Patten".
+function shortName(name: string) {
+  return name.replace(/\s*\(.*\)$/, "").replace(/\s+(Golf Club|Golf Course|Country Club|Golf & CC|Golf Links)$/i, "");
+}
+
+// A compact row for courses you can't book at your time: no photo, no tee times.
+function LiteRow({ r, f, query }: { r: Result; f: Filters; query: string }) {
+  const c = r.course;
+  const p = r.price;
+  const off = !r.open ? offSeasonAction(c) : null;
+  return (
+    <li className="lite-row">
+      <div className="lite-main">
+        <Link className="lite-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
+        <div className="lite-meta">
+          {c.city}{r.drive != null && ` · ${r.drive} min`}{p.amount != null && ` · $${p.amount}`}
+          {!r.open && ` · ${opensText(c)}`}
+        </div>
+      </div>
+      {r.open ? (
+        <Link className="lite-act" href={`/course/${c.id}?${query}#watch`}>Text me if one opens</Link>
+      ) : off?.href ? (
+        <TrackedLink className="lite-act" href={off.href} newTab={off.kind !== "call"} tap={{ course: c.id, action: off.kind, page: "results", date: f.date, window: f.window, players: f.players }}>
+          {off.label}
+        </TrackedLink>
+      ) : null}
+    </li>
   );
 }
 
