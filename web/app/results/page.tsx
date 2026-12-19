@@ -18,6 +18,7 @@ import { cookies } from "next/headers";
 import CoursePhoto from "@/components/CoursePhoto";
 import { HourlyRow, SkyIcon, hourLabel } from "@/components/WeatherParts";
 import RoundPanel from "@/components/RoundPanel";
+import DayHoursToggle from "@/components/DayHoursToggle";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import ScrollCurrent from "@/components/ScrollCurrent";
@@ -71,6 +72,12 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const next = passed ? autoWhen(today, hour) : null;
 
   const area = typicalWeather(results);
+  // The weather in your hours near your start: the selected day tab shows its range.
+  const inW = strip.filter((h) => inWindows(h.hour, f.range));
+  const yourHours = inW.length ? inW : strip;
+  const yourRange = yourHours.length
+    ? { lo: Math.min(...yourHours.map((h) => h.temp)), hi: Math.max(...yourHours.map((h) => h.temp)) }
+    : null;
   return (
     <>
       <HidePast timeZone={f.region.timeZone} />
@@ -136,9 +143,17 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             {(() => {
               // The day's forecast near your start: the courses are close enough to share it.
               const day = days.find((x) => x.date === d);
+              // The selected day shows your hours' range, and a caret: tap it for the hours (phone).
+              const range = d === f.date && yourRange && strip.length >= 3 ? yourRange : null;
               return day && day.high != null ? (
                 <span className="day-wx">
-                  <SkyIcon sky={day.sky} rain={day.rain} size={16} /> {day.high}°
+                  {range ? (
+                    <SkyIcon sky={yourHours[Math.floor(yourHours.length / 2)].sky} rain={Math.max(...yourHours.map((h) => h.rain))} size={16} />
+                  ) : (
+                    <SkyIcon sky={day.sky} rain={day.rain} size={16} />
+                  )}{" "}
+                  {range ? (range.lo === range.hi ? `${range.hi}°` : `${range.lo}–${range.hi}°`) : `${day.high}°`}
+                  {range && <i className="dh-caret" aria-hidden="true" />}
                 </span>
               ) : (
                 <span className="day-wx" aria-hidden="true">&nbsp;</span>
@@ -148,31 +163,17 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         ))}
       </nav>
       <ScrollCurrent selector='.tabs.days [aria-current="true"]' />
-      {strip.length >= 3 && (() => {
-        const inW = strip.filter((h) => inWindows(h.hour, f.range));
-        const hs = inW.length ? inW : strip;
-        const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
-        const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
-        const sky = hs[Math.floor(hs.length / 2)].sky;
-        return (
-        <details className="day-hours">
-          <summary>
-            <SkyIcon sky={sky} rain={rain} size={18} />
-            <span>
-              <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b> at your time ·{" "}
-              {rain >= 20 ? <span className="dh-wet">{rain}% rain</span> : wind >= 13 ? `wind ${wind} mph` : "dry"}
-            </span>
-            <span className="dh-more">Hourly</span>
-          </summary>
+      {strip.length >= 3 && (
+        <div className="day-hours" id="day-hours">
           <HourlyRow
             hours={strip}
             windows={f.range}
             night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
             sunset={sun ? { after: sunHour(sun.sunset, f.region.timeZone), label: clockIn(sun.sunset, f.region.timeZone) } : undefined}
           />
-        </details>
-        );
-      })()}
+        </div>
+      )}
+      <DayHoursToggle />
       {next && (
         <p className="passed">
           Tee times for today in those hours have passed.{" "}

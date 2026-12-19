@@ -1296,3 +1296,10 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .day-hours .dh-more::after { content: ""; width: 7px; height: 7px; border: solid var(--green); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
 .day-hours[open] .dh-more::after { transform: rotate(-135deg) translateY(-1px); }
 .rmain .tabs.days { margin-bottom: 0; }
+
+/* Phone: the hourly row is folded into the selected day tab (tap it again to open). */
+.day-hours { display: none; border-bottom: 1px solid var(--rule); margin: 0; }
+.day-hours.open { display: block; }
+.tabs.days .dh-caret { display: inline-block; width: 6px; height: 6px; border: solid var(--green); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); margin-left: 5px; transition: transform .15s; }
+.tabs.days a.open .dh-caret { transform: rotate(-135deg) translateY(-1px); }
+@media (min-width: 960px) { .tabs.days .dh-caret { display: none; } .day-hours, .day-hours.open { display: none; } }
