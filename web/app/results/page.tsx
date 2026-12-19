@@ -6,13 +6,15 @@ import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, layoutLabel, offSeasonAction, opensText, cartText, minuteLabel } from "@/lib/courses";
 import { addDays, autoWhen, dayLabel, hourIn, rangeLabel, todayIn, weekday } from "@/lib/dates";
-import { filtersToQuery, readFilters, search, type Filters, type Result, type Sort } from "@/lib/search";
+import { filtersToQuery, readFilters, search, START_COOKIE, type Filters, type Result, type Sort } from "@/lib/search";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import CloseOnOutside from "@/components/CloseOnOutside";
 import ShowMoreRows from "@/components/ShowMoreRows";
 import AlertSignup from "@/components/AlertSignup";
 import { DAYS, sendDay } from "@/lib/alerts";
 import TimeChips, { chipsThatFit } from "@/components/TimeChips";
+import StartPicker from "@/components/StartPicker";
+import { cookies } from "next/headers";
 import CoursePhoto from "@/components/CoursePhoto";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
@@ -46,14 +48,15 @@ const SORT_LABEL = Object.fromEntries(SORTS.flatMap((g) => g.items.map((i) => [i
 
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const f = readFilters(params);
+  const f = readFilters(params, (await cookies()).get(START_COOKIE)?.value);
   const { results, weatherLoaded, openCount, strip } = await search(f);
   const today = todayIn(f.region.timeZone);
   const w = rangeLabel(f.range);
   const query = filtersToQuery(f);
   const hasSheets = sampleTeeTimesOn();
   const key = googleKey();
-  const sun = sunTimes(f.date, f.origin.lat, f.origin.lng);
+  const place = f.origin ?? f.region.centre;
+  const sun = sunTimes(f.date, place.lat, place.lng);
   // Searching today for a time that's already over (e.g. "Morning" at 10am): say so and offer what's next.
   const hour = hourIn(f.region.timeZone);
   const passed = f.date === today && hour >= f.range.to - 0.25;
@@ -69,7 +72,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <span className="searchbar-text">
           <b>{dayLabel(f.date, today)} · {w.label}</b>
           <span>
-            {f.players} player{f.players > 1 ? "s" : ""} · from {f.origin.label}
+            {f.players} player{f.players > 1 ? "s" : ""}{f.origin && ` · from ${f.origin.label}`}
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
@@ -158,7 +161,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               windows={f.range}
               night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
             />
-            <p className="wx-place">Near {f.origin.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
+            <p className="wx-place">Near {f.origin?.label ?? f.region.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
           </details>
         );
       })()}
@@ -170,6 +173,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         </div>
       )}
 
+      {!f.origin && (
+        <p className="start-line">
+          <StartPicker towns={f.region.origins} label="Add drive times" />
+        </p>
+      )}
       {results.length === 0 ? (
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
       ) : (
@@ -236,7 +244,7 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
         {/* Every listed course is public, so access is only said when it isn't plain "Public". */}
         <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}</div>
         <div className="row-facts">
-          <span>{r.drive} min drive</span>
+          {r.drive != null && <span>{r.drive} min drive</span>}
           {lv && <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span>}
           {r.open && reason && <span className="row-reason">{reason}</span>}
           {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}

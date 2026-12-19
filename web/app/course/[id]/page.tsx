@@ -22,8 +22,11 @@ import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSampleP
 import { clock, weatherClass } from "@/components/TimeChips";
 import { rangeText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
-import { estimateDriveMinutes, getRegion, milesBetween } from "@/lib/regions";
-import { filtersToQuery, readFilters } from "@/lib/search";
+import { getRegion, milesBetween } from "@/lib/regions";
+import { driveMinutes } from "@/lib/drive";
+import StartPicker from "@/components/StartPicker";
+import { cookies } from "next/headers";
+import { filtersToQuery, readFilters, START_COOKIE } from "@/lib/search";
 import { getForecast } from "@/lib/weather";
 
 type Props = {
@@ -45,7 +48,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const found = getCourse((await params).id);
   if (!found) notFound();
   const c = withSamplePrice(found);
-  const f = readFilters({ ...(await searchParams), r: c.region });
+  const f = readFilters({ ...(await searchParams), r: c.region }, (await cookies()).get(START_COOKIE)?.value);
   const region = getRegion(c.region);
   const lv = difficulty(c)?.level;
   const today = todayIn(region.timeZone);
@@ -66,7 +69,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const sheet = hasSheet ? sampleSheet(c, f.date, today, nowMinuteIn(region.timeZone)) : [];
   const book = open ? bookAction(c) : offSeasonAction(c);
   const tap = (action: string) => ({ course: c.id, action, page: "course" as const, date: f.date, window: f.window, players: f.players });
-  const drive = estimateDriveMinutes(milesBetween(f.origin.lat, f.origin.lng, c.lat, c.lng));
+  // Real road minutes from the golfer's start; none when no start is set (never a guessed town).
+  const drive = f.origin ? driveMinutes(c.region, f.origin.lat, f.origin.lng).get(c.id) ?? null : null;
   const now = priceFor(c, f.date, f.range);
   const p = c.price;
   const query = filtersToQuery(f);
@@ -189,8 +193,16 @@ export default async function CoursePage({ params, searchParams }: Props) {
           <b>{now.amount != null ? `$${now.amount}` : "Rates not posted"}</b>
           {now.amount != null && <small> / player · {cartText(now.cart).toLowerCase()}{now.later && ` · $${now.later.amount} from ${minuteLabel(now.later.from)}`}</small>}
           <span className="dot">·</span>
-          <b>{drive}</b>
-          <small> min drive</small>
+          {drive != null ? (
+            <>
+              <b>{drive}</b>
+              <small> min drive{f.origin && f.origin.key !== "here" ? ` from ${f.origin.label}` : ""}</small>
+            </>
+          ) : f.origin ? (
+            <small>No drive time from your start</small>
+          ) : (
+            <StartPicker towns={region.origins} />
+          )}
           {!open && (
             <>
               <span className="dot">·</span>

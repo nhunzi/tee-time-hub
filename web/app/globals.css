@@ -1139,3 +1139,13 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
   .row-foot .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; }
 }
 .rates b.rates-text { font-size: 17px; }
+
+/* "Drive time: use my location or pick a town", when no start is set. */
+.start-picker { font-size: 14px; color: var(--muted); }
+.start-picker .start-label { color: var(--ink); font-weight: 600; }
+.start-picker .linkish { font: inherit; color: var(--green); font-weight: 600; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+.start-picker select { font: inherit; color: var(--green); font-weight: 600; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0 2px; }
+.start-picker .start-note { display: block; margin-top: 4px; }
+.start-line { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+.c-facts .start-picker { display: block; margin-top: 4px; }
+.start-picker select { border-radius: 0; -webkit-appearance: none; appearance: none; }

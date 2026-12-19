@@ -52,7 +52,7 @@ export function describe(query: string): string {
   if (f.maxPrice) parts.push(`under $${f.maxPrice}`);
   if (f.holes) parts.push(`${f.holes} holes`);
   if (f.maxDrive) parts.push(`within ${f.maxDrive} min`);
-  parts.push(`from ${f.origin.label}`);
+  if (f.origin) parts.push(`from ${f.origin.label}`);
   return parts.join(" · ");
 }
 
@@ -85,7 +85,7 @@ const monthDay = (date: string) => longDayLabel(date).replace(/^\w+, (\w{3})\w* 
 export function digestText(d: Digest, t: { slug: string; query: string }, site: string): string {
   const f = readFilters(Object.fromEntries(new URLSearchParams(t.query)));
   const head = `518 Tee Times: ${SHORT_DAYS[weekday(d.date)]} ${monthDay(d.date)}, ${f.players} player${f.players > 1 ? "s" : ""}`;
-  const lines = d.picks.map((r, i) => `${i + 1}. ${shortName(r.course.name)}${r.price.amount != null ? ` $${r.price.amount}` : ""}, ${r.drive} min`);
+  const lines = d.picks.map((r, i) => `${i + 1}. ${shortName(r.course.name)}${r.price.amount != null ? ` $${r.price.amount}` : ""}${r.drive != null ? `, ${r.drive} min` : ""}`);
   const w = d.picks[0]?.weather;
   const wx = w ? `${w.temp}F${w.rain >= 30 ? `, ${w.rain}% rain` : w.wind >= 13 ? `, wind ${w.wind}mph` : ", dry"}. ` : "";
   return [head, ...lines, `${wx}All ${d.openCount}: ${bareSite(site)}/p/${t.slug}`, "Reply STOP to end"].join("\n");

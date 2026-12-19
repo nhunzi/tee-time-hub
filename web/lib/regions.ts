@@ -10,7 +10,6 @@ export type Region = {
   timeZone: string;
   centre: { lat: number; lng: number };
   origins: Origin[];
-  defaultOrigin: string; // key of the town searches start from
 };
 
 export const REGIONS: Region[] = [
@@ -19,7 +18,6 @@ export const REGIONS: Region[] = [
     label: "Capital Region, NY",
     timeZone: "America/New_York",
     centre: { lat: 42.8, lng: -73.85 },
-    defaultOrigin: "saratoga-springs",
     origins: [
       { key: "albany", label: "Albany", lat: 42.6526, lng: -73.7562 },
       { key: "schenectady", label: "Schenectady", lat: 42.8142, lng: -73.9396 },
@@ -48,15 +46,4 @@ export function milesBetween(aLat: number, aLng: number, bLat: number, bLng: num
     Math.sin(((bLat - aLat) * p) / 2) ** 2 +
     Math.cos(aLat * p) * Math.cos(bLat * p) * Math.sin(((bLng - aLng) * p) / 2) ** 2;
   return 7918 * Math.asin(Math.sqrt(h));
-}
-
-// Drive time estimate until a routing API is connected: straight-line miles,
-// times 1.3 for real roads, at 38 mph average, plus 4 minutes to get going.
-export function estimateDriveMinutes(miles: number): number {
-  return Math.round(((miles * 1.3) / 38) * 60 + 4);
-}
-
-// The town a search starts from when none is chosen.
-export function defaultOrigin(region: Region): Origin {
-  return region.origins.find((o) => o.key === region.defaultOrigin) ?? region.origins[0];
 }

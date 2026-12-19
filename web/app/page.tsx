@@ -2,16 +2,17 @@ import SearchForm, { type FormState } from "@/components/SearchForm";
 import { coursesIn } from "@/lib/courses";
 import { todayIn } from "@/lib/dates";
 import { REGIONS } from "@/lib/regions";
-import { readFilters } from "@/lib/search";
+import { readFilters, START_COOKIE } from "@/lib/search";
+import { cookies } from "next/headers";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const f = readFilters(await searchParams);
+  const f = readFilters(await searchParams, (await cookies()).get(START_COOKIE)?.value);
   const todays = Object.fromEntries(REGIONS.map((r) => [r.key, todayIn(r.timeZone)]));
   const initial: FormState = {
     region: f.region.key,
-    origin: f.origin.key,
-    lat: f.origin.key === "here" ? f.origin.lat : null,
-    lng: f.origin.key === "here" ? f.origin.lng : null,
+    origin: f.origin?.key ?? "",
+    lat: f.origin?.key === "here" ? f.origin.lat : null,
+    lng: f.origin?.key === "here" ? f.origin.lng : null,
     date: f.date,
     range: f.range,
     players: f.players,

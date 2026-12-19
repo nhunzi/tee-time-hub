@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { addDays, dayLabel, monthsOf, rangeLabel, ANY_TIME, type Range } from "@/lib/dates";
 import RangeSlider from "./RangeSlider";
 import { RECENT_KEY } from "./RememberCourse";
-import { defaultOrigin, estimateDriveMinutes, milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
+import { milesBetween, nearestRegion, REGIONS } from "@/lib/regions";
+import { saveStart } from "./startCookie";
 import type { Parsed } from "@/lib/parse";
 
 export type FormState = {
   region: string;
-  origin: string; // origin key, or "here"
+  origin: string; // town key, "here" (lat/lng), or "" when no start is chosen yet
   lat: number | null;
   lng: number | null;
   date: string;
@@ -145,17 +146,20 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     setUnderstood((u) => u.filter((c) => c.key !== key));
   }
 
-  function useMyLocation() {
-    if (!navigator.geolocation) return setNote("This browser can't share your location.");
+  // Drive times start from here. `then` runs the search once the location is known.
+  function useMyLocation(then?: (s: FormState) => void) {
+    if (!navigator.geolocation) return setNote("This browser can't share your location. Pick a town instead.");
     setNote("Finding you…");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude: lat, longitude: lng } = pos.coords;
         const r = nearestRegion(lat, lng);
-        set({ origin: "here", lat, lng, region: r.key, date: todays[r.key] });
-        setNote(`Using your location (${r.label}).`);
+        const next = { ...f, origin: "here", lat, lng, region: r.key, date: r.key === f.region ? f.date : todays[r.key] };
+        setF(next);
+        setNote("");
+        then?.(next);
       },
-      () => setNote("Couldn't get your location. Pick a starting point instead.")
+      () => setNote("No location shared. Pick a town to see drive times from there.")
     );
   }
 
@@ -165,23 +169,21 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     ? courses.filter((c) => words.every((w) => norm(`${c.name} ${c.city}`).includes(w))).slice(0, 5)
     : [];
 
-  // Empty box, tapped: suggest recently viewed courses, or else the closest ones.
+  // Empty box, tapped: suggest recently viewed courses, then the nearest ones to the start
+  // (ordered by distance; the town is shown, not a drive time, which needs the road table).
+  const town = region.origins.find((o) => o.key === f.origin);
   const start =
-    f.origin === "here" && f.lat != null && f.lng != null
-      ? { lat: f.lat, lng: f.lng, label: "you" }
-      : (() => {
-          const o = region.origins.find((o) => o.key === f.origin) ?? defaultOrigin(region);
-          return { lat: o.lat, lng: o.lng, label: o.label };
-        })();
-  const driveTo = (c: CourseItem) => estimateDriveMinutes(milesBetween(start.lat, start.lng, c.lat, c.lng));
+    f.origin === "here" && f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng, label: "you" } : town ? { lat: town.lat, lng: town.lng, label: town.label } : null;
   const recentCourses = recent.map((id) => courses.find((c) => c.id === id)).filter((c): c is CourseItem => !!c).slice(0, 3);
-  const closest = [...courses]
-    .filter((c) => !recentCourses.includes(c))
-    .sort((a, b) => driveTo(a) - driveTo(b))
-    .slice(0, 5 - recentCourses.length);
+  const closest = start
+    ? [...courses]
+        .filter((c) => !recentCourses.includes(c))
+        .sort((a, b) => milesBetween(start.lat, start.lng, a.lat, a.lng) - milesBetween(start.lat, start.lng, b.lat, b.lng))
+        .slice(0, 5 - recentCourses.length)
+    : [];
   const groups = [
     { title: "Recently viewed", list: recentCourses },
-    { title: `Closest to ${start.label}`, list: closest },
+    { title: `Near ${start?.label ?? ""}`, list: closest },
   ].filter((g) => g.list.length);
   const showSuggestions = focused && !words.length && groups.length > 0;
 
@@ -191,7 +193,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     if (f.origin === "here" && f.lat != null && f.lng != null) {
       q.set("lat", f.lat.toFixed(3));
       q.set("lng", f.lng.toFixed(3));
-    } else q.set("o", f.origin);
+    } else if (f.origin) q.set("o", f.origin);
     if (f.maxPrice) q.set("max", String(f.maxPrice));
     if (f.holes) q.set("h", String(f.holes));
     if (f.maxDrive) q.set("drive", String(f.maxDrive));
@@ -200,13 +202,21 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
     return q.toString();
   }
 
+  function go(s: FormState) {
+    try {
+      localStorage.setItem("518-search", JSON.stringify({ region: s.region, origin: s.origin === "here" ? null : s.origin, players: s.players }));
+    } catch {}
+    saveStart(s.origin === "here" && s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : s.origin || null);
+    setGoing(true);
+    router.push("/results?" + query(s));
+  }
+
+  // No start chosen yet: ask for the phone's location first, then search. If they say no,
+  // the note asks them to pick a town. Drive times never start from a guessed town.
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    try {
-      localStorage.setItem("518-search", JSON.stringify({ region: f.region, origin: f.origin === "here" ? null : f.origin, players: f.players }));
-    } catch {}
-    setGoing(true);
-    router.push("/results?" + query());
+    if (!f.origin) return useMyLocation(go);
+    go(f);
   }
 
   return (
@@ -237,7 +247,7 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
               ...g.list.map((c) => (
                 <li key={c.id}>
                   <Link href={`/course/${c.id}?${query()}`}>
-                    <b>{c.name}</b> <span>{driveTo(c)} min</span>
+                    <b>{c.name}</b> <span>{c.city}</span>
                   </Link>
                 </li>
               )),
@@ -272,14 +282,17 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
           <div className="loc">
             <select
               id="from"
-              value={f.origin === "here" ? "here" : `${f.region}|${f.origin}`}
+              value={f.origin === "here" ? "here" : f.origin ? `${f.region}|${f.origin}` : ""}
               onChange={(e) => {
-                if (e.target.value === "here") return;
+                if (e.target.value === "here" || !e.target.value) return;
+                if (e.target.value === "locate") return useMyLocation();
                 const [r, o] = e.target.value.split("|");
                 set({ region: r, origin: o, lat: null, lng: null, date: r === f.region ? f.date : todays[r] });
               }}
             >
+              {!f.origin && <option value="">Your location</option>}
               {f.origin === "here" && <option value="here">My location</option>}
+              {f.origin !== "here" && <option value="locate">Use my location</option>}
               {REGIONS.map((r) => (
                 <optgroup key={r.key} label={r.label}>
                   {r.origins.map((o) => (
@@ -288,7 +301,9 @@ export default function SearchForm({ initial, todays, courses = [] }: { initial:
                 </optgroup>
               ))}
             </select>
-            <button type="button" className="linkish" onClick={useMyLocation}>Use my location</button>
+            {f.origin !== "" && f.origin !== "here" && (
+              <button type="button" className="linkish" onClick={() => useMyLocation()}>Use my location</button>
+            )}
           </div>
         </div>
 

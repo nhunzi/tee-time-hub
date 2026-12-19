@@ -4,7 +4,8 @@ import { bookAction, coursesIn, priceFor, type Course } from "./courses.ts";
 import type { TeeTime } from "./providers.ts";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "./sampleTeeTimes.ts";
 import { addDays, inWindows, readRange, rangeWindows, todayIn, type Range, type TimeWindow, autoWhen, hourIn, ANY_TIME } from "./dates.ts";
-import { defaultOrigin, estimateDriveMinutes, getRegion, milesBetween, type Origin, type Region } from "./regions.ts";
+import { getRegion, type Origin, type Region } from "./regions.ts";
+import { driveMinutes } from "./drive.ts";
 import { difficulty } from "./difficulty.ts";
 import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
 
@@ -13,7 +14,7 @@ const SORT_KEYS: Sort[] = ["recommended", "price", "distance", "earliest"];
 
 export type Filters = {
   region: Region;
-  origin: Origin;
+  origin: Origin | null; // where drive times start; null = not set, so no drive times
   date: string;
   range: Range; // tee time hours, e.g. 2pm to 6pm
   window: TimeWindow; // first window the range touches (for tap counts)
@@ -40,14 +41,26 @@ function num(v: string | undefined): number | null {
   return v && Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function readFilters(p: Params): Filters {
+// The start saved on this device (the "start" cookie, set by the search form and the
+// start picker): "o:<town key>" or "ll:<lat>,<lng>". Used when the URL doesn't say.
+export const START_COOKIE = "start";
+function savedStart(region: Region, saved: string | null | undefined): Origin | null {
+  if (!saved) return null;
+  if (saved.startsWith("o:")) return region.origins.find((o) => o.key === saved.slice(2)) ?? null;
+  const m = saved.match(/^ll:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+  return m ? { key: "here", label: "your location", lat: Number(m[1]), lng: Number(m[2]) } : null;
+}
+
+// Where drive times start: the URL first (a search carries it), else the start saved on
+// this device, else none. Never a made-up default.
+export function readFilters(p: Params, saved?: string | null): Filters {
   const region = getRegion(one(p, "r"));
   const lat = num(one(p, "lat"));
   const lng = Number(one(p, "lng"));
-  const origin: Origin =
+  const origin: Origin | null =
     lat && Number.isFinite(lng) && one(p, "lng")
       ? { key: "here", label: "your location", lat, lng }
-      : region.origins.find((o) => o.key === one(p, "o")) ?? defaultOrigin(region);
+      : region.origins.find((o) => o.key === one(p, "o")) ?? savedStart(region, saved);
   const today = todayIn(region.timeZone);
   const d = one(p, "d");
   const auto = autoWhen(today, hourIn(region.timeZone));
@@ -78,9 +91,9 @@ export function readFilters(p: Params): Filters {
 export function filtersToQuery(f: Filters, change: Partial<Record<string, string | null>> = {}): string {
   const q: Record<string, string | null> = {
     r: f.region.key,
-    o: f.origin.key === "here" ? null : f.origin.key,
-    lat: f.origin.key === "here" ? f.origin.lat.toFixed(3) : null,
-    lng: f.origin.key === "here" ? f.origin.lng.toFixed(3) : null,
+    o: f.origin && f.origin.key !== "here" ? f.origin.key : null,
+    lat: f.origin?.key === "here" ? f.origin.lat.toFixed(3) : null,
+    lng: f.origin?.key === "here" ? f.origin.lng.toFixed(3) : null,
     d: f.date,
     t: `${f.range.from}-${f.range.to}`,
     p: String(f.players),
@@ -107,8 +120,7 @@ function levelOk(c: Course, want: Filters["level"]): boolean {
 export type Result = {
   course: Course;
   open: boolean; // in season on the searched date
-  miles: number;
-  drive: number;
+  drive: number | null; // minutes by road; null when no start is set or no route
   price: ReturnType<typeof priceFor>;
   weather: WindowWeather | null;
   hours: Hour[]; // forecast hours for the searched day at this course
@@ -130,7 +142,8 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean, be
   const status = r.course.status === "check" ? 60 : 0;
   const full = r.times && r.times.length === 0 ? 80 : 0;
   const weather = Math.min(15, (weatherPenalty(r.weather) - bestWeather) * 0.5);
-  return price + r.drive + weather + booking + short + status + full;
+  // No start set: everyone's drive counts the same, so price and the rest decide.
+  return price + (r.drive ?? 0) + weather + booking + short + status + full;
 }
 
 export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[] }> {
@@ -138,20 +151,20 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
   const samples = sampleTeeTimesOn();
+  const drives = f.origin ? driveMinutes(f.region.key, f.origin.lat, f.origin.lng) : new Map<string, number | null>();
   let rows: Result[] = all.map((course) => {
-    const miles = milesBetween(f.origin.lat, f.origin.lng, course.lat, course.lng);
     const open = openForSamples(course, f.date);
     const sheet = samples && open && course.bookingMethod === "online" && course.bookingUrl ? sampleSheet(course, f.date, today, nowMinute) : null;
     const times = sheet?.filter((t) => {
       const hour = Number(t.start.slice(11, 13));
       return inWindows(hour, f.range) && t.players >= f.players;
     }) ?? null;
-    return { course, open, miles, drive: estimateDriveMinutes(miles), price: priceFor(course, f.date, f.range), weather: null, hours: [], times, reason: "" };
+    return { course, open, drive: f.origin ? drives.get(course.id) ?? null : null, price: priceFor(course, f.date, f.range), weather: null, hours: [], times, reason: "" };
   });
   rows = rows.filter(
     (r) =>
       (!f.holes || (f.holes === 9 ? r.course.holes === 9 : r.course.holes >= 18)) &&
-      (!f.maxDrive || r.drive <= f.maxDrive) &&
+      (!f.maxDrive || r.drive == null || r.drive <= f.maxDrive) &&
       levelOk(r.course, f.level) &&
       (!f.maxPrice || r.price.best == null || r.price.best <= f.maxPrice)
   );
@@ -168,7 +181,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   }
   const forecasts = new Map<string, Awaited<ReturnType<typeof getForecast>>>();
   const [originForecast] = await Promise.all([
-    getForecast(f.origin.lat, f.origin.lng),
+    getForecast(f.origin?.lat ?? f.region.centre.lat, f.origin?.lng ?? f.region.centre.lng),
     ...[...cells].map(async ([k, p]) => forecasts.set(k, await p)),
   ]);
   for (const r of rows) {
@@ -186,9 +199,9 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   const by: Record<Sort, (a: Result, b: Result) => number> = {
     recommended: (a, b) => recommendedCost(a, typical, f.holes === 9, bestWeather) - recommendedCost(b, typical, f.holes === 9, bestWeather),
     // Lowest price uses the card's headline: the price at the start of your hours.
-    price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || a.drive - b.drive,
-    distance: (a, b) => a.drive - b.drive,
-    earliest: (a, b) => firstTime(a).localeCompare(firstTime(b)) || a.drive - b.drive,
+    price: (a, b) => (a.price.amount ?? 9999) - (b.price.amount ?? 9999) || (a.drive ?? 999) - (b.drive ?? 999),
+    distance: (a, b) => (a.drive ?? 999) - (b.drive ?? 999),
+    earliest: (a, b) => firstTime(a).localeCompare(firstTime(b)) || (a.drive ?? 999) - (b.drive ?? 999),
   };
   rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);

@@ -7,3 +7,4 @@ __pycache__/
 
 # Reddit research output (content must not be committed)
 research/reddit/
+pipeline/.cache/
