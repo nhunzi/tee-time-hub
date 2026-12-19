@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import PhoneSignIn from "./PhoneSignIn";
+import { SampleText } from "./AlertExplain";
 import { useSignedIn } from "./useSignedIn";
 
 export default function AlertSignup({ day, dayName, sendName, query, offSeason }: { day: number; dayName: string; sendName: string; query: string; offSeason: boolean }) {
@@ -40,8 +41,9 @@ export default function AlertSignup({ day, dayName, sendName, query, offSeason }
     <div className="alert-box">
       <b>Play most {dayName}s?</b>
       <p>
-        Get a text every {sendName} evening with the 3 best places to play for this search.{offSeason && " Starts when courses open."}
+        Get <b>weekly picks</b>: every {sendName} evening, a text with the 3 best places to play for this search.{offSeason && " Starts when courses open."}
       </p>
+      <SampleText kind="picks" day={dayName.slice(0, 3)} />
       {asking ? (
         <PhoneSignIn button="Text me" onDone={save} />
       ) : (

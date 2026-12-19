@@ -7,6 +7,7 @@ import { coursesIn, getCourse } from "@/lib/courses";
 import { getRegion } from "@/lib/regions";
 import { courseName } from "@/lib/courseName";
 import AlertsHub, { type NewAlert } from "@/components/AlertsHub";
+import { KINDS, KindIntro } from "@/components/AlertExplain";
 import { prettyPhone, smsTestMode, testOutbox } from "@/lib/sms";
 import { sampleTeeTimesOn } from "@/lib/sampleTeeTimes";
 import { SignInHere, SimulateOpening } from "@/components/AlertsClient";
@@ -56,8 +57,17 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<R
     return (
       <div className="prose alerts-page">
         <h1>Alerts</h1>
-        <p>Two kinds of texts: an <b>opening alert</b> the moment a tee time opens at the courses you pick, and <b>weekly picks</b> with the best places to play on the day you play.</p>
-        <p className="muted">Sign in with your mobile number. No password: we text you a code.</p>
+        <p className="al-lede">Texts that help you get a tee time. Two kinds:</p>
+        <section className="al-kind-sec">
+          <h2>{KINDS.watch.name}</h2>
+          <KindIntro kind="watch" />
+        </section>
+        <section className="al-kind-sec">
+          <h2>{KINDS.picks.name}</h2>
+          <KindIntro kind="picks" />
+        </section>
+        <h2 className="al-signin-h">Sign in to set one up</h2>
+        <p className="muted">Your mobile number is your account. No password: we text you a code.</p>
         <SignInHere />
       </div>
     );
@@ -73,6 +83,7 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<R
   return (
     <div className="alerts-page">
       <h1>Alerts</h1>
+      <p className="al-lede">Texts that help you get a tee time.</p>
 
       <AlertsHub
         watches={watches.map((w) => ({

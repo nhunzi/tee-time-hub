@@ -69,9 +69,9 @@ export default function WatchButton({ course, nearby, courses, watching, day, fr
   } else {
     body = (
       <div className="watch-bar">
-        <span>Time you want isn&apos;t here? We&apos;ll text you the moment one opens.</span>
+        <span>Time you want isn&apos;t here? Get a <b>tee time alert</b>: we text you the second one opens.</span>
         <button type="button" className="btn alt watch-open" onClick={() => setOpen(true)}>
-          Set an alert
+          Watch a tee time
         </button>
       </div>
     );

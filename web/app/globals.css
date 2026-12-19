@@ -1389,3 +1389,18 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .cpick-pop .cpick-list { margin-top: 8px; max-height: 300px; overscroll-behavior: contain; }
 .cpick-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .cpick-foot .btn { padding: 7px 18px; font-size: 14px; width: auto; }
+
+/* Alerts page: each kind in its own section, with what it does and the text you'd get. */
+.al-lede { color: var(--muted); font-size: 17px; margin: 4px 0 0; }
+.al-kind-sec { margin-top: 22px; padding: 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card, #fff); }
+.alerts-page .al-kind-sec h2 { font: 600 22px/1.2 var(--serif), Georgia, serif; text-transform: none; letter-spacing: -0.01em; border: 0; padding: 0; margin: 0; }
+.al-promise { margin: 6px 0 0; font-size: 16px; color: var(--ink); }
+.al-sample { margin: 12px 0 0; }
+.al-sample .sms-preview { margin: 0; font-size: 15px; }
+.al-sample figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.al-kind-sec .al-list { margin-top: 14px; }
+.al-kind-sec .al-cta { margin-top: 14px; width: auto; }
+.al-kind-sec > .alert-box { margin-top: 14px; }
+.alerts-page h2.al-signin-h { font: 600 20px/1.2 var(--serif), Georgia, serif; text-transform: none; letter-spacing: -0.01em; border: 0; padding: 0; margin: 28px 0 4px; }
+.alert-box .al-sample { margin-top: 10px; }
+.al-sample .sms-preview { max-width: 340px; }
