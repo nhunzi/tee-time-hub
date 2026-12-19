@@ -126,6 +126,16 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             })}
           </div>
         </details>
+        <details className="howsort" data-dismiss>
+          <summary>How we sort</summary>
+          <div className="howsort-pop">
+            <p>
+              <b>Recommended</b> adds the price at your time to your drive: a dollar and a minute count the same.
+              Bad weather moves a course down a little, and so does booking by phone only or a course that may be closed.
+            </p>
+            <p>Courses can&apos;t pay to move up.</p>
+          </div>
+        </details>
         <CloseOnOutside />
       </div>
 
