@@ -16,7 +16,8 @@ import TimeChips, { chipsThatFit } from "@/components/TimeChips";
 import StartPicker from "@/components/StartPicker";
 import { cookies } from "next/headers";
 import CoursePhoto from "@/components/CoursePhoto";
-import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
+import { HourlyRow, SkyIcon, hourLabel } from "@/components/WeatherParts";
+import RoundPanel from "@/components/RoundPanel";
 import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import ScrollCurrent from "@/components/ScrollCurrent";
@@ -54,7 +55,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   // are listed apart below, so they're easy to find but never take a spot in the ranking.
   const isFull = (r: Result) => r.open && r.times != null && r.times.length === 0;
   const full = results.filter(isFull);
-  const ranked = results.filter((r) => r.open && (f.full || !isFull(r)));
+  const open = results.filter((r) => r.open && !isFull(r));
+  const ranked = f.full ? full : open;
   const closed = results.filter((r) => !r.open);
   const today = todayIn(f.region.timeZone);
   const w = rangeLabel(f.range);
@@ -73,22 +75,59 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     <>
       <HidePast timeZone={f.region.timeZone} />
       <ScrollHours />
-      {/* The whole search as one tappable bar: tap to change anything. */}
-      <Link href={`/?${query}`} className="searchbar">
-        <span className="searchbar-text">
+      <div className="rgrid">
+      {/* Desktop: the search, editable in place, and the day's weather hour by hour. */}
+      <aside className="rside">
+        <section className="panel">
+          <h2>Your round</h2>
+          <RoundPanel
+            query={query}
+            origins={f.region.origins.map((o) => ({ key: o.key, label: o.label }))}
+            origin={f.origin?.key ?? null}
+            range={f.range}
+            players={f.players}
+            holes={f.holes}
+            maxPrice={f.maxPrice}
+            maxDrive={f.maxDrive}
+          />
+        </section>
+        {strip.length >= 3 && (
+          <section className="panel">
+            <h2>Weather <span>near {f.origin?.label ?? f.region.label}</span></h2>
+            <ul className="vhours">
+              {strip.map((h) => (
+                <Fragment key={h.hour}>
+                  <li className={inWindows(h.hour, f.range) ? "in" : ""}>
+                    <span>{hourLabel(h.hour)}</span>
+                    <SkyIcon sky={h.sky} rain={h.rain} size={18} night={sun ? h.hour < sunHour(sun.sunrise, f.region.timeZone) || h.hour > sunHour(sun.sunset, f.region.timeZone) : false} />
+                    <b>{h.temp}°</b>
+                    <small>{h.rain >= 20 ? `${h.rain}% rain` : h.wind >= 13 ? `${h.wind} mph` : ""}</small>
+                  </li>
+                  {sun && h.hour === sunHour(sun.sunset, f.region.timeZone) && (
+                    <li className="vsun"><span>Sunset {clockIn(sun.sunset, f.region.timeZone)}</span><i /></li>
+                  )}
+                </Fragment>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+      <div className="rmain">
+      {/* Phone: the search in one line, with a clear button to change it. */}
+      <div className="sum">
+        <div>
           <b>{dayLabel(f.date, today)} · {w.label}</b>
           <span>
-            {f.players} player{f.players > 1 ? "s" : ""}{f.origin && ` · from ${f.origin.label}`}
+            {f.players} player{f.players > 1 ? "s" : ""}{f.origin && ` · ${f.origin.label}`}
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
             {f.level === "easy" ? " · beginner-friendly" : f.level === "hard" ? " · challenging" : ""}
             {f.dry ? " · dry" : ""}
-            {f.avail ? " · times open" : ""}
           </span>
-        </span>
-        <span className="searchbar-edit">Edit</span>
-      </Link>
+        </div>
+        <Link href={`/?${query}`} className="sum-change">Change</Link>
+      </div>
 
       {/* Switch day or time without going back. */}
       <nav className="tabs days" aria-label="Day">
@@ -116,8 +155,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             hours={strip}
             windows={f.range}
             night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
+            sunset={sun ? { after: sunHour(sun.sunset, f.region.timeZone), label: clockIn(sun.sunset, f.region.timeZone) } : undefined}
           />
-          {sun && <p className="day-hours-sun">Near {f.origin?.label ?? f.region.label} · Sunset {clockIn(sun.sunset, f.region.timeZone)}</p>}
         </div>
       )}
       {next && (
@@ -130,6 +169,16 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       )}
 
       <div className="bar">
+        {hasSheets && (
+          <nav className="lobby" aria-label="Open or full">
+            <Link href={`/results?${filtersToQuery(f, { full: null })}`} aria-current={!f.full} scroll={false}>
+              Open times <span>{open.length}</span>
+            </Link>
+            <Link href={`/results?${filtersToQuery(f, { full: "1" })}`} aria-current={f.full} scroll={false}>
+              Full <span>{full.length}</span>
+            </Link>
+          </nav>
+        )}
         <details className="sortmenu" data-dismiss>
           <summary>
             <span className="sortmenu-k">Sort</span> <b>{SORT_LABEL[f.sort]}</b>
@@ -158,16 +207,6 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             </p>
           </div>
         </details>
-        {hasSheets && full.length === 0 && (
-          <span className="fulltoggle off" title="No course is full at your time">
-            <i aria-hidden="true" /> Show full <span>0</span>
-          </span>
-        )}
-        {full.length > 0 && (
-          <Link className={`fulltoggle${f.full ? " on" : ""}`} href={`/results?${filtersToQuery(f, { full: f.full ? null : "1" })}`} aria-pressed={f.full} scroll={false}>
-            <i aria-hidden="true" /> Show full <span>{full.length}</span>
-          </Link>
-        )}
         <CloseOnOutside />
       </div>
 
@@ -188,12 +227,14 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
       ) : (
         <>
-          {ranked.length === 0 && full.length > 0 && (
+          {!f.full && open.length === 0 && full.length > 0 && (
             <p className="empty">
               Every open course is full for your time.{" "}
-              <Link href={`/results?${filtersToQuery(f, { full: "1" })}`}>Show them</Link> to get a text if one opens.
+              <Link href={`/results?${filtersToQuery(f, { full: "1" })}`}>See the full ones</Link> to get a text if one opens.
             </p>
           )}
+          {f.full && full.length === 0 && <p className="empty">No course is full at your time.</p>}
+          {f.full && full.length > 0 && <p className="lobby-note">Booked up at your time. Get a text if a spot opens.</p>}
           <ol className="rows">
             {ranked.map((r, i) => (
               <Fragment key={r.course.id}>
@@ -204,7 +245,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             ))}
           </ol>
           <ShowMoreRows total={ranked.length} first={FIRST} />
-          {closed.length > 0 && (
+          {!f.full && closed.length > 0 && (
             <section className="lite" id="closed">
               <h2 className="lite-h">Closed for the season <span>{closed.length}</span></h2>
               <ol className="lite-rows">
@@ -226,6 +267,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         {results.length} public courses. Drive times follow real roads at typical speeds, without live traffic. Rates come from each course&apos;s own website, with the date we checked.
         {!weatherLoaded && openCount > 0 && ` No forecast for ${w.label.toLowerCase()} ${dayLabel(f.date, today).toLowerCase()}: the time may have passed, or it's beyond the 7-day forecast.`}
       </p>
+      </div>
+      </div>
     </>
   );
 }
@@ -284,13 +327,13 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
     .filter((part) => !/twilight rate|rain|wind|calm|dry/i.test(part))
     .join(" · ");
   return (
-    <li className={`row${r.open ? "" : " closed"}${r.open && r.times?.length === 0 ? " row-full" : ""}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
+    <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       {/* The name gets the full width, so it rarely wraps. */}
       <div className="row-head">
         <Link className="row-name" href={`/course/${c.id}?${query}`}>{c.name}</Link>
       </div>
-      <div>
+      <div className="row-body">
         {/* Every listed course is public, so access is only said when it isn't plain "Public". */}
         <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}</div>
         <div className="row-facts">
