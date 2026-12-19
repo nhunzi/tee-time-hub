@@ -116,9 +116,8 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       {/* Phone: the search in one line, with a clear button to change it. */}
       <div className="sum">
         <div>
-          <b>{dayLabel(f.date, today)} · {w.label}</b>
           <span>
-            {f.players} player{f.players > 1 ? "s" : ""}{f.origin && ` · ${f.origin.label}`}
+            <b>{w.label}</b> · {f.players} player{f.players > 1 ? "s" : ""}{f.origin && ` · ${f.origin.label}`}
             {f.maxPrice ? ` · under $${f.maxPrice}` : ""}
             {f.holes ? ` · ${f.holes} holes` : ""}
             {f.maxDrive ? ` · within ${f.maxDrive} min` : ""}
@@ -149,16 +148,31 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         ))}
       </nav>
       <ScrollCurrent selector='.tabs.days [aria-current="true"]' />
-      {strip.length >= 3 && (
-        <div className="day-hours">
+      {strip.length >= 3 && (() => {
+        const inW = strip.filter((h) => inWindows(h.hour, f.range));
+        const hs = inW.length ? inW : strip;
+        const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
+        const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
+        const sky = hs[Math.floor(hs.length / 2)].sky;
+        return (
+        <details className="day-hours">
+          <summary>
+            <SkyIcon sky={sky} rain={rain} size={18} />
+            <span>
+              <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b> at your time ·{" "}
+              {rain >= 20 ? <span className="dh-wet">{rain}% rain</span> : wind >= 13 ? `wind ${wind} mph` : "dry"}
+            </span>
+            <span className="dh-more">Hourly</span>
+          </summary>
           <HourlyRow
             hours={strip}
             windows={f.range}
             night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
             sunset={sun ? { after: sunHour(sun.sunset, f.region.timeZone), label: clockIn(sun.sunset, f.region.timeZone) } : undefined}
           />
-        </div>
-      )}
+        </details>
+        );
+      })()}
       {next && (
         <p className="passed">
           Tee times for today in those hours have passed.{" "}

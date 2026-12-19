@@ -1281,3 +1281,18 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 }
 /* The sidebar scrolls with the page: a sticky sidebar taller than the window got stuck. */
 @media (min-width: 960px) { .rside { position: static; } }
+
+/* Phone top, slimmer (Dec 20): one-line summary, and weather as one line that opens to the hours. */
+.sum { margin: 10px 0 2px; }
+.sum span { font-size: 15px; color: var(--muted); margin: 0; }
+.sum span b { display: inline; font-size: 15px; color: var(--ink); font-weight: 600; }
+.sum-change { padding: 5px 12px; font-size: 14px; }
+.day-hours { margin: 0 0 4px; border-bottom: 1px solid var(--rule); }
+.day-hours > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 9px 0; font-size: 14px; color: var(--muted); }
+.day-hours > summary::-webkit-details-marker { display: none; }
+.day-hours > summary b { color: var(--ink); font-weight: 600; }
+.day-hours .dh-wet { color: #2f6fb3; font-weight: 600; }
+.day-hours .dh-more { margin-left: auto; color: var(--green); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.day-hours .dh-more::after { content: ""; width: 7px; height: 7px; border: solid var(--green); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.day-hours[open] .dh-more::after { transform: rotate(-135deg) translateY(-1px); }
+.rmain .tabs.days { margin-bottom: 0; }
