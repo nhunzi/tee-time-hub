@@ -336,11 +336,10 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
   // "Average" says nothing on a card, so only easier or harder courses are marked.
   const level = difficulty(c)?.level;
   const lv = level === "average" ? null : level;
-  // The reason line skips what the card already shows: the twilight rate (under the price), the weather (beside the drive)
-  // and "only N times left" (the time chips already show it).
+  // The reason line skips what the card already shows: the twilight rate (under the price) and the weather (beside the drive).
   const reason = r.reason
     ?.split(" · ")
-    .filter((part) => !/twilight rate|rain|wind|calm|dry|times? left/i.test(part))
+    .filter((part) => !/twilight rate|rain|wind|calm|dry/i.test(part))
     .join(" · ");
   return (
     <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
