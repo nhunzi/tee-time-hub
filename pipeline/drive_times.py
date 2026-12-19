@@ -2,14 +2,14 @@
 Real drive times on real roads, from OpenStreetMap. Free, no API at search time.
 
 What it does:
-  1. Downloads the region's road network from OpenStreetMap (Overpass API), in tiles,
-     and caches it in pipeline/.cache/ so re-runs are fast.
+  1. Downloads New York's OpenStreetMap file from Geofabrik (about 450 MB, once; kept
+     in pipeline/.cache/) and keeps the drivable roads inside the region's box.
   2. Builds a road graph. Each road segment's time = length / speed, where speed is the
      road's posted limit (maxspeed tag) when OSM has it, else a typical speed for that
      kind of road (the SPEED table below). Speeds are scaled by REALISM, since nobody
      averages the limit (lights, turns, stop signs). One-way roads are respected.
   3. For every course, finds the fastest time from every road point to the course
-     (Dijkstra on the reversed graph, so one run per course covers the whole region).
+     (scipy's Dijkstra on the reversed graph, so one run per course covers the region).
   4. Lays a grid over the region (about half a mile apart) and stores, for each grid
      point, the minutes to each course from the nearest road. Points far from any road
      (lakes, forest) are left empty.
@@ -18,36 +18,38 @@ Output: web/data/drive/<region>.json, read by web/lib/drive.ts.
   {"region", "south", "west", "step_lat", "step_lng", "rows", "cols", "courses": [ids],
    "minutes": base64 of rows*cols*len(courses) bytes, 255 = no drive time}
 
-Run from the repo root (needs numpy and scipy: pip install numpy scipy):
+Run from the repo root (needs: pip3 install numpy scipy osmium):
   python3 pipeline/drive_times.py capital-region
+Or with a .osm.pbf file you already have:
+  python3 pipeline/drive_times.py capital-region path/to/file.osm.pbf
 
 Re-run after adding a course, or every few months for road changes.
 Road data © OpenStreetMap contributors, ODbL. The app credits it on the About page.
 """
 import base64
-import heapq
 import json
 import math
 import os
 import re
 import sys
 import time
-import urllib.parse
 import urllib.request
 
 import numpy as np
+import osmium
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COURSES = os.path.join(ROOT, "web", "data", "courses.json")
 CACHE = os.path.join(ROOT, "pipeline", ".cache")
 OUT_DIR = os.path.join(ROOT, "web", "data", "drive")
-# The main Overpass server. (The public mirrors were returning errors in Dec 2026.)
-OVERPASS = ["https://overpass-api.de/api/interpreter"]
+# The whole state's OpenStreetMap data, the same source asap.golf uses. Updated daily.
+EXTRACT = "https://download.geofabrik.de/north-america/us/new-york-latest.osm.pbf"
 
 # south, west, north, east: courses plus room around them for golfers driving in.
 BOXES = {"capital-region": (42.30, -74.70, 43.55, -73.15)}
-TILES = 6  # the box is fetched as TILES x TILES pieces so Overpass doesn't time out
 
 # Typical speed in mph when a road has no posted limit in OSM.
 SPEED = {
@@ -71,31 +73,56 @@ def miles(a_lat, a_lng, b_lat, b_lng):
     return 7917.5 * math.asin(math.sqrt(h))
 
 
-def fetch_tile(s, w, n, e):
-    """Roads in one tile, cached as raw Overpass JSON."""
+def download_extract():
+    """The state's whole OpenStreetMap file from Geofabrik (one download, cached)."""
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"roads_{s:.3f}_{w:.3f}_{n:.3f}_{e:.3f}.json")
+    path = os.path.join(CACHE, os.path.basename(EXTRACT))
     if os.path.exists(path):
-        return json.load(open(path))
-    kinds = "|".join(SPEED)
-    query = f"""[out:json][timeout:180];
-way["highway"~"^({kinds})$"]["access"!~"private|no"]({s},{w},{n},{e});
-(._;>;);
-out body qt;"""
-    for attempt in range(10):
-        try:
-            req = urllib.request.Request(OVERPASS[attempt % len(OVERPASS)], data=urllib.parse.urlencode({"data": query}).encode(),
-                                         headers={"User-Agent": "tee-time-hub-pipeline/1.0"})
-            raw = urllib.request.urlopen(req, timeout=300).read()
-            if not raw.lstrip().startswith(b"{"):  # Overpass answers errors as an HTML page
-                raise ValueError(raw[:200].decode(errors="replace"))
-            data = json.loads(raw)
-            json.dump(data, open(path, "w"))
-            return data
-        except Exception as err:  # Overpass is busy now and then; wait and retry
-            print(f"  tile retry {attempt + 1}: {str(err)[:80]}")
-            time.sleep(min(30 * (attempt + 1), 120))  # busy server: wait longer each time
-    raise SystemExit("Overpass kept failing; try again later.")
+        return path
+    print(f"Downloading {EXTRACT} (about 450 MB, once)")
+    part = path + ".part"
+    with urllib.request.urlopen(urllib.request.Request(EXTRACT, headers={"User-Agent": "tee-time-hub-pipeline/1.0"}), timeout=120) as r, open(part, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            f.write(chunk)
+            done += len(chunk)
+            if done % (25 << 20) < (1 << 20):
+                print(f"  {done >> 20} of {total >> 20} MB")
+    os.replace(part, path)
+    return path
+
+
+class Roads(osmium.SimpleHandler):
+    """Keeps drivable roads that touch the box: their node ids, positions and tags."""
+
+    def __init__(self, box):
+        super().__init__()
+        self.box = box
+        self.coords = {}
+        self.ways = []  # (node ids, tags)
+
+    def way(self, w):
+        kind = w.tags.get("highway")
+        if kind not in SPEED or w.tags.get("access") in ("private", "no"):
+            return
+        s, west, n, e = self.box
+        ids, pts, inside = [], [], False
+        for nd in w.nodes:
+            loc = nd.location
+            if not loc.valid():
+                continue
+            lat, lng = loc.lat, loc.lon
+            inside = inside or (s <= lat <= n and west <= lng <= e)
+            ids.append(nd.ref)
+            pts.append((lat, lng))
+        if inside and len(ids) > 1:
+            self.coords.update(zip(ids, pts))
+            tags = {k: w.tags.get(k) for k in ("highway", "maxspeed", "oneway", "junction") if k in w.tags}
+            self.ways.append((ids, tags))
 
 
 def speed_mph(tags):
@@ -109,69 +136,45 @@ def speed_mph(tags):
     return base * REALISM.get(root, DEFAULT_REALISM)
 
 
-def build_graph(box):
-    s, w, n, e = box
-    lat_step, lng_step = (n - s) / TILES, (e - w) / TILES
-    coords = {}
-    edges = []  # (from_node, to_node, minutes)
-    seen_ways = set()
-    for i in range(TILES):
-        for j in range(TILES):
-            ts, tw = s + i * lat_step, w + j * lng_step
-            print(f"tile {i * TILES + j + 1}/{TILES * TILES}")
-            data = fetch_tile(round(ts, 3), round(tw, 3), round(ts + lat_step, 3), round(tw + lng_step, 3))
-            for el in data["elements"]:
-                if el["type"] == "node":
-                    coords[el["id"]] = (el["lat"], el["lon"])
-            for el in data["elements"]:
-                if el["type"] != "way" or el["id"] in seen_ways:
-                    continue
-                seen_ways.add(el["id"])
-                tags = el.get("tags", {})
-                mph = speed_mph(tags)
-                oneway = tags.get("oneway") in ("yes", "1", "true") or tags.get("highway") in ("motorway", "motorway_link") or tags.get("junction") == "roundabout"
-                reverse = tags.get("oneway") == "-1"
-                nodes = [x for x in el["nodes"] if x in coords]
-                for a, b in zip(nodes, nodes[1:]):
-                    d = miles(*coords[a], *coords[b])
-                    t = d / mph * 60
-                    if reverse:
-                        edges.append((b, a, t))
-                    else:
-                        edges.append((a, b, t))
-                        if not oneway:
-                            edges.append((b, a, t))
-    used = sorted({a for a, _, _ in edges} | {b for _, b, _ in edges})
-    index = {nid: k for k, nid in enumerate(used)}
+def build_graph(box, pbf):
+    print(f"Reading roads from {os.path.basename(pbf)} (a few minutes)")
+    roads = Roads(box)
+    roads.apply_file(pbf, locations=True, idx="sparse_mem_array")
+    coords = roads.coords
+    frm, to, mins = [], [], []
+    for ids, tags in roads.ways:
+        mph = speed_mph(tags)
+        oneway = tags.get("oneway") in ("yes", "1", "true") or tags.get("highway") in ("motorway", "motorway_link") or tags.get("junction") == "roundabout"
+        reverse = tags.get("oneway") == "-1"
+        for a, b in zip(ids, ids[1:]):
+            t = miles(*coords[a], *coords[b]) / mph * 60 + 1e-6  # never exactly 0
+            if reverse:
+                a, b = b, a
+            frm.append(a); to.append(b); mins.append(t)
+            if not oneway and not reverse:
+                frm.append(b); to.append(a); mins.append(t)
+    used = np.unique(np.array(frm + to, dtype=np.int64))
     pts = np.array([coords[nid] for nid in used])
-    rev = [[] for _ in used]  # reversed graph: rev[b] holds (a, t) for each road a -> b
-    for a, b, t in edges:
-        rev[index[b]].append((index[a], t))
-    print(f"{len(used):,} road points, {len(edges):,} road segments")
+    fi = np.searchsorted(used, np.array(frm, dtype=np.int64))
+    ti = np.searchsorted(used, np.array(to, dtype=np.int64))
+    t = np.array(mins)
+    # Same segment listed twice: keep the faster (a sparse matrix would add them).
+    order = np.lexsort((t, ti, fi))
+    fi, ti, t = fi[order], ti[order], t[order]
+    first = np.ones(len(t), dtype=bool)
+    first[1:] = (fi[1:] != fi[:-1]) | (ti[1:] != ti[:-1])
+    n = len(used)
+    # Reversed graph (to -> from), so one run from a course gives every point's time TO it.
+    rev = csr_matrix((t[first], (ti[first], fi[first])), shape=(n, n))
+    print(f"{n:,} road points, {int(first.sum()):,} road segments")
     return pts, rev
-
-
-def dijkstra_to(target, rev, n):
-    """Minutes from every road point to target, following one-ways the right way."""
-    dist = np.full(n, np.inf)
-    dist[target] = 0.0
-    heap = [(0.0, target)]
-    while heap:
-        d, u = heapq.heappop(heap)
-        if d > dist[u]:
-            continue
-        for v, t in rev[u]:
-            nd = d + t
-            if nd < dist[v]:
-                dist[v] = nd
-                heapq.heappush(heap, (nd, v))
-    return dist
 
 
 def main(region):
     box = BOXES[region]
     courses = [c for c in json.load(open(COURSES)) if c["region"] == region and c.get("lat") is not None]
-    pts, rev = build_graph(box)
+    pbf = sys.argv[2] if len(sys.argv) > 2 else download_extract()
+    pts, rev = build_graph(box, pbf)
     # Flat-earth coordinates (miles) for nearest-road lookups.
     mid = math.radians((box[0] + box[2]) / 2)
     def xy(lat, lng):
@@ -194,7 +197,7 @@ def main(region):
     for k, c in enumerate(courses):
         # A course is reached at the road point nearest its location (its entrance, roughly).
         cd, ci = tree.query(xy([c["lat"]], [c["lng"]]))
-        dist = dijkstra_to(int(ci[0]), rev, len(pts))
+        dist = dijkstra(rev, indices=int(ci[0]))
         minutes = dist[gi] + access + cd[0] / ACCESS_MPH * 60
         ok = on_road & np.isfinite(minutes) & (minutes < 254.5)
         out[ok, k] = np.round(minutes[ok]).astype(np.uint8)
