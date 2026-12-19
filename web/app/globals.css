@@ -1404,3 +1404,6 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .alerts-page h2.al-signin-h { font: 600 20px/1.2 var(--serif), Georgia, serif; text-transform: none; letter-spacing: -0.01em; border: 0; padding: 0; margin: 28px 0 4px; }
 .alert-box .al-sample { margin-top: 10px; }
 .al-sample .sms-preview { max-width: 340px; }
+/* Course page: the floating Book bar steps aside while the alert form is open, so it
+   doesn't cover the form or the course dropdown. */
+body:has(#watch .alert-box:not(.done)) .course .bookbar { display: none; }
