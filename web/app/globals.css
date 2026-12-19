@@ -1311,3 +1311,19 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
   .row-name { font-size: 19px; }
   .row-facts .level { color: var(--muted); font-weight: 400; }
 }
+
+/* Course page: one list of tee times. Compact tiles, three or four to a row on a phone. */
+.teelist { margin-top: 16px; }
+.teelist-head { display: flex; align-items: baseline; gap: 10px; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.teelist-head b { font: 600 19px/1.2 var(--serif), Georgia, serif; }
+.teelist-head span { margin-left: auto; font-size: 13px; color: var(--muted); }
+.teelist .teecards { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.teelist .teecard { padding: 8px 9px 7px; border-top-width: 3px; gap: 0; }
+.teelist .tc-time { font-size: 20px; }
+.teelist .tc-time small { font-size: 10px; margin-left: 2px; }
+.teelist .tc-holes { font-size: 11px; }
+.teelist .tc-foot { margin-top: 6px; padding-top: 5px; }
+.teelist .tc-spots { gap: 1px; }
+.teelist .tc-spots svg { width: 8px; height: 10px; }
+.teelist .tc-price { font-size: 15px; }
+#times .watch-wrap { margin-top: 14px; }

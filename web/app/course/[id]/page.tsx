@@ -16,11 +16,10 @@ import { radarFrames } from "@/lib/radar";
 import { googleKey } from "@/lib/env";
 import TrackedLink from "@/components/TrackedLink";
 import { bookAction, cartText, coursesIn, directionsUrl, getCourse, layoutLabel, minuteLabel, offSeasonAction, opensText, priceFor } from "@/lib/courses";
-import { addDays, dayLabel, monthsOf, todayIn, weekday, WINDOWS } from "@/lib/dates";
+import { addDays, dayLabel, monthsOf, todayIn, weekday } from "@/lib/dates";
 import TimeRangeNav from "@/components/TimeRangeNav";
 import { nowMinuteIn, openForSamples, sampleSheet, sampleTeeTimesOn, withSamplePrice } from "@/lib/sampleTeeTimes";
 import { clock, weatherClass } from "@/components/TimeChips";
-import { rangeText } from "@/lib/weather";
 import { clockIn, sunTimes } from "@/lib/sun";
 import { getRegion, milesBetween } from "@/lib/regions";
 import { driveMinutes } from "@/lib/drive";
@@ -150,9 +149,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
             {ck.slice(0, -1)}
             <small>{ck.endsWith("a") ? "AM" : "PM"}</small>
           </span>
-          <span className="tc-holes">
-            {t.holes} holes{wet && <> · <span className="tc-wet">rain likely</span></>}
-          </span>
+          {(t.holes === 9 || wet) && (
+            <span className="tc-holes">
+              {t.holes === 9 ? "9 holes" : ""}{t.holes === 9 && wet ? " · " : ""}{wet && <span className="tc-wet">rain likely</span>}
+            </span>
+          )}
           <span className="tc-foot">
             <span className="tc-spots" aria-label={`${t.players} spots open`}>
               {Array.from({ length: 4 }, (_, i) => (
@@ -275,6 +276,26 @@ export default async function CoursePage({ params, searchParams }: Props) {
             </nav>
             <TimeRangeNav path={`/course/${c.id}`} query={query} value={f.range} />
           </div>
+          {/* One list of times in order; the slider above already picks the part of the day. */}
+          {(() => {
+            const slots = roomFor(f.range.from, f.range.to);
+            const twi = sun && f.range.to >= 16; // the round could run into dusk
+            return (
+              <div className="teelist">
+                <p className="teelist-head">
+                  <b>{slots.length ? `${slots.length} ${slots.length === 1 ? "time" : "times"} for ${f.players}` : `Nothing open for ${f.players}`}</b>
+                  {twi && sun && <span>Sunset {at(sun.sunset)}</span>}
+                </p>
+                {slots.length > 0 && <ul className="teecards">{slots.slice(0, 12).map(card)}</ul>}
+                {slots.length > 12 && (
+                  <details className="more-times">
+                    <summary>Show {slots.length - 12} more times</summary>
+                    <ul className="teecards">{slots.slice(12).map(card)}</ul>
+                  </details>
+                )}
+              </div>
+            );
+          })()}
           <WatchButton
             course={{ id: c.id, name: chipName(c.name) }}
             nearby={nearby}
@@ -283,43 +304,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
             to={f.range.to}
             players={f.players}
           />
-
-          {WINDOWS.filter((win) => f.windows.includes(win.key)).map((win) => {
-            const lo = Math.max(win.hours[0], f.range.from), hi = Math.min(win.hours[1], f.range.to);
-            const slots = roomFor(lo, hi);
-            const wx = rangeText(dayHours.filter((h) => h.hour >= lo && h.hour < hi));
-            return (
-              <div key={win.key} className="teeblock">
-                <div className="teeblock-head">
-                  <b>{win.label}</b>
-                  {wx && (
-                    <span>
-                      {wx}
-                      {win.key === "twilight" && sun ? ` · sunset ${at(sun.sunset)}` : ""}
-                    </span>
-                  )}
-                </div>
-                {slots.length ? (
-                  <>
-                    <ul className="teecards">{slots.slice(0, 6).map(card)}</ul>
-                    {slots.length > 6 && (
-                      <details className="more-times">
-                        <summary>
-                          Show {slots.length - 6} more {win.label.toLowerCase()} times
-                        </summary>
-                        <ul className="teecards">{slots.slice(6).map(card)}</ul>
-                      </details>
-                    )}
-                  </>
-                ) : (
-                  <p className="empty-note">
-                    Nothing open for {f.players} {win.label.toLowerCase()}. <a href="#watch">Text me if one opens</a>
-                  </p>
-                )}
-              </div>
-            );
-          })}
-          <p className="fine">Made-up times for testing. Tap one to open the course&apos;s own booking page.</p>
         </section>
       )}
 
