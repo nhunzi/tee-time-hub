@@ -12,7 +12,7 @@ import CloseOnOutside from "@/components/CloseOnOutside";
 import ShowMoreRows from "@/components/ShowMoreRows";
 import AlertSignup from "@/components/AlertSignup";
 import { DAYS, sendDay } from "@/lib/alerts";
-import TimeChips from "@/components/TimeChips";
+import TimeChips, { chipsThatFit } from "@/components/TimeChips";
 import CoursePhoto from "@/components/CoursePhoto";
 import { HourlyRow, SkyIcon, tempColor } from "@/components/WeatherParts";
 import { inWindows } from "@/lib/dates";
@@ -31,7 +31,7 @@ export const metadata = { title: "Courses · 518 Tee Times" };
 
 // Sort menu, grouped like a booking site's "Sort by". `times` = needs tee sheets.
 const SORTS: { group: string; items: { key: Sort; label: string; hint: string; times?: boolean }[] }[] = [
-  { group: "", items: [{ key: "recommended", label: "Recommended", hint: "Best mix of price, drive and weather" }] },
+  { group: "", items: [{ key: "recommended", label: "Recommended", hint: "Price plus drive time, with weather as the tiebreak" }] },
   {
     group: "Price and drive",
     items: [
@@ -73,6 +73,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   const passed = f.date === today && hour >= f.range.to - 0.25;
   const next = passed ? autoWhen(today, hour) : null;
 
+  const area = typicalWeather(results);
   return (
     <>
       <HidePast timeZone={f.region.timeZone} />
@@ -192,7 +193,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               <Fragment key={r.course.id}>
                 {/* A labelled break where the photos stop, so a plain card isn't read as part of the photo above it. */}
                 {key && i === PHOTO_CARDS && <li className="rows-break" aria-hidden="true">More courses</li>}
-                <Row r={r} f={f} query={query} photoKey={i < PHOTO_CARDS ? key : null} more={i >= FIRST} />
+                <Row r={r} f={f} query={query} photoKey={i < PHOTO_CARDS ? key : null} more={i >= FIRST} area={area} />
               </Fragment>
             ))}
           </ol>
@@ -215,9 +216,17 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   );
 }
 
+// Typical rain and wind across the results. A card only mentions weather when its course is clearly worse
+// than that, since the weather bar above the list already covers the day.
+function typicalWeather(results: Result[]) {
+  const mid = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] : 0);
+  const w = results.map((r) => r.weather).filter((x): x is NonNullable<Result["weather"]> => x != null);
+  return { rain: mid(w.map((x) => x.rain)), wind: mid(w.map((x) => x.wind)) };
+}
+
 // The top five courses get a Google photo; the rest are text only. No Google rating on cards
 // (it's the costliest field); ratings and reviews live on the course page.
-function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: string; photoKey: string | null; more: boolean }) {
+function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; query: string; photoKey: string | null; more: boolean; area: { rain: number; wind: number } }) {
   const c = r.course;
   const book = r.open ? bookAction(c) : offSeasonAction(c);
   const p = r.price;
@@ -245,8 +254,8 @@ function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: st
           {lv && <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span>}
           {r.open && reason && <span className="row-reason">{reason}</span>}
           {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}
-          {r.open && r.weather && r.weather.rain >= 30 && <span className="row-wet">{r.weather.rain}% rain</span>}
-          {r.open && r.weather && r.weather.wind >= 13 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
+          {r.open && r.weather && r.weather.rain >= 30 && r.weather.rain >= area.rain + 15 && <span className="row-wet">{r.weather.rain}% rain</span>}
+          {r.open && r.weather && r.weather.wind >= 13 && r.weather.wind >= area.wind + 5 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
         {!r.open && <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
@@ -263,7 +272,7 @@ function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: st
       </div>
       {/* Bottom line across the card: tee times on the left, Book on the right. */}
       <div className="row-foot">
-        {r.times ? <TimeChips times={r.times} hours={r.hours} show={3} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} /> : <span className="row-foot-note">{r.open && book.kind === "call" ? "Tee times by phone" : ""}</span>}
+        {r.times ? <TimeChips times={r.times} hours={r.hours} show={chipsThatFit(r.times, 3, 15)} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} /> : <span className="row-foot-note">{r.open && book.kind === "call" ? "Tee times by phone" : ""}</span>}
         {book.href ? (
           <TrackedLink
             className={`btn${book.kind === "book" ? "" : " alt"}`}

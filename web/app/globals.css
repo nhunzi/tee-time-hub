@@ -1129,3 +1129,12 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .row-photo { margin-bottom: 4px; }
 .row.no-photo { padding: 18px 0 16px; }
 .rows-break { font: 600 12px/1 var(--sans, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 22px 0 8px; border-bottom: 1px solid var(--rule); }
+/* Small phones (iPhone SE): slimmer chips so three times and "+N more" still fit beside Book. */
+@media (max-width: 360px) {
+  .row-foot { gap: 6px; }
+  .row-foot .times { gap: 4px; }
+  .row-foot .times .time { font-size: 13px; padding: 4px 5px; }
+  .row-foot .times .more { font-size: 12px; }
+  .row-foot .more-word { display: none; }
+  .row-foot .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; }
+}

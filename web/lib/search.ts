@@ -116,24 +116,21 @@ export type Result = {
   reason: string;
 };
 
-// Tier guess is only a tiebreaker-sized nudge, in dollars of value.
-const TIER_VALUE = { Value: 0, Mid: 20, Premium: 45 } as const;
-
-// Lower is better. Everything is in rough dollars so the trade-offs read plainly:
-// a minute of driving is worth $1.20, a short course costs $45 of "value" unless
-// the golfer asked for 9 holes, and a course you can't book online costs $10-30.
-function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean): number {
-  // Compare green fees: a price that includes a cart is ranked without it, using the
-  // course's posted cart fee (or a typical $20 when only the total is posted).
-  const cart = r.course.price.cartIncluded && r.price.best != null ? r.course.price.cartFee ?? 20 : 0;
-  const price = (r.price.best ?? typicalPrice) - cart;
-  const tier = r.course.tier ? TIER_VALUE[r.course.tier] : 10;
+// Lower is better. Recommended ranks on what the card shows, in rough dollars:
+//   the price on the card + $1 a minute of driving + up to $15 if its weather is worse than
+//   the best course's (nearby courses share the day's weather, so this is only a tiebreak)
+//   + $10 if you have to call to book, + $45 for a short course unless 9 holes was asked for,
+//   + $60 if the course may be closed, + $80 if its tee sheet has nothing open for the group.
+// No hidden quality guesses: two courses at the same price and drive rank by weather.
+function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean, bestWeather: number): number {
+  const price = r.price.amount ?? typicalPrice + 10;
   const kind = bookAction(r.course).kind;
   const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;
   const short = !wantsNine && (r.course.holes < 18 || r.course.layout !== "regulation") ? 45 : 0;
   const status = r.course.status === "check" ? 60 : 0;
-  const full = r.times && r.times.length === 0 ? 80 : 0; // a sheet with nothing open for this group
-  return price + r.drive * 1.2 + weatherPenalty(r.weather) - tier + booking + short + status + full;
+  const full = r.times && r.times.length === 0 ? 80 : 0;
+  const weather = Math.min(15, (weatherPenalty(r.weather) - bestWeather) * 0.5);
+  return price + r.drive + weather + booking + short + status + full;
 }
 
 export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[] }> {
@@ -185,8 +182,9 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
 
   const priced = rows.map((r) => r.price.best).filter((n): n is number => n != null).sort((a, b) => a - b);
   const typical = priced[Math.floor(priced.length / 2)] ?? 60;
+  const bestWeather = Math.min(...rows.map((r) => weatherPenalty(r.weather)));
   const by: Record<Sort, (a: Result, b: Result) => number> = {
-    recommended: (a, b) => recommendedCost(a, typical, f.holes === 9) - recommendedCost(b, typical, f.holes === 9),
+    recommended: (a, b) => recommendedCost(a, typical, f.holes === 9, bestWeather) - recommendedCost(b, typical, f.holes === 9, bestWeather),
     price: (a, b) => (a.price.best ?? 9999) - (b.price.best ?? 9999) || a.drive - b.drive,
     distance: (a, b) => a.drive - b.drive,
     weather: (a, b) => weatherPenalty(a.weather) - weatherPenalty(b.weather) || a.drive - b.drive,
@@ -210,21 +208,17 @@ function slopeOf(r: Result): number | null {
   return d.tee?.slope ?? (d.level === "beginner" ? 100 : null);
 }
 
-// A short plain reason per row: what stands out about this course against the others.
+// A short plain reason per row, only for what the card doesn't already say:
+// the cheapest course, a nearly full sheet, a course that may be closed.
 function addReasons(rows: Result[]) {
   const open = rows.filter((r) => r.open);
-  const prices = open.map((r) => r.price.best).filter((n): n is number => n != null);
+  const prices = open.map((r) => r.price.amount).filter((n): n is number => n != null);
   const minPrice = Math.min(...prices);
-  const minDrive = Math.min(...open.map((r) => r.drive));
   for (const r of rows) {
     if (!r.open) continue;
     const bits: string[] = [];
-    if (r.price.best != null && r.price.best === minPrice) bits.push("Lowest price here");
-    if (r.drive === minDrive) bits.push("Closest");
-    if (r.weather && r.weather.rain < 20 && r.weather.wind <= 8) bits.push("Calm and dry");
-    else if (r.weather && r.weather.rain >= 50) bits.push(`${r.weather.rain}% chance of rain`);
-    else if (r.weather && r.weather.wind >= 20) bits.push("Windy");
-    if (r.times && r.times.length > 0 && r.times.length <= 3) bits.unshift(`Only ${r.times.length} time${r.times.length > 1 ? "s" : ""} left`);
+    if (r.times && r.times.length > 0 && r.times.length <= 3) bits.push(`Only ${r.times.length} time${r.times.length > 1 ? "s" : ""} left`);
+    if (r.price.amount != null && r.price.amount === minPrice) bits.push("Lowest price");
     if (r.course.status === "check") bits.push("May be closed, call first");
     r.reason = bits.slice(0, 2).join(" · ");
   }

@@ -22,6 +22,17 @@ export function weatherTitle(hours: Hour[], start: string): string | undefined {
   return undefined;
 }
 
+// How many chips fit in a fixed width: long times (11:05a) take more room than short ones (8:42a).
+export function chipsThatFit(times: TeeTime[], max: number, chars: number): number {
+  let n = 0, used = 0;
+  for (const t of times.slice(0, max)) {
+    used += clock(t.start).length;
+    if (used > chars) break;
+    n++;
+  }
+  return Math.max(1, n);
+}
+
 export default function TimeChips({ times, hours, href, watchHref, show = 4 }: { times: TeeTime[]; hours: Hour[]; href: string; watchHref?: string; show?: number }) {
   if (times.length === 0)
     return (
@@ -36,7 +47,7 @@ export default function TimeChips({ times, hours, href, watchHref, show = 4 }: {
           {clock(t.start)}
         </Link>
       ))}
-      {times.length > show && <Link href={href} className="more">+{times.length - show} more</Link>}
+      {times.length > show && <Link href={href} className="more">+{times.length - show}<span className="more-word"> more</span></Link>}
     </div>
   );
 }
