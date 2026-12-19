@@ -7,7 +7,7 @@ import { addDays, inWindows, readRange, rangeWindows, todayIn, type Range, type 
 import { getRegion, type Origin, type Region } from "./regions.ts";
 import { driveMinutes } from "./drive.ts";
 import { difficulty } from "./difficulty.ts";
-import { getForecast, weatherFor, weatherPenalty, type Hour, type WindowWeather } from "./weather.ts";
+import { getForecast, weatherFor, weatherPenalty, type Day, type Hour, type WindowWeather } from "./weather.ts";
 
 export type Sort = "recommended" | "price" | "distance" | "earliest";
 const SORT_KEYS: Sort[] = ["recommended", "price", "distance", "earliest"];
@@ -26,6 +26,7 @@ export type Filters = {
   level: "easy" | "hard" | null; // beginner-friendly, or challenging and up
   dry: boolean; // only courses with under 30% rain in the picked hours
   avail: boolean; // only courses with a tee time open for this group
+  full: boolean; // also list courses that are full at your time, greyed, in their ranked spot
   sort: Sort;
 };
 
@@ -84,6 +85,7 @@ export function readFilters(p: Params, saved?: string | null): Filters {
     level: one(p, "lv") === "easy" ? "easy" : one(p, "lv") === "hard" ? "hard" : null,
     dry: one(p, "dry") === "1",
     avail: one(p, "avail") === "1",
+    full: one(p, "full") === "1",
     sort: SORT_KEYS.includes(sort as Sort) ? (sort as Sort) : "recommended",
   };
 }
@@ -103,6 +105,7 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
     lv: f.level,
     dry: f.dry ? "1" : null,
     avail: f.avail ? "1" : null,
+    full: f.full ? "1" : null,
     sort: f.sort === "recommended" ? null : f.sort,
     ...change,
   };
@@ -132,7 +135,7 @@ export type Result = {
 //   the price on the card + $1 a minute of driving + up to $15 if its weather is worse than
 //   the best course's (nearby courses share the day's weather, so this is only a tiebreak)
 //   + $10 if you have to call to book, + $45 for a short course unless 9 holes was asked for,
-//   + $60 if the course may be closed, + $80 if its tee sheet has nothing open for the group.
+//   + $60 if the course may be closed. Full courses are listed apart (or greyed in their spot), so no penalty.
 // No hidden quality guesses: two courses at the same price and drive rank by weather.
 function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean, bestWeather: number): number {
   const price = r.price.amount ?? typicalPrice + 10;
@@ -140,13 +143,12 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean, be
   const booking = kind === "book" ? 0 : kind === "call" ? 10 : 30;
   const short = !wantsNine && (r.course.holes < 18 || r.course.layout !== "regulation") ? 45 : 0;
   const status = r.course.status === "check" ? 60 : 0;
-  const full = r.times && r.times.length === 0 ? 80 : 0;
   const weather = Math.min(15, (weatherPenalty(r.weather) - bestWeather) * 0.5);
   // No start set: everyone's drive counts the same, so price and the rest decide.
-  return price + (r.drive ?? 0) + weather + booking + short + status + full;
+  return price + (r.drive ?? 0) + weather + booking + short + status;
 }
 
-export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[] }> {
+export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[]; days: Day[] }> {
   const all = coursesIn(f.region.key).map(withSamplePrice);
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
@@ -205,7 +207,7 @@ export async function search(f: Filters): Promise<{ results: Result[]; excluded:
   };
   rows.sort((a, b) => Number(b.open) - Number(a.open) || by[f.sort](a, b)); // closed courses last
   addReasons(rows);
-  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length, strip };
+  return { results: rows, excluded: all.length - rows.length, weatherLoaded: rows.some((r) => r.weather), openCount: rows.filter((r) => r.open).length, strip, days: originForecast?.days ?? [] };
 }
 
 // Courses with no tee times go last in Earliest.

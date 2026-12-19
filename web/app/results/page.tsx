@@ -49,12 +49,12 @@ const SORT_LABEL = Object.fromEntries(SORTS.flatMap((g) => g.items.map((i) => [i
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const f = readFilters(params, (await cookies()).get(START_COOKIE)?.value);
-  const { results, weatherLoaded, openCount, strip } = await search(f);
+  const { results, weatherLoaded, openCount, days } = await search(f);
   // Like a poker lobby: courses you can book at your time are ranked; full ones and closed ones
   // are listed apart below, so they're easy to find but never take a spot in the ranking.
   const isFull = (r: Result) => r.open && r.times != null && r.times.length === 0;
-  const bookable = results.filter((r) => r.open && !isFull(r));
   const full = results.filter(isFull);
+  const ranked = results.filter((r) => r.open && (f.full || !isFull(r)));
   const closed = results.filter((r) => !r.open);
   const today = todayIn(f.region.timeZone);
   const w = rangeLabel(f.range);
@@ -94,7 +94,18 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       <nav className="tabs days" aria-label="Day">
         {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => (
           <Link key={d} href={`/results?${filtersToQuery(f, { d })}`} aria-current={d === f.date}>
-            {dayLabel(d, today)}
+            <span className="day-name">{dayLabel(d, today)}</span>
+            {(() => {
+              // The day's forecast near your start: the courses are close enough to share it.
+              const day = days.find((x) => x.date === d);
+              return day && day.high != null ? (
+                <span className="day-wx">
+                  <SkyIcon sky={day.sky} rain={day.rain} size={16} /> {day.high}°
+                </span>
+              ) : (
+                <span className="day-wx" aria-hidden="true">&nbsp;</span>
+              );
+            })()}
           </Link>
         ))}
       </nav>
@@ -130,64 +141,21 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 </div>
               );
             })}
-          </div>
-        </details>
-        <details className="howsort" data-dismiss>
-          <summary>How we sort</summary>
-          <div className="howsort-pop">
-            <p>
-              <b>Recommended</b> adds the price at your time to your drive: a dollar and a minute count the same.
+            <p className="sortmenu-how">
+              <b>How Recommended works:</b> the price at your time plus your drive, a dollar and a minute counting the same.
               Bad weather moves a course down a little, and so does booking by phone only or a course that may be closed.
+              Courses can&apos;t pay to move up.
             </p>
-            <p>Courses can&apos;t pay to move up.</p>
           </div>
         </details>
+        {full.length > 0 && (
+          <Link className={`fulltoggle${f.full ? " on" : ""}`} href={`/results?${filtersToQuery(f, { full: f.full ? null : "1" })}`} aria-pressed={f.full} scroll={false}>
+            <i aria-hidden="true" /> Show full <span>{full.length}</span>
+          </Link>
+        )}
         <CloseOnOutside />
       </div>
-      {full.length > 0 && bookable.length > 0 && (
-        <p className="full-line">
-          <span className="full-k">Full at your time</span>{" "}
-          {full.slice(0, 3).map((r) => shortName(r.course.name)).join(", ")}
-          {full.length > 3 && ` +${full.length - 3}`} · <a href="#full">See them</a>
-        </p>
-      )}
 
-      {strip.length >= 3 && (() => {
-        const inW = strip.filter((h) => inWindows(h.hour, f.range));
-        const hs = inW.length ? inW : strip;
-        const lo = Math.min(...hs.map((h) => h.temp)), hi = Math.max(...hs.map((h) => h.temp));
-        const fLo = Math.min(...hs.map((h) => h.feels)), fHi = Math.max(...hs.map((h) => h.feels));
-        const feelsDiff = Math.abs(fLo - lo) >= 3 || Math.abs(fHi - hi) >= 3;
-        const rain = Math.max(...hs.map((h) => h.rain)), wind = Math.max(...hs.map((h) => h.wind));
-        const sky = hs[Math.floor(hs.length / 2)].sky;
-        return (
-          <details className="wx" style={{ borderLeftColor: tempColor(Math.round((lo + hi) / 2)) }}>
-            <summary>
-              <SkyIcon sky={sky} />
-              <span className="wx-line">
-                <b>{lo === hi ? `${hi}°` : `${lo}–${hi}°`}</b>
-                {/* Feels-like range, beside the thermometer range, when wind chill or heat changes it. */}
-                {feelsDiff && <span className="wx-feels">feels {fLo === fHi ? `${fHi}°` : `${fLo}–${fHi}°`}</span>}
-                {/* One tag: rain if likely, else wind if strong, else dry. The hourly row has the rest. */}
-                {rain >= 20 ? (
-                  <span className="wx-wet">{rain}% rain</span>
-                ) : wind >= 13 ? (
-                  <span className="wx-windy">Wind {wind} mph</span>
-                ) : (
-                  <span className="wx-dry">Dry</span>
-                )}
-                              </span>
-              <span className="wx-more">Hourly</span>
-            </summary>
-            <HourlyRow
-              hours={strip}
-              windows={f.range}
-              night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
-            />
-            <p className="wx-place">Near {f.origin?.label ?? f.region.label}{sun && <> · Sunset {clockIn(sun.sunset, f.region.timeZone)} · last light {clockIn(sun.lastLight, f.region.timeZone)}</>}</p>
-          </details>
-        );
-      })()}
 
 
       {results.length > 0 && openCount === 0 && (
@@ -205,11 +173,14 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         <p className="empty">No courses match. Try a longer drive or a higher price.</p>
       ) : (
         <>
-          {bookable.length === 0 && full.length > 0 && (
-            <p className="empty">Every open course is full for your time. Try another time or day, or get a text if one opens.</p>
+          {ranked.length === 0 && full.length > 0 && (
+            <p className="empty">
+              Every open course is full for your time.{" "}
+              <Link href={`/results?${filtersToQuery(f, { full: "1" })}`}>Show them</Link> to get a text if one opens.
+            </p>
           )}
           <ol className="rows">
-            {bookable.map((r, i) => (
+            {ranked.map((r, i) => (
               <Fragment key={r.course.id}>
                 {/* A labelled break where the photos stop, so a plain card isn't read as part of the photo above it. */}
                 {key && i === PHOTO_CARDS && <li className="rows-break" aria-hidden="true">More courses</li>}
@@ -217,15 +188,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
               </Fragment>
             ))}
           </ol>
-          <ShowMoreRows total={bookable.length} first={FIRST} />
-          {full.length > 0 && (
-            <section className="lite" id="full">
-              <h2 className="lite-h">Full at your time <span>{full.length}</span></h2>
-              <ol className="lite-rows">
-                {full.map((r) => <LiteRow key={r.course.id} r={r} f={f} query={query} />)}
-              </ol>
-            </section>
-          )}
+          <ShowMoreRows total={ranked.length} first={FIRST} />
           {closed.length > 0 && (
             <section className="lite" id="closed">
               <h2 className="lite-h">Closed for the season <span>{closed.length}</span></h2>
@@ -306,7 +269,7 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
     .filter((part) => !/twilight rate|rain|wind|calm|dry/i.test(part))
     .join(" · ");
   return (
-    <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
+    <li className={`row${r.open ? "" : " closed"}${r.open && r.times?.length === 0 ? " row-full" : ""}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       {/* The name gets the full width, so it rarely wraps. */}
       <div className="row-head">
@@ -342,7 +305,7 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
         {r.times ? <TimeChips times={r.times} hours={r.hours} show={chipsThatFit(r.times, 3, 15)} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} /> : <span className="row-foot-note">{r.open && book.kind === "call" ? "Tee times by phone" : ""}</span>}
         {book.href ? (
           <TrackedLink
-            className={`btn${book.kind === "book" ? "" : " alt"}`}
+            className={`btn${book.kind === "book" && !(r.open && r.times?.length === 0) ? "" : " alt"}`}
             href={book.href}
             newTab={book.kind !== "call"}
             tap={{ course: c.id, action: book.kind, page: "results", date: f.date, window: f.window, players }}

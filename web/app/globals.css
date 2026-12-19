@@ -1183,3 +1183,24 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .lite-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .lite-act { flex: none; font-size: 13px; font-weight: 600; color: var(--green); text-decoration: none; text-align: right; max-width: 120px; }
 .lite-act:hover { text-decoration: underline; }
+
+/* Day tabs carry the day's weather: the day's sky and high under the name. */
+.tabs.days a { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.tabs.days .day-wx { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.tabs.days .day-wx svg { flex: none; }
+.tabs.days [aria-current="true"] .day-wx { color: var(--ink); }
+
+/* Show full: a small on/off control beside Sort. */
+.fulltoggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; flex: none; }
+.fulltoggle i { width: 14px; height: 14px; border: 1.5px solid var(--rule-strong); border-radius: 3px; background: #fff; position: relative; }
+.fulltoggle.on i { background: var(--green); border-color: var(--green); }
+.fulltoggle.on i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fulltoggle span { color: var(--muted); font-weight: 500; }
+
+/* A full course in its ranked spot: greyed, with the text-me link where tee times go. */
+.row.row-full .row-name, .row.row-full .price, .row.row-full .row-meta, .row.row-full .row-facts, .row.row-full .price-note, .row.row-full .price-twi { opacity: .55; }
+.row.row-full .row-photo { filter: grayscale(.6); opacity: .7; }
+
+.sortmenu-how { margin: 6px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--rule); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.sortmenu-how b { color: var(--ink); font-weight: 600; }
+.bar .fulltoggle { margin-left: auto; }

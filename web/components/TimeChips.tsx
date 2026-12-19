@@ -37,7 +37,7 @@ export default function TimeChips({ times, hours, href, watchHref, show = 4 }: {
   if (times.length === 0)
     return (
       <div className="times none">
-        No open times for your group{watchHref && <> · <Link href={watchHref} className="watch-link">Text me if one opens</Link></>}
+        Full at your time{watchHref && <> · <Link href={watchHref} className="watch-link">Text me if one opens</Link></>}
       </div>
     );
   return (
