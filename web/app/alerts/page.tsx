@@ -96,6 +96,7 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<R
           href: `/results?${t.query}`,
         }))}
         courses={courses}
+        allCourses={coursesIn(region.key).map((c) => ({ id: c.id, name: courseName(c.name) })).sort((x, y) => x.name.localeCompare(y.name))}
         region={region.key}
         towns={region.origins.map((o) => ({ key: o.key, label: o.label }))}
         start={readStart(sp)}

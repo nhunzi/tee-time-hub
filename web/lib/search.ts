@@ -28,6 +28,7 @@ export type Filters = {
   avail: boolean; // only courses with a tee time open for this group
   full: boolean; // also list courses that are full at your time, greyed, in their ranked spot
   sort: Sort;
+  courses: string[] | null; // only these courses (weekly picks for a golfer's own list); null = all
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -87,6 +88,7 @@ export function readFilters(p: Params, saved?: string | null): Filters {
     avail: one(p, "avail") === "1",
     full: one(p, "full") === "1",
     sort: SORT_KEYS.includes(sort as Sort) ? (sort as Sort) : "recommended",
+    courses: one(p, "c") ? one(p, "c")!.split(",").filter(Boolean).slice(0, 10) : null,
   };
 }
 
@@ -107,6 +109,7 @@ export function filtersToQuery(f: Filters, change: Partial<Record<string, string
     avail: f.avail ? "1" : null,
     full: f.full ? "1" : null,
     sort: f.sort === "recommended" ? null : f.sort,
+    c: f.courses?.length ? f.courses.join(",") : null,
     ...change,
   };
   const s = new URLSearchParams();
@@ -149,7 +152,7 @@ function recommendedCost(r: Result, typicalPrice: number, wantsNine: boolean, be
 }
 
 export async function search(f: Filters): Promise<{ results: Result[]; excluded: number; weatherLoaded: boolean; openCount: number; strip: Hour[]; days: Day[] }> {
-  const all = coursesIn(f.region.key).map(withSamplePrice);
+  const all = coursesIn(f.region.key).filter((c) => !f.courses || f.courses.includes(c.id)).map(withSamplePrice);
   const today = todayIn(f.region.timeZone);
   const nowMinute = nowMinuteIn(f.region.timeZone);
   const samples = sampleTeeTimesOn();

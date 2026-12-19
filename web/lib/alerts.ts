@@ -6,6 +6,7 @@
 //    text the moment a matching time opens. Needs live tee sheets, which come only
 //    from official APIs or a course's consent. Until then it runs on sample tee
 //    times, and openings are simulated from the My alerts page.
+import { courseName } from "./courseName";
 import { randomUUID } from "node:crypto";
 import { accountDb, newSlug } from "./auth.ts";
 import { readFilters, search, type Result } from "./search.ts";
@@ -32,12 +33,12 @@ export function sendDay(playDay: number): string {
 
 // The saved search, without the date: the date is picked fresh each week.
 export function cleanQuery(q: string): string {
-  const keep = ["r", "o", "lat", "lng", "t", "p", "max", "h", "drive", "lv", "dry"];
+  const keep = ["r", "o", "lat", "lng", "t", "p", "max", "h", "drive", "lv", "dry", "c"];
   const src = new URLSearchParams(q);
   const out = new URLSearchParams();
   for (const k of keep) {
     const v = src.get(k);
-    if (v && v.length < 40) out.set(k, v);
+    if (v && v.length < (k === "c" ? 600 : 40)) out.set(k, v);
   }
   return out.toString();
 }
@@ -52,7 +53,8 @@ export function describe(query: string): string {
   if (f.maxPrice) parts.push(`under $${f.maxPrice}`);
   if (f.holes) parts.push(`${f.holes} holes`);
   if (f.maxDrive) parts.push(`within ${f.maxDrive} min`);
-  if (f.origin) parts.push(`from ${f.origin.label}`);
+  if (f.courses?.length) parts.push(f.courses.length <= 3 ? `at ${f.courses.map((id) => courseName(getCourse(id)?.name ?? id)).join(", ")}` : `at your ${f.courses.length} courses`);
+  else if (f.origin) parts.push(`from ${f.origin.label}`);
   return parts.join(" · ");
 }
 

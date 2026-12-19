@@ -1358,3 +1358,15 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .w-matches button { background: var(--card); }
 .watch-bar.on b { color: var(--green); }
 .alerts-page .al-section h2 { font: 600 21px/1.2 var(--serif), Georgia, serif; text-transform: none; letter-spacing: -0.01em; border: 0; padding: 0; margin: 0 0 8px; }
+
+/* Course picker in the alert forms: a list of every course to tick. */
+.cpick { margin-top: 2px; }
+.cpick-top { display: flex; align-items: center; gap: 10px; }
+.cpick-top .w-find { margin-top: 0; flex: 1; }
+.cpick-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.cpick-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.cpick-list li + li { border-top: 1px solid var(--rule); }
+.cpick-list label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 15px; cursor: pointer; }
+.cpick-list input { width: 20px; height: 20px; accent-color: var(--green); flex: none; margin: 0; }
+.cpick-list label:has(input:checked) { background: #eef6f0; font-weight: 600; }
+.cpick-none { padding: 10px 12px; color: var(--muted); font-size: 14px; }

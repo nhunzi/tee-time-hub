@@ -28,6 +28,7 @@ export default function AlertsHub({
   watches,
   picks,
   courses,
+  allCourses,
   region,
   towns,
   start,
@@ -36,6 +37,7 @@ export default function AlertsHub({
   watches: WatchRow[];
   picks: PicksRow[];
   courses: Option[];
+  allCourses: Option[]; // every public course, for weekly picks
   region: string;
   towns: Town[];
   start: NewAlert; // opened from a course page or results: a new alert, filled in
@@ -62,6 +64,7 @@ export default function AlertsHub({
         <WeeklyPicksForm
           region={region}
           towns={towns}
+          courses={allCourses}
           initialDay={start?.kind === "weekly" ? start.day : 6}
           initialQuery={start?.kind === "weekly" ? start.query : ""}
           onSaved={saved}
@@ -121,7 +124,7 @@ export default function AlertsHub({
                   {picks.map((t) => (
                     <li key={t.id} className={t.paused ? "paused" : ""}>
                       {open === t.id ? (
-                        <WeeklyPicksForm region={region} towns={towns} initialDay={t.day} initialQuery={t.query} id={t.id} onSaved={saved} onCancel={close} />
+                        <WeeklyPicksForm region={region} towns={towns} courses={allCourses} initialDay={t.day} initialQuery={t.query} id={t.id} onSaved={saved} onCancel={close} />
                       ) : (
                         <>
                           <b>{t.title}</b>

@@ -64,6 +64,39 @@ function Phone({ save }: { save: () => void }) {
   );
 }
 
+
+// Every course in a list to tick, several at once. The search box only narrows the
+// list. Suggested courses (the one you were on, its neighbours) come first.
+function CoursePicker({ courses, picked, setPicked, suggested }: { courses: Option[]; picked: string[]; setPicked: (v: string[]) => void; suggested: string[] }) {
+  const [find, setFind] = useState("");
+  const q = find.trim().toLowerCase();
+  const rank = (id: string) => (suggested.includes(id) ? suggested.indexOf(id) : suggested.length);
+  const list = courses
+    .filter((c) => !q || c.name.toLowerCase().includes(q))
+    .sort((x, y) => rank(x.id) - rank(y.id) || x.name.localeCompare(y.name));
+  return (
+    <div className="cpick">
+      <div className="cpick-top">
+        <input className="w-find" type="search" placeholder="Search courses" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search courses" />
+        <span className="cpick-count">
+          {picked.length} picked{picked.length > 0 && <> · <button type="button" className="linkish" onClick={() => setPicked([])}>Clear</button></>}
+        </span>
+      </div>
+      <ul className="cpick-list">
+        {list.map((c) => (
+          <li key={c.id}>
+            <label>
+              <input type="checkbox" checked={picked.includes(c.id)} onChange={() => setPicked(toggle(picked, c.id))} />
+              <span>{c.name}</span>
+            </label>
+          </li>
+        ))}
+        {!list.length && <li className="cpick-none">No course matches “{find}”.</li>}
+      </ul>
+    </div>
+  );
+}
+
 // ---------- Opening alert ----------
 
 export function OpeningAlertForm({
@@ -85,12 +118,7 @@ export function OpeningAlertForm({
   const [days, setDays] = useState<number[]>(initial.days);
   const [times, setTimes] = useState<number[]>(timesFor(initial.from, initial.to));
   const [players, setPlayers] = useState(initial.players);
-  const [find, setFind] = useState("");
   const s = useSave("/api/watches", onSaved);
-
-  const name = (cid: string) => courses.find((c) => c.id === cid)?.name ?? cid;
-  const quick = [...new Set([...picked, ...suggested])];
-  const matches = find.trim().length >= 2 ? courses.filter((c) => !quick.includes(c.id) && c.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 6) : [];
 
   function save() {
     const hours = hoursFor(times);
@@ -109,17 +137,7 @@ export function OpeningAlertForm({
         <>
           <div className="w-group">
             <span className="w-label">Courses</span>
-            {quick.length > 0 && <Chips wide items={quick.map((cid) => ({ key: cid, label: name(cid) }))} on={(k) => picked.includes(k)} onTap={(k) => setPicked(toggle(picked, k))} />}
-            <input className="w-find" type="search" placeholder="Add a course" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a course to add" />
-            {matches.length > 0 && (
-              <div className="w-chips w-matches">
-                {matches.map((c) => (
-                  <button key={c.id} type="button" onClick={() => { setPicked([...picked, c.id]); setFind(""); }}>
-                    + {c.name}
-                  </button>
-                ))}
-              </div>
-            )}
+            <CoursePicker courses={courses} picked={picked} setPicked={setPicked} suggested={suggested} />
           </div>
           <div className="w-group">
             <span className="w-label">Days</span>
@@ -154,6 +172,7 @@ export type Town = { key: string; label: string };
 export function WeeklyPicksForm({
   region,
   towns,
+  courses,
   initialDay,
   initialQuery,
   id,
@@ -162,6 +181,7 @@ export function WeeklyPicksForm({
 }: {
   region: string;
   towns: Town[];
+  courses: Option[]; // for "only these courses"
   initialDay: number;
   initialQuery: string; // a saved search, e.g. "o=albany&t=13-20&p=2"
   id?: string;
@@ -175,12 +195,15 @@ export function WeeklyPicksForm({
   const [times, setTimes] = useState<number[]>(timesFor(t0 || 6, t1 || 20));
   const [players, setPlayers] = useState(Number(q0.get("p")) || 2);
   const [holes, setHoles] = useState(Number(q0.get("h")) || 0);
+  const [mine, setMine] = useState<string[]>((q0.get("c") ?? "").split(",").filter(Boolean));
+  const [only, setOnly] = useState(mine.length > 0);
   const s = useSave("/api/saturday", onSaved);
   const sendName = DAY_LONG[(day + 5) % 7]; // the text goes out two days before
 
   function save() {
     const hours = hoursFor(times);
     if (!hours) return s.setError("Pick a time of day.");
+    if (only && !mine.length) return s.setError("Pick at least one course, or choose Any course.");
     // Keep the rest of a search made on the results page (max price, drive...), change what the form shows.
     const q = new URLSearchParams(initialQuery);
     q.set("r", region);
@@ -191,6 +214,8 @@ export function WeeklyPicksForm({
     q.set("p", String(players));
     if (holes) q.set("h", String(holes));
     else q.delete("h");
+    if (only) q.set("c", mine.join(","));
+    else q.delete("c");
     s.send({ id, day, q: q.toString() });
   }
 
@@ -201,13 +226,18 @@ export function WeeklyPicksForm({
         <Phone save={save} />
       ) : (
         <>
-          <p>Every {sendName} evening, a text with the 3 best places to play {DAY_LONG[day]}.</p>
+          <p>Every {sendName} evening, a text with the 3 best {only ? "of your courses" : "places to play"} {DAY_LONG[day]}.</p>
           <div className="w-group">
             <span className="w-label">Day you play</span>
             <Chips items={DAY_SHORT.map((d, i) => ({ key: i, label: d }))} on={(k) => day === k} onTap={setDay} />
           </div>
           <div className="w-group">
-            <span className="w-label">From</span>
+            <span className="w-label">Courses</span>
+            <Chips wide items={[{ key: "any", label: "Any course" }, { key: "only", label: "Only courses I pick" }]} on={(k) => (k === "only") === only} onTap={(k) => setOnly(k === "only")} />
+            {only && <CoursePicker courses={courses} picked={mine} setPicked={setMine} suggested={[]} />}
+          </div>
+          <div className="w-group">
+            <span className="w-label">{only ? "Drive times from" : "From"}</span>
             <select className="w-select" value={town} onChange={(e) => setTown(e.target.value)}>
               {towns.map((t) => (
                 <option key={t.key} value={t.key}>{t.label}</option>
