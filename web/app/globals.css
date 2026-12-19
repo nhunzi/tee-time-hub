@@ -1303,3 +1303,11 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .tabs.days .dh-caret { display: inline-block; width: 6px; height: 6px; border: solid var(--green); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); margin-left: 5px; transition: transform .15s; }
 .tabs.days a.open .dh-caret { transform: rotate(-135deg) translateY(-1px); }
 @media (min-width: 960px) { .tabs.days .dh-caret { display: none; } .day-hours, .day-hours.open { display: none; } }
+
+/* Phone cards: a shorter photo so about two courses fit on a screen, plain-grey difficulty
+   so one coloured tag doesn't compete with the reason, and a slightly smaller name. */
+@media (max-width: 959px) {
+  .row-photo img, .row-photo-wait { aspect-ratio: 2.7 / 1; object-position: 50% 55%; }
+  .row-name { font-size: 19px; }
+  .row-facts .level { color: var(--muted); font-weight: 400; }
+}
