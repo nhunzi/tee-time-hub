@@ -83,14 +83,15 @@ def download_extract():
     part = path + ".part"
     with urllib.request.urlopen(urllib.request.Request(EXTRACT, headers={"User-Agent": "tee-time-hub-pipeline/1.0"}), timeout=120) as r, open(part, "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
-        done = 0
+        done, shown = 0, 0
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
                 break
             f.write(chunk)
             done += len(chunk)
-            if done % (25 << 20) < (1 << 20):
+            if done - shown >= 25 << 20:  # a line every 25 MB
+                shown = done
                 print(f"  {done >> 20} of {total >> 20} MB")
     os.replace(part, path)
     return path
