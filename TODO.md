@@ -15,6 +15,8 @@ Nick's running list. Newest decisions first in each section. Updated Dec 18, 202
 
 ## Next up (Claude builds)
 
+- [ ] **Real drive times (parked Dec 19).** Code is done and on the preview: `pipeline/drive_times.py` builds a road drive-time table from OpenStreetMap, and `web/lib/drive.ts` uses it automatically once `web/data/drive/capital-region.json` exists. Until then drive times are still the old rough estimate (straight line x 1.3 at 38 mph). Blocked on downloading the road map: the Overpass server was overloaded (502/504) on Nick's Mac, and this cloud environment's proxy drops OpenStreetMap downloads. Next try: re-run `python3 pipeline/drive_times.py capital-region` on a quiet day (downloaded tiles are kept), or switch the script to read Geofabrik's New York file instead of Overpass. When it lands: compare 10 routes with Google Maps, remove the estimate fallback in `drive.ts`, add the OpenStreetMap credit to the About page. Later: live traffic for same-day searches (Apple MapKit's free allowance looks best; check its terms), and a self-hosted routing server if we go national.
+
 - [x] **Make alerts easier to find (on preview Dec 18):** "Watch for openings" in empty-slot notes, on full results cards and near the top of tee times; Alerts link in the header for everyone.
 - [x] **Cut Google cost (preview Dec 18):** Google photos on the top 5 result cards only, no Google rating on cards, 3 photos on course pages instead of 6. About 12¢ per search and ~4¢ per course page after free tiers. Next step if needed: top 3.
 
