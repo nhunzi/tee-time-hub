@@ -1319,3 +1319,22 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .teelist .tc-spots svg { width: 8px; height: 10px; }
 .teelist .tc-price { font-size: 15px; }
 #times .watch-wrap { margin-top: 14px; }
+
+/* Course page, wide screens: the header runs across, then two columns.
+   Left: day, tee times, weather, reviews. Right: rates, scorecard, contact, map.
+   No tabs here, everything shows; phones keep the tabbed single column. */
+.c-cols, .c-main, .c-side { display: contents; }
+@media (min-width: 960px) {
+  body:has(.course) main, body:has(.course) .masthead-in, body:has(.course) .foot-in { max-width: 1180px; }
+  .course .jump { display: none; }
+  .course[data-tab] .panel[id], .course[data-tab] .daypick { display: block; }
+  .c-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-top: 22px; }
+  .c-main, .c-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .c-main > .panel, .c-side > .panel, .c-main > .daypick { margin: 0; }
+  .c-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: end; }
+  .c-head h1, .c-head .c-sub, .c-head .c-facts { grid-column: 1; }
+  .c-head .c-actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+  .c-head .c-note { grid-column: 1 / -1; }
+  .course #cp-hero .photos img { height: 260px; }
+}
+@media (min-width: 960px) { .c-main .week, .c-main .week .hlist, .c-main ol.days, .c-main .hlist { max-width: none; } }

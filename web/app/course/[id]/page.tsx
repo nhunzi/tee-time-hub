@@ -249,6 +249,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
         initial={hasSheet ? "times" : "weather"}
       />
 
+      {/* Desktop: decide on the left (day, tee times, weather, reviews), look things up on the right.
+          Phones: the wrappers vanish (display: contents) and the tabs show one panel at a time. */}
+      <div className="c-cols">
+      <div className="c-main">
       {/* Day picker for tee times (the Weather tab has its own week list). */}
       <div className="daypick">
         <span className="label-month">{monthsOf(Array.from({ length: 7 }, (_, i) => addDays(today, i)))}</span>
@@ -322,6 +326,17 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <p className="fine">Forecast: National Weather Service. Radar: NOAA.</p>
       </section>
 
+      {key && (
+        <section id="reviews" className="panel">
+          <div className="panel-head">
+            <h2>Reviews</h2>
+            <span className="panel-sub">from Google</span>
+          </div>
+          <div id="cp-reviews" />
+        </section>
+      )}
+      </div>
+      <aside className="c-side">
       <section id="course" className="panel">
         <div className="panel-head">
           <h2>The course</h2>
@@ -433,16 +448,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </dl>
         <div id="cp-map" />
       </section>
+      </aside>
+      </div>
 
-      {key && (
-        <section id="reviews" className="panel">
-          <div className="panel-head">
-            <h2>Reviews</h2>
-            <span className="panel-sub">from Google</span>
-          </div>
-          <div id="cp-reviews" />
-        </section>
-      )}
 
       {key && <CoursePlace apiKey={key} placeId={c.placeId} name={c.name} city={c.city} state={c.state} lat={c.lat} lng={c.lng} />}
 
