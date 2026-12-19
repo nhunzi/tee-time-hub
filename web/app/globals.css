@@ -1204,3 +1204,9 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 .sortmenu-how { margin: 6px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--rule); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .sortmenu-how b { color: var(--ink); font-weight: 600; }
 .bar .fulltoggle { margin-left: auto; }
+
+/* The chosen day's hours, right under the day tabs. */
+.day-hours { margin: 2px 0 8px; }
+.day-hours .hstrip { padding-top: 2px; }
+.day-hours-sun { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.fulltoggle.off { opacity: .45; cursor: default; }

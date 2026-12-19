@@ -49,7 +49,7 @@ const SORT_LABEL = Object.fromEntries(SORTS.flatMap((g) => g.items.map((i) => [i
 export default async function Results({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const f = readFilters(params, (await cookies()).get(START_COOKIE)?.value);
-  const { results, weatherLoaded, openCount, days } = await search(f);
+  const { results, weatherLoaded, openCount, days, strip } = await search(f);
   // Like a poker lobby: courses you can book at your time are ranked; full ones and closed ones
   // are listed apart below, so they're easy to find but never take a spot in the ranking.
   const isFull = (r: Result) => r.open && r.times != null && r.times.length === 0;
@@ -110,6 +110,16 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         ))}
       </nav>
       <ScrollCurrent selector='.tabs.days [aria-current="true"]' />
+      {strip.length >= 3 && (
+        <div className="day-hours">
+          <HourlyRow
+            hours={strip}
+            windows={f.range}
+            night={sun ? (h) => h < sunHour(sun.sunrise, f.region.timeZone) || h > sunHour(sun.sunset, f.region.timeZone) : undefined}
+          />
+          {sun && <p className="day-hours-sun">Near {f.origin?.label ?? f.region.label} · Sunset {clockIn(sun.sunset, f.region.timeZone)}</p>}
+        </div>
+      )}
       {next && (
         <p className="passed">
           Tee times for today in those hours have passed.{" "}
@@ -148,6 +158,11 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             </p>
           </div>
         </details>
+        {hasSheets && full.length === 0 && (
+          <span className="fulltoggle off" title="No course is full at your time">
+            <i aria-hidden="true" /> Show full <span>0</span>
+          </span>
+        )}
         {full.length > 0 && (
           <Link className={`fulltoggle${f.full ? " on" : ""}`} href={`/results?${filtersToQuery(f, { full: f.full ? null : "1" })}`} aria-pressed={f.full} scroll={false}>
             <i aria-hidden="true" /> Show full <span>{full.length}</span>
