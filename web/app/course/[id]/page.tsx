@@ -29,7 +29,7 @@ import { currentUser } from "@/lib/auth";
 import { alertsFor, minuteText, SHORT_DAYS, watchFrom, watchTo } from "@/lib/alerts";
 import { courseName } from "@/lib/courseName";
 import { filtersToQuery, readFilters, START_COOKIE } from "@/lib/search";
-import { getForecast } from "@/lib/weather";
+import { amountShort, getForecast } from "@/lib/weather";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -123,6 +123,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         label: d.date === today ? "Today" : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`)),
         sky: d.sky,
         rain: d.rain,
+        amount: amountShort(hs),
         low: d.low ?? d.high!,
         high: d.high ?? d.low!,
         summary: verdict(hs, until),

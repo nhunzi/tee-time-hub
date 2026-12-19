@@ -10,6 +10,7 @@ export type WeekDay = {
   label: string; // "Today", "Thu, Dec 17"
   sky: string;
   rain: number;
+  amount: string; // forecast amount over golf hours, e.g. '0.3"'
   low: number;
   high: number;
   summary: string | null; // one-line verdict for the day's golf hours
@@ -29,7 +30,7 @@ export default function WeekWeather({ days, open, windows }: { days: WeekDay[]; 
           <summary className="wk-row">
             <span className="wk-name">{d.label}</span>
             <SkyIcon sky={d.sky} rain={d.rain} size={22} />
-            <span className="wk-rain">{d.rain >= 20 ? `${d.rain}%` : ""}</span>
+            <span className="wk-rain">{d.rain >= 20 ? `${d.rain}%` : ""}{d.amount && (d.rain >= 20 || !d.amount.startsWith("<")) && <small>{d.amount}</small>}</span>
             <span className="wk-lo">{d.low}°</span>
             <span className="wk-bar">
               <i style={{ left: `${((d.low - min) / span) * 100}%`, right: `${((max - d.high) / span) * 100}%`, background: `linear-gradient(to right, ${tempColor(d.low)}, ${tempColor(d.high)})` }} />

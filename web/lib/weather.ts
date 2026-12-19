@@ -13,6 +13,8 @@ export type Hour = {
   wind: number; // mph, upper end of NWS range
   gust: number | null;
   rain: number; // % chance
+  inches: number; // forecast rain (liquid) in this hour, from NWS's 6-hour amounts spread evenly
+  snow: number; // forecast snowfall in inches, the same way
   sky: string; // NWS short forecast, e.g. "Mostly Sunny"
   dir: string; // wind from, e.g. "NW"
 };
@@ -71,13 +73,51 @@ export function feelsLike(t: number, windMph: number, rh: number | null): number
   return t;
 }
 
+// NWS gives rain and snow amounts in blocks (usually 6 hours, in mm), on its grid data.
+// We spread each block evenly over its hours, in inches, so any stretch of hours can be
+// added up. We only ever show sums over several hours, never one hour's share.
+type GridSeries = { values: { validTime: string; value: number | null }[] } | undefined;
+const hourKey = (iso: string) => Math.floor(Date.parse(iso) / 3600000);
+function perHour(series: GridSeries): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const v of series?.values ?? []) {
+    const [start, dur] = v.validTime.split("/");
+    const m = dur.match(/P(?:(\d+)D)?T?(?:(\d+)H)?/);
+    const n = Math.max(1, Number(m?.[1] ?? 0) * 24 + Number(m?.[2] ?? 0));
+    const each = (v.value ?? 0) / 25.4 / n;
+    for (let i = 0; i < n; i++) out.set(hourKey(start) + i, each);
+  }
+  return out;
+}
+
+// Forecast amount over some hours, in words: "0.3 in of rain", "2 in of snow", null when dry.
+export function amountText(hours: Hour[]): string | null {
+  const rain = hours.reduce((s, h) => s + h.inches, 0);
+  const snow = hours.reduce((s, h) => s + h.snow, 0);
+  if (snow >= 0.1) return `${snow < 1 ? snow.toFixed(1) : Math.round(snow)} in of snow`;
+  if (rain < 0.01) return null;
+  if (rain < 0.1) return "under 0.1 in of rain";
+  return `${rain.toFixed(rain < 1 ? 1 : 2).replace(/0$/, "")} in of rain`;
+}
+// Short form for tight spots: '0.3"', or '2" snow' with kind (the sky icon already says snow on the week list).
+export function amountShort(hours: Hour[], kind = false): string {
+  const t = amountText(hours);
+  if (!t) return "";
+  if (t.startsWith("under")) return '<0.1"';
+  const [n, , , what] = t.split(" ");
+  return kind && what === "snow" ? `${n}" snow` : `${n}"`;
+}
+
 export async function getForecast(lat: number, lng: number): Promise<Forecast | null> {
   try {
     const point = await nws(`https://api.weather.gov/points/${lat.toFixed(3)},${lng.toFixed(3)}`, 60 * 60 * 24 * 30);
-    const [hourly, daily] = await Promise.all([
+    const [hourly, daily, grid] = await Promise.all([
       nws(point.properties.forecastHourly, 3600),
       nws(point.properties.forecast, 3600).catch(() => null),
+      nws(point.properties.forecastGridData, 3600).catch(() => null),
     ]);
+    const rainBy = perHour(grid?.properties?.quantitativePrecipitation);
+    const snowBy = perHour(grid?.properties?.snowfallAmount);
     const hours: Hour[] = (hourly.properties.periods as NwsPeriod[]).map((p) => ({
       date: p.startTime.slice(0, 10),
       hour: Number(p.startTime.slice(11, 13)),
@@ -86,6 +126,8 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
       wind: mph(p.windSpeed),
       gust: p.windGust ? mph(p.windGust) : null,
       rain: p.probabilityOfPrecipitation?.value ?? 0,
+      inches: rainBy.get(hourKey(p.startTime)) ?? 0,
+      snow: snowBy.get(hourKey(p.startTime)) ?? 0,
       sky: p.shortForecast,
       dir: p.windDirection ?? "",
     }));
@@ -111,7 +153,7 @@ export async function getForecast(lat: number, lng: number): Promise<Forecast | 
   }
 }
 
-export type WindowWeather = { temp: number; feels: number; wind: number; rain: number; sky: string };
+export type WindowWeather = { temp: number; feels: number; wind: number; rain: number; amount: string; sky: string };
 
 // Weather summary for a date and time window: average temperature, worst wind and rain chance.
 export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow[] | Range): WindowWeather | null {
@@ -125,6 +167,7 @@ export function weatherFor(f: Forecast | null, date: string, windows: TimeWindow
     feels: Math.round(hrs.reduce((s, h) => s + h.feels, 0) / hrs.length),
     wind: Math.max(...hrs.map((h) => h.wind)),
     rain: Math.max(...hrs.map((h) => h.rain)),
+    amount: amountShort(hrs, true),
     sky,
   };
 }

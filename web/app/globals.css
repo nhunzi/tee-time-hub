@@ -1407,3 +1407,7 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 /* Course page: the floating Book bar steps aside while the alert form is open, so it
    doesn't cover the form or the course dropdown. */
 body:has(#watch .alert-box:not(.done)) .course .bookbar { display: none; }
+/* Forecast rain/snow amount: under the rain chance on the week list, and one line over your hours. */
+.wk-rain small { display: block; font-size: 11px; color: #2f6fb3; font-weight: 600; line-height: 1.1; }
+.wx-amt { margin: 2px 0 8px; font-size: 13px; color: #2f6fb3; font-weight: 600; }
+.day-hours .wx-amt { margin: 0 0 6px; }

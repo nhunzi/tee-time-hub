@@ -23,6 +23,7 @@ import { inWindows } from "@/lib/dates";
 import { difficulty, LEVELS } from "@/lib/difficulty";
 import ScrollCurrent from "@/components/ScrollCurrent";
 import { clockIn, sunTimes } from "@/lib/sun";
+import { amountText } from "@/lib/weather";
 
 // Local hour (0-23) of a moment, for drawing the moon after sunset.
 const sunHour = (d: Date, timeZone: string) => Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(d));
@@ -75,6 +76,9 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   // The weather in your hours near your start: the selected day tab shows its range.
   const inW = strip.filter((h) => inWindows(h.hour, f.range));
   const yourHours = inW.length ? inW : strip;
+  // Forecast rain or snow over your hours: "0.3 in of rain, 8am–noon".
+  const yourAmt = amountText(yourHours);
+  const yourAmount = yourAmt && yourHours.length ? `${yourAmt[0].toUpperCase()}${yourAmt.slice(1)}, ${hourLabel(yourHours[0].hour)}–${hourLabel(yourHours[yourHours.length - 1].hour + 1)}` : null;
   const yourRange = yourHours.length
     ? { lo: Math.min(...yourHours.map((h) => h.temp)), hi: Math.max(...yourHours.map((h) => h.temp)) }
     : null;
@@ -101,6 +105,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
         {strip.length >= 3 && (
           <section className="panel">
             <h2>Weather <span>near {f.origin?.label ?? f.region.label}</span></h2>
+            {yourAmount && <p className="wx-amt">{yourAmount}</p>}
             <ul className="vhours">
               {strip.map((h) => (
                 <Fragment key={h.hour}>
@@ -165,6 +170,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
       <ScrollCurrent selector='.tabs.days [aria-current="true"]' />
       {strip.length >= 3 && (
         <div className="day-hours" id="day-hours">
+          {yourAmount && <p className="wx-amt">{yourAmount}</p>}
           <HourlyRow
             hours={strip}
             windows={f.range}
@@ -361,7 +367,7 @@ function Row({ r, f, query, photoKey, more, area }: { r: Result; f: Filters; que
           {lv && <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span>}
           {r.open && reason && <span className="row-reason">{reason}</span>}
           {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}
-          {r.open && r.weather && r.weather.rain >= 30 && r.weather.rain >= area.rain + 15 && <span className="row-wet">{r.weather.rain}% rain</span>}
+          {r.open && r.weather && r.weather.rain >= 30 && r.weather.rain >= area.rain + 15 && <span className="row-wet">{r.weather.rain}%{r.weather.amount.includes("snow") ? "" : " rain"}{r.weather.amount && ` · ${r.weather.amount}`}</span>}
           {r.open && r.weather && r.weather.wind >= 13 && r.weather.wind >= area.wind + 5 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
         {!r.open && <div className="row-closed">Closed for the season · {opensText(c)}</div>}

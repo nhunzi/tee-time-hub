@@ -2,7 +2,7 @@
 // with temperature range bars, and a one-line verdict. Server components, no JS.
 import { Fragment } from "react";
 import type { Day, Hour } from "@/lib/weather";
-import { RAIN_FLAG } from "@/lib/weather";
+import { RAIN_FLAG, amountText } from "@/lib/weather";
 import { inWindows, type Range, type TimeWindow } from "@/lib/dates";
 
 // Temperature to colour, cold blue through mild green to hot orange-red (°F).
@@ -161,7 +161,9 @@ export function verdict(hours: Hour[], lastHour = 18): string | null {
   const hi = Math.abs(hottest.feels - hottest.temp) >= 3 ? `${hottest.temp}° (feels ${hottest.feels}°)` : `${hottest.temp}°`;
   const windy = Math.max(...hs.map((h) => h.wind));
   const windText = windy >= 18 ? `windy, up to ${windy} mph` : windy >= 10 ? `wind up to ${windy} mph` : "calm";
-  if (maxRain < 20) return `Dry all day · high ${hi} · ${windText}.`;
+  const amt = amountText(hs);
+  const total = amt ? ` ${amt[0].toUpperCase()}${amt.slice(1)} forecast ${hourLabel(hs[0].hour)}–${hourLabel(hs[hs.length - 1].hour + 1)}.` : "";
+  if (maxRain < 20) return `Dry all day · high ${hi} · ${windText}.${total}`;
   // Driest 3-hour stretch (fewest rain chances, then least wind).
   let best = 0, bestCost = Infinity;
   for (let i = 0; i + 3 <= hs.length; i++) {
@@ -171,9 +173,9 @@ export function verdict(hours: Hour[], lastHour = 18): string | null {
   }
   const run = hs.slice(best, best + 3);
   const minRain = Math.min(...hs.map((h) => h.rain));
-  if (minRain >= 50) return `Wet day: ${minRain}–${maxRain}% chance of rain all day · high ${hi} · ${windText}.`;
+  if (minRain >= 50) return `Wet day: ${minRain}–${maxRain}% chance of rain all day · high ${hi} · ${windText}.${total}`;
   const r = Math.max(...run.map((h) => h.rain));
   const t = Math.round(run.reduce((s, h) => s + h.temp, 0) / run.length);
   const w = Math.max(...run.map((h) => h.wind));
-  return `Driest stretch ${hourLabel(run[0].hour)}–${hourLabel(run[2].hour + 1)} · ${t}°, ${r < 20 ? "dry" : `${r}% rain`}, ${w >= 13 ? `wind ${w} mph` : "light wind"}. Rain up to ${maxRain}% at other times.`;
+  return `Driest stretch ${hourLabel(run[0].hour)}–${hourLabel(run[2].hour + 1)} · ${t}°, ${r < 20 ? "dry" : `${r}% rain`}, ${w >= 13 ? `wind ${w} mph` : "light wind"}. Rain up to ${maxRain}% at other times.${total}`;
 }
