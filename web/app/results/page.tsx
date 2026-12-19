@@ -226,7 +226,7 @@ function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: st
     .filter((part) => !/twilight rate|rain|wind|calm|dry/i.test(part))
     .join(" · ");
   return (
-    <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}`}>
+    <li className={`row${r.open ? "" : " closed"}${more ? " row-more" : ""}${photoKey && c.placeId ? "" : " no-photo"}`}>
       {photoKey && c.placeId && <CoursePhoto apiKey={photoKey} placeId={c.placeId} name={c.name} href={`/course/${c.id}?${query}`} />}
       {/* The name gets the full width, so it rarely wraps. */}
       <div className="row-head">
@@ -234,15 +234,15 @@ function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: st
       </div>
       <div>
         {/* Every listed course is public, so access is only said when it isn't plain "Public". */}
-        <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}{lv && <> · <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span></>}</div>
+        <div className="row-meta">{c.city} · {layoutLabel(c)}{c.access.toLowerCase() !== "public" && ` · ${c.access}`}</div>
         <div className="row-facts">
           <span>{r.drive} min drive</span>
+          {lv && <span className={`level lv-${lv}`}>{LEVELS[lv].label}</span>}
           {r.open && reason && <span className="row-reason">{reason}</span>}
           {/* The weather line above the list covers the day; a card only speaks up when this course will be wet or windy. */}
           {r.open && r.weather && r.weather.rain >= 30 && <span className="row-wet">{r.weather.rain}% rain</span>}
           {r.open && r.weather && r.weather.wind >= 13 && <span className="row-windy">Wind {r.weather.wind} mph</span>}
         </div>
-        {r.times && <TimeChips times={r.times} hours={r.hours} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} />}
         {!r.open && <div className="row-closed">Closed for the season · {opensText(c)}</div>}
       </div>
       <div className="row-side">
@@ -255,6 +255,10 @@ function Row({ r, f, query, photoKey, more }: { r: Result; f: Filters; query: st
         ) : (
           <div className="price-note">Rates not posted</div>
         )}
+      </div>
+      {/* Bottom line across the card: tee times on the left, Book on the right. */}
+      <div className="row-foot">
+        {r.times ? <TimeChips times={r.times} hours={r.hours} show={3} href={`/course/${c.id}?${query}#times`} watchHref={`/course/${c.id}?${query}#watch`} /> : <span className="row-foot-note">{r.open && book.kind === "call" ? "Tee times by phone" : ""}</span>}
         {book.href ? (
           <TrackedLink
             className={`btn${book.kind === "book" ? "" : " alt"}`}

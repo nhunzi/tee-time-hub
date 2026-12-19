@@ -1105,3 +1105,22 @@ details.fold > :last-child:not(summary) { margin-bottom: 10px; }
 /* Card photos: a 2:1 frame instead of a fixed 170px strip, which turned wide screens into a thin
    letterbox and cut off the subject. Centred slightly low, where the course usually is. */
 .row-photo img, .row-photo-wait { height: auto; aspect-ratio: 2 / 1; object-position: 50% 60%; }
+
+/* Result cards, Dec 2026: tee times run the full card width on one line;
+   cards without a photo are tighter so the list reads as a list, not cards with a hole. */
+.row-times { grid-column: 1 / -1; }
+.row-times .times { flex-wrap: nowrap; overflow: hidden; margin-top: 4px; }
+.row-times .times .time, .row-times .times .more { flex: none; }
+.row-side { justify-content: flex-start; }
+.row.no-photo { padding: 14px 0; }
+.row.no-photo .row-name { font-size: 19px; }
+.row.no-photo .row-side .btn { padding-top: 8px; padding-bottom: 8px; }
+.row-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.row-foot .times { flex-wrap: nowrap; overflow: hidden; margin-top: 0; min-width: 0; }
+.row-foot .times .time, .row-foot .times .more { flex: none; }
+.row-foot .times.none { white-space: normal; }
+.row-foot .btn { flex: none; min-width: 84px; text-align: center; }
+.row-foot-note { font-size: 14px; color: var(--muted); }
+.row-foot .times { gap: 5px; }
+.row-foot .times .time { padding: 5px 8px; }
+.row-foot .times .more { padding: 0 0 0 3px; white-space: nowrap; }
